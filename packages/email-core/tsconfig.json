@@ -1,7 +1,12 @@
 {
   "extends": "../../tsconfig.json",
-  "include": ["src/**/*.ts"],
+  "include": ["src/**/*.ts", "test/**/*.ts"],
   "compilerOptions": {
-    "lib": ["ES2022"]
+    "lib": ["ES2022", "DOM"],
+    "types": ["bun"],
+    "paths": {
+      "@email-core/server": ["./src/server/index.ts"],
+      "@email-core/*": ["./src/*"]
+    }
   }
 }

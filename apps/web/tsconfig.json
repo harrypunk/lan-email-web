@@ -6,6 +6,8 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": ["@rsbuild/core/types"],
     "paths": {
+      "@email-core/server": ["../../packages/email-core/src/server/index.ts"],
+      "@email-core/*": ["../../packages/email-core/src/*"],
       "#/*": ["./src/*"],
       "@/*": ["./src/*"]
     }
