@@ -87,6 +87,15 @@ function createHarness() {
 	return { clock, flow, http, provider, security, transactions };
 }
 
+async function getRejection(promise: Promise<unknown>): Promise<unknown> {
+	try {
+		await promise;
+	} catch (error) {
+		return error;
+	}
+	throw new Error("Expected the promise to reject.");
+}
+
 describe("MicrosoftOAuthProvider", () => {
 	test("creates a Microsoft authorization URL with OIDC, mail scopes, and PKCE", async () => {
 		const { flow, security, transactions } = createHarness();
@@ -159,9 +168,10 @@ describe("MicrosoftOAuthProvider", () => {
 		expect(request.body.get("client_secret")).toBe(config.clientSecret);
 		expect(request.body.get("redirect_uri")).toBe(config.redirectUri);
 
-		await expect(
+		const replayError = await getRejection(
 			flow.complete({ state, code: "replayed-authorization-code" }),
-		).rejects.toBeInstanceOf(OAuthTransactionError);
+		);
+		expect(replayError).toBeInstanceOf(OAuthTransactionError);
 		expect(http.requests).toHaveLength(1);
 	});
 
@@ -171,9 +181,10 @@ describe("MicrosoftOAuthProvider", () => {
 		const state = new URL(authorizationUrl).searchParams.get("state")!;
 		clock.advance(10 * 60 * 1000);
 
-		await expect(
+		const expiredError = await getRejection(
 			flow.complete({ state, code: "authorization-code" }),
-		).rejects.toBeInstanceOf(OAuthTransactionError);
+		);
+		expect(expiredError).toBeInstanceOf(OAuthTransactionError);
 		expect(http.requests).toHaveLength(0);
 	});
 
@@ -219,18 +230,20 @@ describe("MicrosoftOAuthProvider", () => {
 			error_description: "Consent was revoked.",
 		});
 
-		await expect(
+		const revokedError = await getRejection(
 			provider.refreshAccessToken({ refreshToken: "revoked-token" }),
-		).rejects.toBeInstanceOf(OAuthReauthorizationRequiredError);
+		);
+		expect(revokedError).toBeInstanceOf(OAuthReauthorizationRequiredError);
 	});
 
 	test("rejects a successful response without required token fields", async () => {
 		const { http, provider } = createHarness();
 		http.respond(200, { refresh_token: "missing-access-token" });
 
-		await expect(
+		const responseError = await getRejection(
 			provider.refreshAccessToken({ refreshToken: "existing-refresh-token" }),
-		).rejects.toMatchObject({
+		);
+		expect(responseError).toMatchObject({
 			name: "OAuthProviderError",
 			providerErrorCode: "invalid_response",
 		} satisfies Partial<OAuthProviderError>);
@@ -242,7 +255,8 @@ describe("WebCryptoOAuthSecurity", () => {
 		const security = new WebCryptoOAuthSecurity();
 		const verifier = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk";
 
-		await expect(security.createCodeChallenge(verifier)).resolves.toBe(
+		const challenge = await security.createCodeChallenge(verifier);
+		expect(challenge).toBe(
 			"E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
 		);
 	});
