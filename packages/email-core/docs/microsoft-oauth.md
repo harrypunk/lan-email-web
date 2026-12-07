@@ -47,9 +47,12 @@ const pending = await flow.start({ userId: "local-user-id" });
 // Open pending.authorizationUrl through the caller's chosen UI/headless mechanism.
 
 const result = await flow.complete({
+  expectedUserId: "local-user-id",
   state: callbackState,
   code: callbackCode,
 });
+// The caller supplies its authenticated local user ID. A mismatch consumes and
+// rejects the transaction before Microsoft receives the authorization code.
 // result.userId comes from the original transaction, not provider callback input.
 // Encrypt and persist result.tokens in the next server-side integration layer.
 

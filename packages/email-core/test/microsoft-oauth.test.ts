@@ -143,7 +143,11 @@ describe("MicrosoftOAuthProvider", () => {
 			scope: "openid offline_access",
 		});
 
-		const result = await flow.complete({ state, code: "authorization-code" });
+		const result = await flow.complete({
+			expectedUserId: "local-user-1",
+			state,
+			code: "authorization-code",
+		});
 		const request = http.requests[0]!;
 
 		expect(result.userId).toBe("local-user-1");
@@ -169,7 +173,11 @@ describe("MicrosoftOAuthProvider", () => {
 		expect(request.body.get("redirect_uri")).toBe(config.redirectUri);
 
 		const replayError = await getRejection(
-			flow.complete({ state, code: "replayed-authorization-code" }),
+			flow.complete({
+				expectedUserId: "local-user-1",
+				state,
+				code: "replayed-authorization-code",
+			}),
 		);
 		expect(replayError).toBeInstanceOf(OAuthTransactionError);
 		expect(http.requests).toHaveLength(1);
@@ -182,9 +190,39 @@ describe("MicrosoftOAuthProvider", () => {
 		clock.advance(10 * 60 * 1000);
 
 		const expiredError = await getRejection(
-			flow.complete({ state, code: "authorization-code" }),
+			flow.complete({
+				expectedUserId: "local-user-1",
+				state,
+				code: "authorization-code",
+			}),
 		);
 		expect(expiredError).toBeInstanceOf(OAuthTransactionError);
+		expect(http.requests).toHaveLength(0);
+	});
+
+	test("rejects a different local user and consumes the transaction", async () => {
+		const { flow, http } = createHarness();
+		const { authorizationUrl } = await flow.start({ userId: "local-user-1" });
+		const state = new URL(authorizationUrl).searchParams.get("state")!;
+
+		const mismatchError = await getRejection(
+			flow.complete({
+				expectedUserId: "local-user-2",
+				state,
+				code: "authorization-code",
+			}),
+		);
+		expect(mismatchError).toBeInstanceOf(OAuthTransactionError);
+		expect(http.requests).toHaveLength(0);
+
+		const retryError = await getRejection(
+			flow.complete({
+				expectedUserId: "local-user-1",
+				state,
+				code: "authorization-code",
+			}),
+		);
+		expect(retryError).toBeInstanceOf(OAuthTransactionError);
 		expect(http.requests).toHaveLength(0);
 	});
 

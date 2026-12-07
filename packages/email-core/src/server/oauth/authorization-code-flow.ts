@@ -31,6 +31,7 @@ export interface StartAuthorizationResult {
 }
 
 export interface CompleteAuthorizationInput {
+	expectedUserId: string;
 	state: string;
 	code: string;
 }
@@ -100,6 +101,9 @@ export class AuthorizationCodeFlow {
 	async complete(
 		input: CompleteAuthorizationInput,
 	): Promise<CompleteAuthorizationResult> {
+		if (!input.expectedUserId.trim()) {
+			throw new Error("A local user ID is required to complete OAuth.");
+		}
 		if (!input.state || !input.code) {
 			throw new OAuthTransactionError();
 		}
@@ -110,7 +114,7 @@ export class AuthorizationCodeFlow {
 			stateHash,
 			now: this.clock.now(),
 		});
-		if (!transaction) {
+		if (!transaction || transaction.userId !== input.expectedUserId) {
 			throw new OAuthTransactionError();
 		}
 
