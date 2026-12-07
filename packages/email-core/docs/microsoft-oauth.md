@@ -71,6 +71,11 @@ the transaction. Transactions are single-use and expire after ten minutes by
 default. A missing, expired, mismatched, or replayed callback throws
 `OAuthTransactionError` before a token request.
 
+A provider-error callback supplies `error` instead of `code`. Valid
+`access_denied` and `interaction_required` callbacks are also verified against the
+expected user and consumed once, then throw `OAuthAuthorizationError` with the
+provider's error code. They do not trigger a token exchange.
+
 A refresh failure with `invalid_grant` throws
 `OAuthReauthorizationRequiredError`. The caller should mark the account as
 disconnected and require explicit user authorization; no Basic Auth fallback is

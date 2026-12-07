@@ -6,7 +6,10 @@ import type {
 	OAuthProvider,
 	OAuthTokenSet,
 } from "@email-core/server/oauth/contracts";
-import { OAuthTransactionError } from "@email-core/server/oauth/errors";
+import {
+	OAuthAuthorizationError,
+	OAuthTransactionError,
+} from "@email-core/server/oauth/errors";
 import type { OAuthSecurity } from "@email-core/server/oauth/security";
 import { WebCryptoOAuthSecurity } from "@email-core/server/oauth/security";
 import type { OAuthTransactionStore } from "@email-core/server/oauth/transactions";
@@ -30,11 +33,10 @@ export interface StartAuthorizationResult {
 	expiresAt: Date;
 }
 
-export interface CompleteAuthorizationInput {
+export type CompleteAuthorizationInput = {
 	expectedUserId: string;
 	state: string;
-	code: string;
-}
+} & ({ code: string; error?: never } | { code?: never; error: string });
 
 /** Tokens stay inside the server application until a later token vault persists them. */
 export interface CompleteAuthorizationResult {
@@ -104,7 +106,7 @@ export class AuthorizationCodeFlow {
 		if (!input.expectedUserId.trim()) {
 			throw new Error("A local user ID is required to complete OAuth.");
 		}
-		if (!input.state || !input.code) {
+		if (!input.state) {
 			throw new OAuthTransactionError();
 		}
 
@@ -115,6 +117,13 @@ export class AuthorizationCodeFlow {
 			now: this.clock.now(),
 		});
 		if (!transaction || transaction.userId !== input.expectedUserId) {
+			throw new OAuthTransactionError();
+		}
+
+		if ("error" in input && input.error) {
+			throw new OAuthAuthorizationError(this.provider.id, input.error);
+		}
+		if (!("code" in input) || !input.code) {
 			throw new OAuthTransactionError();
 		}
 

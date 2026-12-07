@@ -3,6 +3,7 @@ import {
 	AuthorizationCodeFlow,
 	InMemoryOAuthTransactionStore,
 	MicrosoftOAuthProvider,
+	OAuthAuthorizationError,
 	OAuthProviderError,
 	OAuthReauthorizationRequiredError,
 	OAuthTransactionError,
@@ -225,6 +226,38 @@ describe("MicrosoftOAuthProvider", () => {
 		expect(retryError).toBeInstanceOf(OAuthTransactionError);
 		expect(http.requests).toHaveLength(0);
 	});
+
+	test.each(["access_denied", "interaction_required"])(
+		"consumes a valid %s callback without exchanging a code",
+		async (providerErrorCode) => {
+			const { flow, http } = createHarness();
+			const { authorizationUrl } = await flow.start({ userId: "local-user-1" });
+			const state = new URL(authorizationUrl).searchParams.get("state")!;
+
+			const authorizationError = await getRejection(
+				flow.complete({
+					expectedUserId: "local-user-1",
+					state,
+					error: providerErrorCode,
+				}),
+			);
+			expect(authorizationError).toBeInstanceOf(OAuthAuthorizationError);
+			expect(authorizationError).toMatchObject({
+				provider: "microsoft",
+				providerErrorCode,
+			});
+			expect(http.requests).toHaveLength(0);
+
+			const replayError = await getRejection(
+				flow.complete({
+					expectedUserId: "local-user-1",
+					state,
+					error: providerErrorCode,
+				}),
+			);
+			expect(replayError).toBeInstanceOf(OAuthTransactionError);
+		},
+	);
 
 	test("retains the old refresh token unless Microsoft rotates it", async () => {
 		const { http, provider } = createHarness();

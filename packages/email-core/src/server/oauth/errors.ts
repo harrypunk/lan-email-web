@@ -11,6 +11,18 @@ export class OAuthTransactionError extends Error {
 	}
 }
 
+export class OAuthAuthorizationError extends Error {
+	readonly code = "oauth_authorization_failed";
+
+	constructor(
+		readonly provider: MailProviderId,
+		readonly providerErrorCode: string,
+	) {
+		super(`${provider} OAuth authorization failed (${providerErrorCode}).`);
+		this.name = "OAuthAuthorizationError";
+	}
+}
+
 export class OAuthProviderError extends Error {
 	constructor(
 		readonly provider: MailProviderId,

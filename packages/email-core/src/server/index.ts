@@ -23,6 +23,7 @@ export type {
 } from "@email-core/server/oauth/contracts";
 export type { OAuthTokenOperation } from "@email-core/server/oauth/errors";
 export {
+	OAuthAuthorizationError,
 	OAuthProviderError,
 	OAuthReauthorizationRequiredError,
 	OAuthTransactionError,
