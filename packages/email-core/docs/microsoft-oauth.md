@@ -1,0 +1,88 @@
+# Microsoft Outlook OAuth
+
+This increment implements Microsoft Entra authorization-code flow with PKCE for
+Outlook/Microsoft 365. It is a headless server library: callers receive an
+authorization URL and later supply the callback `state` and `code`.
+
+## App registration
+
+Register the application in Microsoft Entra and configure the exact redirect URI.
+Choose `common`, `organizations`, `consumers`, a tenant ID, or a tenant domain
+explicitly. The default requested scopes are:
+
+```text
+openid profile email offline_access
+https://outlook.office.com/IMAP.AccessAsUser.All
+https://outlook.office.com/SMTP.Send
+```
+
+`prompt=select_account` is the default so connecting another account at the same
+provider does not silently reuse the wrong signed-in Microsoft identity.
+
+A client secret is optional for public clients using PKCE. Confidential clients
+can supply one; it is sent only in the server-to-server token request. Provider
+credentials and token responses must never be logged or returned to a browser.
+
+## Headless usage
+
+```ts
+import {
+  AuthorizationCodeFlow,
+  InMemoryOAuthTransactionStore,
+  MicrosoftOAuthProvider,
+} from "@lan-mail/email-core/server";
+
+const microsoft = new MicrosoftOAuthProvider({
+  clientId: process.env.MICROSOFT_CLIENT_ID!,
+  clientSecret: process.env.MICROSOFT_CLIENT_SECRET, // optional
+  tenant: "common",
+  redirectUri: "https://mail.blackpink.io/oauth/microsoft/callback",
+});
+
+// Development example only. Deployed callbacks require durable, atomic storage.
+const transactions = new InMemoryOAuthTransactionStore();
+const flow = new AuthorizationCodeFlow({ provider: microsoft, transactions });
+
+const pending = await flow.start({ userId: "local-user-id" });
+// Open pending.authorizationUrl through the caller's chosen UI/headless mechanism.
+
+const result = await flow.complete({
+  state: callbackState,
+  code: callbackCode,
+});
+// result.userId comes from the original transaction, not provider callback input.
+// Encrypt and persist result.tokens in the next server-side integration layer.
+
+const refreshToken = result.tokens.refreshToken;
+if (!refreshToken) {
+  throw new Error("Microsoft did not return a refresh token; check offline_access consent.");
+}
+
+const refreshed = await microsoft.refreshAccessToken({ refreshToken });
+// Persist refreshed.refreshToken immediately when Microsoft rotates it.
+```
+
+`start` generates a high-entropy state and PKCE verifier. Only a SHA-256 state
+digest is passed to the transaction store; the raw verifier and expiry are held in
+the transaction. Transactions are single-use and expire after ten minutes by
+default. A missing, expired, mismatched, or replayed callback throws
+`OAuthTransactionError` before a token request.
+
+A refresh failure with `invalid_grant` throws
+`OAuthReauthorizationRequiredError`. The caller should mark the account as
+disconnected and require explicit user authorization; no Basic Auth fallback is
+provided.
+
+## Important limits
+
+- `InMemoryOAuthTransactionStore` is for tests/development only. Production
+  storage must make `consume` atomic and survive the deployment's callback path.
+- The returned ID token is **not validated** and must not be trusted for account
+  identity. OIDC signature/issuer/audience/nonce validation or a separately
+  authorized profile lookup is a later identity-resolution increment.
+- Tokens are returned to the server caller but are not persisted. Add a token vault
+  with encryption, ownership checks, and atomic refresh-token rotation before real
+  mailbox use.
+- Tests verify protocol requests and failure mapping using a fake transport. They
+  do not replace Phase 0 testing against a real Microsoft app registration and
+  Outlook mailbox.

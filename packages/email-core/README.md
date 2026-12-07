@@ -1,15 +1,19 @@
 # `@lan-mail/email-core`
 
-Platform-independent mail contracts shared by the web app and future clients.
+Mail contracts shared by the web app and future clients.
 
-The package currently contains account types and provider metadata. It has no
-runtime dependencies and does not perform network, storage, or token-vault work.
-Future shared IMAP/SMTP, OAuth, and token-vault implementations should live
-behind a separate `@lan-mail/email-core/server` export. That keeps Node socket
-and credential code reusable by the web server and TUI without including it in
-browser bundles.
+## Entry points
 
-## Dependency direction
+- `@lan-mail/email-core` is browser-safe and contains account types plus provider
+  metadata.
+- `@lan-mail/email-core/server` is the Node/Bun-only entry point. It currently
+  implements provider-neutral authorization-code flow orchestration and the
+  Microsoft Entra adapter for Outlook/Microsoft 365.
+
+The server implementation has no runtime package dependencies. HTTP, cryptography,
+clock, and OAuth transaction storage are replaceable interfaces. A fetch transport,
+Web Crypto security adapter, and development-only in-memory transaction store are
+provided.
 
 ```text
 apps/web ───────┐
@@ -18,5 +22,20 @@ apps/tui ───────┘
 ```
 
 UI packages may depend on core. Core must not import React, TanStack Start,
-OpenTUI, or application server code. Keep OAuth client secrets, refresh tokens,
-and other credentials out of the public account types exported here.
+OpenTUI, or application server code. Never import `@lan-mail/email-core/server`
+from browser modules: its token types and provider operations are server-only.
+
+## Current boundary
+
+The OAuth increment starts and completes authorization with state and PKCE, and
+refreshes Microsoft access tokens. It does **not** persist/encrypt tokens, resolve
+or validate mailbox identity, or perform IMAP/SMTP operations. See
+[`docs/microsoft-oauth.md`](./docs/microsoft-oauth.md) for usage and security
+constraints.
+
+## Verify
+
+```bash
+bun --filter @lan-mail/email-core test
+bun --filter @lan-mail/email-core typecheck
+```

@@ -1,6 +1,6 @@
 # LAN Mail: lightweight modern webmail evaluation
 
-**Status: initial monorepo scaffold. Provider integrations and mail workflows are not implemented.**
+**Status: Microsoft OAuth protocol increment implemented with unit tests. Live provider proof, token persistence, identity resolution, and mail workflows are not implemented.**
 **Date: 2026-12-07**
 
 ## Goal
@@ -33,10 +33,11 @@ packages/
 ```
 
 Apps may depend on `email-core`; core must not depend on an app or UI framework.
-Browser-safe types and constants can live in the current core entry point. Shared
-OAuth, token storage, database repositories, and IMAP/SMTP socket code should use
-a future `@lan-mail/email-core/server` export so web and TUI can reuse it without
-including Node-only code in browser bundles. Web-specific HTTP/session adapters
+Browser-safe types and constants can live in the current core entry point.
+`@lan-mail/email-core/server` is the Node-only entry point and currently contains
+the provider-neutral OAuth flow plus its Microsoft adapter. Shared token storage,
+database repositories, and IMAP/SMTP socket code should join that server boundary
+so web and TUI can reuse them without including Node-only code in browser bundles. Web-specific HTTP/session adapters
 belong in `apps/web`. This monorepo change does not relax any provider-proof or
 security requirement below.
 
@@ -332,8 +333,8 @@ Before selecting the final UI, prove one Outlook test account end to end:
 
 1. Register the Microsoft application and obtain consent.
 2. Complete authorization with state and PKCE.
-3. Read a folder through ImapFlow.
-4. Send a message through Nodemailer using the SMTP scope.
+3. Read a folder through an ImapFlow adapter in the core server boundary.
+4. Send a message through a Nodemailer adapter using the SMTP scope.
 5. Refresh the token and repeat both operations.
 6. Revoke authorization and confirm the failure becomes a clear disconnected state.
 

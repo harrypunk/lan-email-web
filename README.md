@@ -4,10 +4,10 @@ A lightweight, self-hosted email client for a home LAN. This repository is a Bun
 workspace monorepo using TanStack Start for the web application, with an OpenTUI
 client reserved for later.
 
-> **Current status:** initial monorepo scaffold. The provider cards use shared
-> metadata, but OAuth, IMAP/SMTP, persistence, authentication, and mailbox
-> workflows are not implemented yet. See [`PLAN.md`](./PLAN.md)
-> for the security-first implementation plan.
+> **Current status:** the headless Microsoft authorization-code/PKCE adapter and
+> flow tests are implemented. Token persistence, validated mailbox identity,
+> IMAP/SMTP, local authentication, and mailbox workflows are not implemented yet.
+> See [`PLAN.md`](./PLAN.md) for the security-first implementation plan.
 
 ## Workspaces
 
@@ -64,6 +64,7 @@ The web app runs at <http://localhost:3000>. The root `dev` script selects only
 ## Verify and build
 
 ```bash
+bun run test        # headless core OAuth tests
 bun run typecheck   # core and web
 bun run check       # Biome lint/format checks
 bun run build       # production web build
@@ -79,8 +80,9 @@ bun --filter @lan-mail/web dev
 
 ## Next implementation step
 
-Follow Phase 0 in the plan: prove one Microsoft test account through OAuth with
-PKCE, IMAP read, SMTP send, token refresh, and revocation handling. Put reusable
-provider implementation behind a server-only core export and keep TanStack Start
-handlers as thin HTTP/session adapters. Never expose provider credentials or
-socket clients through the browser-safe core entry point.
+Exercise the current Microsoft adapter against a real test app registration:
+authorization, callback exchange, refresh, and revoked consent. Then continue the
+remaining Phase 0 proof with separate IMAP and SMTP adapters. Before persistent
+mailbox use, add validated provider identity, durable atomic OAuth transactions,
+and an encrypted token vault. Keep these as reviewable core increments rather than
+coupling them to the frontend.
