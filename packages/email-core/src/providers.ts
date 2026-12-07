@@ -1,4 +1,4 @@
-import type { MailProviderId } from "./accounts";
+import type { MailProviderId } from "@email-core/accounts";
 
 export interface MailProvider {
 	id: MailProviderId;
@@ -8,6 +8,15 @@ export interface MailProvider {
 	scopes: readonly string[];
 	setupNote: string;
 }
+
+export const microsoftOAuthScopes = [
+	"openid",
+	"profile",
+	"email",
+	"offline_access",
+	"https://outlook.office.com/IMAP.AccessAsUser.All",
+	"https://outlook.office.com/SMTP.Send",
+] as const;
 
 /**
  * Provider metadata only. OAuth client IDs and secrets are installation config,
@@ -20,11 +29,7 @@ export const mailProviders = [
 		authorizationEndpoint:
 			"https://login.microsoftonline.com/common/oauth2/v2.0/authorize",
 		tokenEndpoint: "https://login.microsoftonline.com/common/oauth2/v2.0/token",
-		scopes: [
-			"offline_access",
-			"https://outlook.office.com/IMAP.AccessAsUser.All",
-			"https://outlook.office.com/SMTP.Send",
-		],
+		scopes: microsoftOAuthScopes,
 		setupNote:
 			"Requires a Microsoft Entra app registration and admin or user consent.",
 	},

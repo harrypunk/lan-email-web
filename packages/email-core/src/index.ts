@@ -2,6 +2,10 @@ export type {
 	MailAccount,
 	MailAccountStatus,
 	MailProviderId,
-} from "./accounts";
-export type { MailProvider } from "./providers";
-export { getMailProvider, mailProviders } from "./providers";
+} from "@email-core/accounts";
+export type { MailProvider } from "@email-core/providers";
+export {
+	getMailProvider,
+	mailProviders,
+	microsoftOAuthScopes,
+} from "@email-core/providers";
