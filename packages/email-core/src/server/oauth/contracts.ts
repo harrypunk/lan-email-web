@@ -8,6 +8,7 @@ export interface OAuthAuthorizationUrlInput {
 export interface OAuthAuthorizationCodeInput {
 	code: string;
 	codeVerifier: string;
+	state: string;
 	signal?: AbortSignal;
 }
 

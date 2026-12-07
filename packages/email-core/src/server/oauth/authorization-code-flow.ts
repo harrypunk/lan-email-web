@@ -12,7 +12,10 @@ import {
 } from "@email-core/server/oauth/errors";
 import type { OAuthSecurity } from "@email-core/server/oauth/security";
 import { WebCryptoOAuthSecurity } from "@email-core/server/oauth/security";
-import type { OAuthTransactionStore } from "@email-core/server/oauth/transactions";
+import type {
+	OAuthTransaction,
+	OAuthTransactionStore,
+} from "@email-core/server/oauth/transactions";
 
 const DEFAULT_TRANSACTION_TTL_MS = 10 * 60 * 1000;
 
@@ -55,28 +58,21 @@ export class AuthorizationCodeFlow {
 	private readonly transactionTtlMs: number;
 
 	constructor(options: AuthorizationCodeFlowOptions) {
-		if (
-			options.transactionTtlMs !== undefined &&
-			(!Number.isFinite(options.transactionTtlMs) ||
-				options.transactionTtlMs <= 0)
-		) {
-			throw new Error("OAuth transaction TTL must be a positive duration.");
-		}
+		const transactionTtlMs =
+			options.transactionTtlMs ?? DEFAULT_TRANSACTION_TTL_MS;
+		assertPositiveDuration(transactionTtlMs, "OAuth transaction TTL");
 
 		this.provider = options.provider;
 		this.transactions = options.transactions;
 		this.security = options.security ?? new WebCryptoOAuthSecurity();
 		this.clock = options.clock ?? new SystemClock();
-		this.transactionTtlMs =
-			options.transactionTtlMs ?? DEFAULT_TRANSACTION_TTL_MS;
+		this.transactionTtlMs = transactionTtlMs;
 	}
 
 	async start(
 		input: StartAuthorizationInput,
 	): Promise<StartAuthorizationResult> {
-		if (!input.userId.trim()) {
-			throw new Error("A local user ID is required to start OAuth.");
-		}
+		requireLocalUserId(input.userId, "start");
 
 		const state = this.security.createState();
 		const codeVerifier = this.security.createCodeVerifier();
@@ -104,9 +100,23 @@ export class AuthorizationCodeFlow {
 	async complete(
 		input: CompleteAuthorizationInput,
 	): Promise<CompleteAuthorizationResult> {
-		if (!input.expectedUserId.trim()) {
-			throw new Error("A local user ID is required to complete OAuth.");
+		const transaction = await this.consumeCallback(input);
+		if (input.error) {
+			throw new OAuthAuthorizationError(this.provider.id, input.error);
 		}
+
+		return this.exchangeCode(
+			requireAuthorizationCode(input),
+			transaction,
+			input.state,
+			input.signal,
+		);
+	}
+
+	private async consumeCallback(
+		input: CompleteAuthorizationInput,
+	): Promise<OAuthTransaction> {
+		requireLocalUserId(input.expectedUserId, "complete");
 		if (!input.state) {
 			throw new OAuthTransactionError();
 		}
@@ -120,18 +130,20 @@ export class AuthorizationCodeFlow {
 		if (!transaction || transaction.userId !== input.expectedUserId) {
 			throw new OAuthTransactionError();
 		}
+		return transaction;
+	}
 
-		if ("error" in input && input.error) {
-			throw new OAuthAuthorizationError(this.provider.id, input.error);
-		}
-		if (!("code" in input) || !input.code) {
-			throw new OAuthTransactionError();
-		}
-
+	private async exchangeCode(
+		code: string,
+		transaction: OAuthTransaction,
+		state: string,
+		signal?: AbortSignal,
+	): Promise<CompleteAuthorizationResult> {
 		const tokens = await this.provider.exchangeAuthorizationCode({
-			code: input.code,
+			code,
 			codeVerifier: transaction.codeVerifier,
-			signal: input.signal,
+			state,
+			signal,
 		});
 
 		return {
@@ -139,5 +151,27 @@ export class AuthorizationCodeFlow {
 			provider: transaction.provider,
 			tokens,
 		};
+	}
+}
+
+function requireLocalUserId(
+	userId: string,
+	operation: "start" | "complete",
+): void {
+	if (!userId.trim()) {
+		throw new Error(`A local user ID is required to ${operation} OAuth.`);
+	}
+}
+
+function requireAuthorizationCode(input: CompleteAuthorizationInput): string {
+	if (!input.code) {
+		throw new OAuthTransactionError();
+	}
+	return input.code;
+}
+
+function assertPositiveDuration(value: number, name: string): void {
+	if (!Number.isFinite(value) || value <= 0) {
+		throw new Error(`${name} must be a positive duration.`);
 	}
 }
