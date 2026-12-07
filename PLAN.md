@@ -1,6 +1,6 @@
 # LAN Mail: lightweight modern webmail evaluation
 
-**Status: Microsoft OAuth protocol increment implemented with unit tests. Live provider proof, token persistence, identity resolution, and mail workflows are not implemented.**
+**Status: the Microsoft OAuth protocol increment is implemented and under review. It is not approved for live mailbox use. Token persistence, identity validation, IMAP/SMTP, and frontend integration are not implemented.**
 **Date: 2026-12-07**
 
 ## Goal
@@ -34,12 +34,12 @@ packages/
 
 Apps may depend on `email-core`; core must not depend on an app or UI framework.
 Browser-safe types and constants can live in the current core entry point.
-`@lan-mail/email-core/server` is the Node-only entry point and currently contains
+`@lan-mail/email-core/server` is the server-only entry point and currently contains
 the provider-neutral OAuth flow plus its Microsoft adapter. Shared token storage,
 database repositories, and IMAP/SMTP socket code should join that server boundary
-so web and TUI can reuse them without including Node-only code in browser bundles. Web-specific HTTP/session adapters
-belong in `apps/web`. This monorepo change does not relax any provider-proof or
-security requirement below.
+so web and TUI can reuse them without including server-only code in browser
+bundles. Web-specific HTTP/session adapters belong in `apps/web`. This monorepo
+change does not relax any provider-proof or security requirement below.
 
 The web root route uses `ssr: "data-only"`, inherited by child routes.
 Server-compatible loaders and server functions provide data while the application
@@ -52,6 +52,35 @@ require a less restrictive parent. This does not move OAuth, token, or
 IMAP/SMTP secrets to the client: those operations still belong behind server
 functions or HTTP handlers. Theme state is initialized in React without an inline
 script, accepting a possible brief system-theme flash during client startup.
+
+## Current review checkpoint
+
+The current Microsoft OAuth code and its tests are under review, not accepted as a
+completed provider integration. Bun is the only application runtime; production
+container images will use Bun directly. Node compatibility is out of scope.
+
+Resolve these existing review findings before adding identity, persistence, or
+mail protocol features:
+
+1. Bind callback completion to the initiating local user, rejecting mismatches
+   before token exchange.
+2. Consume valid provider-error callbacks and distinguish `access_denied` and
+   `interaction_required` from invalid transactions.
+3. Preserve previously granted scopes during refresh instead of assuming every
+   currently configured scope was granted.
+4. Add request deadlines and caller cancellation using Bun-compatible
+   `AbortSignal` handling.
+5. Reject Microsoft's unsupported IPv6 loopback redirect URIs.
+
+### Single next increment
+
+Bind `AuthorizationCodeFlow.complete()` to the expected local user ID. Consume
+the transaction and reject a mismatch before exchanging the authorization code.
+Add only focused success and mismatch tests. Do not change frontend, identity,
+storage, refresh, or transport behavior in that increment.
+
+Show the resulting diff for review before committing it. Later findings remain
+separate increments.
 
 ## Important judgement
 
@@ -81,7 +110,7 @@ mail synchronization engine.
 | IMAP | ImapFlow | TLS and OAuth access-token support |
 | SMTP | Nodemailer | TLS/STARTTLS and OAuth access-token support |
 | OAuth | Small provider-specific server modules | Explicit scopes, PKCE, callback and refresh behavior |
-| Runtime | Node.js, not Edge | IMAP/SMTP require normal network sockets |
+| Runtime | Bun only, not Edge or a separate Node target | Docker images use Bun directly; IMAP/SMTP require normal network sockets |
 
 Pin stable dependency versions and use lockfiles. Do not treat an authentication
 library as a complete multi-mailbox token vault without proving that behavior.
@@ -155,7 +184,7 @@ Browser
   └── OAuth redirects
             │
             ▼
-TanStack Start Node server in `apps/web`
+TanStack Start Bun server in `apps/web`
   ├── Local auth and per-user authorization checks
   ├── OAuth start/callback/refresh modules
   ├── Encrypted account/token records through Drizzle (SQLite or MySQL/TiDB)
