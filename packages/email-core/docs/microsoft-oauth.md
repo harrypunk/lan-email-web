@@ -61,7 +61,13 @@ if (!refreshToken) {
   throw new Error("Microsoft did not return a refresh token; check offline_access consent.");
 }
 
-const refreshed = await microsoft.refreshAccessToken({ refreshToken });
+const refreshed = await microsoft.refreshAccessToken({
+  refreshToken,
+  grantedScopes: result.tokens.scopes,
+});
+// Load grantedScopes from the persisted grant on later refreshes. If Microsoft
+// omits scope in the response, these known scopes are preserved rather than
+// assuming every currently configured scope was granted.
 // Persist refreshed.refreshToken immediately when Microsoft rotates it.
 ```
 

@@ -90,7 +90,7 @@ export class MicrosoftOAuthProvider implements OAuthProvider {
 			code_verifier: input.codeVerifier,
 			redirect_uri: this.redirectUri,
 		});
-		return this.requestToken(body, "exchange");
+		return this.requestToken(body, "exchange", microsoftOAuthScopes);
 	}
 
 	async refreshAccessToken(
@@ -100,7 +100,11 @@ export class MicrosoftOAuthProvider implements OAuthProvider {
 			grant_type: "refresh_token",
 			refresh_token: input.refreshToken,
 		});
-		const tokens = await this.requestToken(body, "refresh");
+		const tokens = await this.requestToken(
+			body,
+			"refresh",
+			input.grantedScopes,
+		);
 
 		// Microsoft rotates refresh tokens when supplied; otherwise retain the old one.
 		return tokens.refreshToken
@@ -111,6 +115,7 @@ export class MicrosoftOAuthProvider implements OAuthProvider {
 	private async requestToken(
 		body: URLSearchParams,
 		operation: OAuthTokenOperation,
+		fallbackScopes: readonly string[],
 	): Promise<OAuthTokenSet> {
 		body.set("client_id", this.clientId);
 		if (this.clientSecret) {
@@ -141,13 +146,19 @@ export class MicrosoftOAuthProvider implements OAuthProvider {
 			);
 		}
 
-		return this.parseTokenSet(payload, response.status, operation);
+		return this.parseTokenSet(
+			payload,
+			response.status,
+			operation,
+			fallbackScopes,
+		);
 	}
 
 	private parseTokenSet(
 		payload: Record<string, unknown> | null,
 		status: number,
 		operation: OAuthTokenOperation,
+		fallbackScopes: readonly string[],
 	): OAuthTokenSet {
 		const accessToken = readString(payload?.access_token);
 		const expiresIn = readPositiveNumber(payload?.expires_in);
@@ -160,15 +171,15 @@ export class MicrosoftOAuthProvider implements OAuthProvider {
 			);
 		}
 
-		const grantedScopes = readString(payload.scope);
+		const responseScopes = readString(payload.scope);
 		return {
 			accessToken,
 			refreshToken: readString(payload.refresh_token),
 			idToken: readString(payload.id_token),
 			tokenType: readString(payload.token_type) ?? "Bearer",
-			scopes: grantedScopes
-				? grantedScopes.split(/\s+/).filter(Boolean)
-				: [...microsoftOAuthScopes],
+			scopes: responseScopes
+				? responseScopes.split(/\s+/).filter(Boolean)
+				: [...fallbackScopes],
 			expiresAt: new Date(this.clock.now().getTime() + expiresIn * 1000),
 		};
 	}

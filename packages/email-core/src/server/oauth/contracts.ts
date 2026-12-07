@@ -12,6 +12,8 @@ export interface OAuthAuthorizationCodeInput {
 
 export interface OAuthRefreshTokenInput {
 	refreshToken: string;
+	/** Scopes already granted to this refresh token, as persisted by the caller. */
+	grantedScopes: readonly string[];
 }
 
 /** Server-side token material. Never return this type from a public UI API. */

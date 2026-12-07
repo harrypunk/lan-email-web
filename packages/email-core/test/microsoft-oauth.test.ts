@@ -72,6 +72,11 @@ const config = {
 	tenant: "common",
 	redirectUri: "https://mail.blackpink.io/oauth/microsoft/callback",
 } as const;
+const existingGrants = [
+	"openid",
+	"offline_access",
+	"https://outlook.office.com/IMAP.AccessAsUser.All",
+] as const;
 
 function createHarness() {
 	const clock = new TestClock(initialTime);
@@ -269,11 +274,13 @@ describe("MicrosoftOAuthProvider", () => {
 
 		const result = await provider.refreshAccessToken({
 			refreshToken: "existing-refresh-token",
+			grantedScopes: existingGrants,
 		});
 		const request = http.requests[0]!;
 
 		expect(result.refreshToken).toBe("existing-refresh-token");
 		expect(result.accessToken).toBe("new-access-token");
+		expect(result.scopes).toEqual(existingGrants);
 		expect(result.expiresAt.toISOString()).toBe("2026-12-07T13:00:00.000Z");
 		expect(request.body.get("grant_type")).toBe("refresh_token");
 		expect(request.body.get("refresh_token")).toBe("existing-refresh-token");
@@ -284,14 +291,17 @@ describe("MicrosoftOAuthProvider", () => {
 		http.respond(200, {
 			access_token: "new-access-token",
 			refresh_token: "rotated-refresh-token",
+			scope: "openid",
 			expires_in: 3600,
 		});
 
 		const result = await provider.refreshAccessToken({
 			refreshToken: "existing-refresh-token",
+			grantedScopes: existingGrants,
 		});
 
 		expect(result.refreshToken).toBe("rotated-refresh-token");
+		expect(result.scopes).toEqual(["openid"]);
 	});
 
 	test("maps invalid_grant during refresh to reauthorization required", async () => {
@@ -302,7 +312,10 @@ describe("MicrosoftOAuthProvider", () => {
 		});
 
 		const revokedError = await getRejection(
-			provider.refreshAccessToken({ refreshToken: "revoked-token" }),
+			provider.refreshAccessToken({
+				refreshToken: "revoked-token",
+				grantedScopes: existingGrants,
+			}),
 		);
 		expect(revokedError).toBeInstanceOf(OAuthReauthorizationRequiredError);
 	});
@@ -312,7 +325,10 @@ describe("MicrosoftOAuthProvider", () => {
 		http.respond(200, { refresh_token: "missing-access-token" });
 
 		const responseError = await getRejection(
-			provider.refreshAccessToken({ refreshToken: "existing-refresh-token" }),
+			provider.refreshAccessToken({
+				refreshToken: "existing-refresh-token",
+				grantedScopes: existingGrants,
+			}),
 		);
 		expect(responseError).toMatchObject({
 			name: "OAuthProviderError",
