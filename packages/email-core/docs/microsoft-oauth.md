@@ -4,6 +4,27 @@ This increment implements Microsoft Entra authorization-code flow with PKCE for
 Outlook/Microsoft 365. It is a headless server library: callers receive an
 authorization URL and later supply the callback `state` and `code`.
 
+## Official Microsoft documentation
+
+Use Microsoft's guides as the protocol source of truth:
+
+- [OAuth 2.0 authorization-code flow and PKCE](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow):
+  authorization, callback errors, code exchange, refresh, and token responses.
+- [Authenticate IMAP, POP, and SMTP applications using OAuth](https://learn.microsoft.com/en-us/exchange/client-developer/legacy-protocols/how-to-authenticate-an-imap-pop-smtp-application-by-using-oauth):
+  Outlook mailbox scopes and protocol-specific requirements.
+- [OpenID Connect on the Microsoft identity platform](https://learn.microsoft.com/en-us/entra/identity-platform/v2-protocols-oidc):
+  OIDC discovery, ID tokens, UserInfo, and validation.
+- [Redirect URI best practices and limitations](https://learn.microsoft.com/en-us/entra/identity-platform/reply-url):
+  exact matching, loopback rules, and platform restrictions.
+- [Microsoft-supported authentication libraries](https://learn.microsoft.com/en-us/entra/identity-platform/reference-v2-libraries):
+  official library options, including [MSAL Node](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/dev/lib/msal-node).
+
+Microsoft explicitly recommends a Microsoft-built authentication library rather
+than manually crafting raw OAuth requests. This custom adapter remains under
+review; before production use, evaluate MSAL's headless authorization-code/PKCE
+support and verify its compatibility with Bun. Do not assume compatibility from
+its package name or Node-oriented documentation.
+
 ## App registration
 
 Register the application in Microsoft Entra and configure the exact redirect URI.
@@ -86,6 +107,10 @@ A refresh failure with `invalid_grant` throws
 `OAuthReauthorizationRequiredError`. The caller should mark the account as
 disconnected and require explicit user authorization; no Basic Auth fallback is
 provided.
+
+Token requests use a 15-second deadline by default. Callers can pass an
+`AbortSignal` through callback completion or refresh to cancel in-flight work;
+the transport combines that signal with its deadline.
 
 ## Important limits
 
