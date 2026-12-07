@@ -36,6 +36,7 @@ export interface StartAuthorizationResult {
 export type CompleteAuthorizationInput = {
 	expectedUserId: string;
 	state: string;
+	signal?: AbortSignal;
 } & ({ code: string; error?: never } | { code?: never; error: string });
 
 /** Tokens stay inside the server application until a later token vault persists them. */
@@ -130,6 +131,7 @@ export class AuthorizationCodeFlow {
 		const tokens = await this.provider.exchangeAuthorizationCode({
 			code: input.code,
 			codeVerifier: transaction.codeVerifier,
+			signal: input.signal,
 		});
 
 		return {

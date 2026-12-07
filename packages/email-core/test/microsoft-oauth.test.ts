@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import {
 	AuthorizationCodeFlow,
+	FetchHttpClient,
 	InMemoryOAuthTransactionStore,
 	MicrosoftOAuthProvider,
 	OAuthAuthorizationError,
@@ -102,6 +103,12 @@ async function getRejection(promise: Promise<unknown>): Promise<unknown> {
 	throw new Error("Expected the promise to reject.");
 }
 
+function stubFetch(
+	implementation: (...args: Parameters<typeof fetch>) => ReturnType<typeof fetch>,
+): typeof fetch {
+	return Object.assign(implementation, { preconnect() {} });
+}
+
 describe("MicrosoftOAuthProvider", () => {
 	test("creates a Microsoft authorization URL with OIDC, mail scopes, and PKCE", async () => {
 		const { flow, security, transactions } = createHarness();
@@ -148,11 +155,13 @@ describe("MicrosoftOAuthProvider", () => {
 			expires_in: 3600,
 			scope: "openid offline_access",
 		});
+		const controller = new AbortController();
 
 		const result = await flow.complete({
 			expectedUserId: "local-user-1",
 			state,
 			code: "authorization-code",
+			signal: controller.signal,
 		});
 		const request = http.requests[0]!;
 
@@ -169,6 +178,7 @@ describe("MicrosoftOAuthProvider", () => {
 		expect(request.url).toBe(
 			"https://login.microsoftonline.com/common/oauth2/v2.0/token",
 		);
+		expect(request.signal).toBe(controller.signal);
 		expect(request.body.get("grant_type")).toBe("authorization_code");
 		expect(request.body.get("code")).toBe("authorization-code");
 		expect(request.body.get("code_verifier")).toBe(
@@ -334,6 +344,61 @@ describe("MicrosoftOAuthProvider", () => {
 			name: "OAuthProviderError",
 			providerErrorCode: "invalid_response",
 		} satisfies Partial<OAuthProviderError>);
+	});
+});
+
+describe("FetchHttpClient", () => {
+	test("propagates caller cancellation to an in-flight request", async () => {
+		const controller = new AbortController();
+		const client = new FetchHttpClient(
+			stubFetch(async (_input, init) => {
+				const signal = init?.signal;
+				return new Promise<Response>((_resolve, reject) => {
+					signal?.addEventListener("abort", () => reject(signal.reason), {
+						once: true,
+					});
+				});
+			}),
+		);
+
+		const pending = client.send({
+			method: "POST",
+			url: "https://provider.invalid/token",
+			headers: {},
+			body: new URLSearchParams(),
+			signal: controller.signal,
+		});
+		controller.abort();
+
+		const error = await getRejection(pending);
+		expect(error).toMatchObject({ name: "AbortError" });
+	});
+
+	test("aborts an in-flight request at its deadline", async () => {
+		let requestSignal: AbortSignal | undefined;
+		const client = new FetchHttpClient(
+			stubFetch(async (_input, init) => {
+				const signal = init?.signal;
+				requestSignal = signal ?? undefined;
+				return new Promise<Response>((_resolve, reject) => {
+					signal?.addEventListener("abort", () => reject(signal.reason), {
+						once: true,
+					});
+				});
+			}),
+			10,
+		);
+
+		const error = await getRejection(
+			client.send({
+				method: "POST",
+				url: "https://provider.invalid/token",
+				headers: {},
+				body: new URLSearchParams(),
+			}),
+		);
+		expect(error).toMatchObject({ name: "TimeoutError" });
+		expect(requestSignal?.aborted).toBe(true);
 	});
 });
 

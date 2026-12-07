@@ -8,12 +8,14 @@ export interface OAuthAuthorizationUrlInput {
 export interface OAuthAuthorizationCodeInput {
 	code: string;
 	codeVerifier: string;
+	signal?: AbortSignal;
 }
 
 export interface OAuthRefreshTokenInput {
 	refreshToken: string;
 	/** Scopes already granted to this refresh token, as persisted by the caller. */
 	grantedScopes: readonly string[];
+	signal?: AbortSignal;
 }
 
 /** Server-side token material. Never return this type from a public UI API. */

@@ -90,7 +90,12 @@ export class MicrosoftOAuthProvider implements OAuthProvider {
 			code_verifier: input.codeVerifier,
 			redirect_uri: this.redirectUri,
 		});
-		return this.requestToken(body, "exchange", microsoftOAuthScopes);
+		return this.requestToken(
+			body,
+			"exchange",
+			microsoftOAuthScopes,
+			input.signal,
+		);
 	}
 
 	async refreshAccessToken(
@@ -104,6 +109,7 @@ export class MicrosoftOAuthProvider implements OAuthProvider {
 			body,
 			"refresh",
 			input.grantedScopes,
+			input.signal,
 		);
 
 		// Microsoft rotates refresh tokens when supplied; otherwise retain the old one.
@@ -116,6 +122,7 @@ export class MicrosoftOAuthProvider implements OAuthProvider {
 		body: URLSearchParams,
 		operation: OAuthTokenOperation,
 		fallbackScopes: readonly string[],
+		signal?: AbortSignal,
 	): Promise<OAuthTokenSet> {
 		body.set("client_id", this.clientId);
 		if (this.clientSecret) {
@@ -130,6 +137,7 @@ export class MicrosoftOAuthProvider implements OAuthProvider {
 				"content-type": "application/x-www-form-urlencoded",
 			},
 			body,
+			signal,
 		});
 		const payload = asRecord(response.body);
 
