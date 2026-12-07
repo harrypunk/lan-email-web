@@ -195,10 +195,13 @@ export class MicrosoftOAuthProvider implements OAuthProvider {
 
 export function validateMicrosoftRedirectUri(value: string): void {
 	const url = new URL(value);
+	if (url.hostname === "[::1]" || url.hostname === "::1") {
+		throw new Error(
+			"Microsoft OAuth does not support IPv6 loopback redirect URIs.",
+		);
+	}
 	const isLoopback =
-		url.hostname === "localhost" ||
-		url.hostname === "127.0.0.1" ||
-		url.hostname === "[::1]";
+		url.hostname === "localhost" || url.hostname === "127.0.0.1";
 	if (url.protocol !== "https:" && !(url.protocol === "http:" && isLoopback)) {
 		throw new Error(
 			"Microsoft OAuth redirect URI must use HTTPS or loopback HTTP.",

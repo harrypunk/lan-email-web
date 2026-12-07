@@ -110,6 +110,15 @@ function stubFetch(
 }
 
 describe("MicrosoftOAuthProvider", () => {
+	test.each(["http://[::1]/callback", "https://[::1]/callback"])(
+		"rejects unsupported IPv6 loopback redirect URI %s",
+		(redirectUri) => {
+			expect(
+				() => new MicrosoftOAuthProvider({ ...config, redirectUri }),
+			).toThrow("IPv6 loopback");
+		},
+	);
+
 	test("creates a Microsoft authorization URL with OIDC, mail scopes, and PKCE", async () => {
 		const { flow, security, transactions } = createHarness();
 
