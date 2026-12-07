@@ -1,6 +1,6 @@
 # LAN Mail: lightweight modern webmail evaluation
 
-**Status: the Microsoft OAuth protocol increment is implemented and under review. It is not approved for live mailbox use. Token persistence, identity validation, IMAP/SMTP, and frontend integration are not implemented.**
+**Status: initial OAuth review fixes and an isolated openid-client Microsoft proof are implemented. Live provider proof, token persistence, identity validation, IMAP/SMTP, and frontend integration are not implemented or approved.**
 **Date: 2026-12-07**
 
 ## Goal
@@ -55,32 +55,40 @@ script, accepting a possible brief system-theme flash during client startup.
 
 ## Current review checkpoint
 
-The current Microsoft OAuth code and its tests are under review, not accepted as a
-completed provider integration. Bun is the only application runtime; production
-container images will use Bun directly. Node compatibility is out of scope.
+Bun is the only application runtime; production container images will use Bun
+directly. Node compatibility is out of scope.
 
-Resolve these existing review findings before adding identity, persistence, or
-mail protocol features:
+The initial review findings are now resolved: callback/user binding, single-use
+provider-error callbacks, refresh scope preservation, request deadlines and
+cancellation, and IPv6 redirect rejection all have focused tests.
 
-1. Bind callback completion to the initiating local user, rejecting mismatches
-   before token exchange.
-2. Consume valid provider-error callbacks and distinguish `access_denied` and
-   `interaction_required` from invalid transactions.
-3. Preserve previously granted scopes during refresh instead of assuming every
-   currently configured scope was granted.
-4. Add request deadlines and caller cancellation using Bun-compatible
-   `AbortSignal` handling.
-5. Reject Microsoft's unsupported IPv6 loopback redirect URIs.
+The preferred OAuth library direction is `openid-client` 6.9.1 behind the existing
+`OAuthProvider` interface. It is OpenID-certified, explicitly supports Bun, and
+fits the planned encrypted token vault. Its isolated Microsoft proof passes
+fake-fetch tests for discovery, authorization, exchange, refresh, cancellation,
+and revoked grants. The original raw-HTTP adapter remains only as a comparison
+until a live provider proof is complete. Neither adapter is approved for
+production mailbox use yet.
 
 ### Single next increment
 
-Bind `AuthorizationCodeFlow.complete()` to the expected local user ID. Consume
-the transaction and reject a mismatch before exchanging the authorization code.
-Add only focused success and mismatch tests. Do not change frontend, identity,
-storage, refresh, or transport behavior in that increment.
+Run an OAuth-only live Microsoft proof before replacing the original adapter:
+authorization URL, user consent, callback exchange, refresh, and revoked consent.
+Leave IMAP/SMTP and identity persistence for following increments.
 
-Show the resulting diff for review before committing it. Later findings remain
-separate increments.
+This requires operator action and cannot be completed with unit tests:
+
+- Register a Microsoft application and deliberately select its account/tenant
+  audience.
+- Configure an exact HTTPS or supported loopback redirect URI.
+- Provide a Microsoft test account that can consent to the required OIDC and
+  Outlook IMAP/SMTP scopes.
+- Supply client credentials only through local environment/secret handling; never
+  commit them or print token responses.
+
+Record the observed result in this plan. Stop on app-registration, consent,
+issuer/ID-token, exchange, refresh, or revocation failures. Do not silently fall
+back to Basic Auth or claim live support from mocks.
 
 ## Important judgement
 
@@ -109,7 +117,7 @@ mail synchronization engine.
 | Local auth | Better Auth or Auth.js behind a small adapter | Existing local-user/session patterns |
 | IMAP | ImapFlow | TLS and OAuth access-token support |
 | SMTP | Nodemailer | TLS/STARTTLS and OAuth access-token support |
-| OAuth | Small provider-specific server modules | Explicit scopes, PKCE, callback and refresh behavior |
+| OAuth | `openid-client` behind provider-specific adapters | Certified OIDC implementation with explicit Bun support; local policy remains in core |
 | Runtime | Bun only, not Edge or a separate Node target | Docker images use Bun directly; IMAP/SMTP require normal network sockets |
 
 Pin stable dependency versions and use lockfiles. Do not treat an authentication
