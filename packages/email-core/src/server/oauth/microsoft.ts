@@ -54,7 +54,7 @@ export class MicrosoftOAuthProvider implements OAuthProvider {
 		if (!config.tenant.trim()) {
 			throw new Error("Microsoft OAuth tenant selection is required.");
 		}
-		validateRedirectUri(config.redirectUri);
+		validateMicrosoftRedirectUri(config.redirectUri);
 
 		const tenant = encodeURIComponent(config.tenant);
 		this.clientId = config.clientId;
@@ -193,7 +193,7 @@ export class MicrosoftOAuthProvider implements OAuthProvider {
 	}
 }
 
-function validateRedirectUri(value: string): void {
+export function validateMicrosoftRedirectUri(value: string): void {
 	const url = new URL(value);
 	const isLoopback =
 		url.hostname === "localhost" ||
