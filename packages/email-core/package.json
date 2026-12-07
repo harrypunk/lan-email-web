@@ -15,6 +15,7 @@
     }
   },
   "scripts": {
+    "proof:microsoft": "bun scripts/microsoft-oauth-proof.ts",
     "test": "bun test",
     "typecheck": "tsc --noEmit"
   },

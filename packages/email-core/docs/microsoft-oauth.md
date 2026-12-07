@@ -112,6 +112,27 @@ Token requests use a 15-second deadline by default. Callers can pass an
 `AbortSignal` through callback completion or refresh to cancel in-flight work;
 the transport combines that signal with its deadline.
 
+## Live CLI proof
+
+With a Microsoft **Web** app registration and the exact loopback redirect URI
+configured, run the local-only proof:
+
+```bash
+export MICROSOFT_CLIENT_ID="<app-client-id>"
+export MICROSOFT_TENANT="common" # or your deliberate tenant selection
+# Optional for a confidential client:
+# export MICROSOFT_CLIENT_SECRET="<from-your-secret-store>"
+
+bun --filter @lan-mail/email-core proof:microsoft
+```
+
+The default callback is `http://127.0.0.1:8787/oauth/microsoft/callback`; override
+it with `MICROSOFT_REDIRECT_URI` using another explicit IPv4 loopback port/path if
+needed. Open the printed URL, consent with the test account, and let the CLI receive
+the callback. It performs one refresh, reports only scopes and expiry timestamps,
+and discards all token material on exit. No token or authorization-code values are
+printed or written to disk.
+
 ## Important limits
 
 - `InMemoryOAuthTransactionStore` is for tests/development only. Production
