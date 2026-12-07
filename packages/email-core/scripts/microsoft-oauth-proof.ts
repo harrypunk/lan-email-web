@@ -1,3 +1,24 @@
+/**
+ * Interactive OAuth-only Phase 0 smoke test for Microsoft Outlook.
+ *
+ * Requires a Microsoft Web app registration whose account audience and exact
+ * redirect URI include this test. Only the operator registering the application
+ * needs Azure/app-registration access; personal Outlook.com mailbox users do not
+ * need a business account or tenant administration access.
+ *
+ * Required environment:
+ *   MICROSOFT_CLIENT_ID - Application (client) ID.
+ *   MICROSOFT_TENANT    - common, consumers, organizations, or a tenant ID.
+ *
+ * Optional environment:
+ *   MICROSOFT_CLIENT_SECRET - Confidential Web client secret.
+ *   MICROSOFT_REDIRECT_URI  - IPv4 loopback callback; defaults below.
+ *
+ * Discovers Microsoft metadata, starts a loopback callback server, prints an
+ * authorization URL, exchanges the returned code, and refreshes once. Only status,
+ * scopes, and expiry timestamps are reported. Codes and tokens are never printed
+ * or persisted. See docs/microsoft-oauth.md for provider references.
+ */
 import type { CompleteAuthorizationInput } from "@email-core/server";
 import {
 	AuthorizationCodeFlow,

@@ -1,7 +1,7 @@
 # Microsoft Outlook OAuth
 
-This increment implements Microsoft Entra authorization-code flow with PKCE for
-Outlook/Microsoft 365. It is a headless server library: callers receive an
+This increment implements Microsoft identity platform authorization-code flow with
+PKCE for Outlook/Microsoft 365. It is a headless server library: callers receive an
 authorization URL and later supply the callback `state` and `code`.
 
 ## Official Microsoft documentation
@@ -25,11 +25,35 @@ review; before production use, evaluate MSAL's headless authorization-code/PKCE
 support and verify its compatibility with Bun. Do not assume compatibility from
 its package name or Node-oriented documentation.
 
-## App registration
+## App registration (operator only)
 
-Register the application in Microsoft Entra and configure the exact redirect URI.
-Choose `common`, `organizations`, `consumers`, a tenant ID, or a tenant domain
-explicitly. The default requested scopes are:
+Microsoft's [Exchange OAuth guide](https://learn.microsoft.com/en-us/exchange/client-developer/legacy-protocols/how-to-authenticate-an-imap-pop-smtp-application-by-using-oauth)
+explicitly states that OAuth2 IMAP/POP/SMTP is available to both Microsoft 365 and
+Outlook.com users. A personal mailbox user does **not** need a business account,
+an Entra tenant, or access to the Entra admin center to authorize an already
+registered application.
+
+Only the operator who registers LAN Mail needs administrative access:
+
+1. Open [App registrations in the Azure portal](https://portal.azure.com/#view/Microsoft_AAD_RegisteredApps/ApplicationsListBlade).
+   Follow Microsoft's [application-registration guide](https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app)
+   if the registration steps are unclear.
+2. Register a **Web** application and add the exact redirect URI used by LAN Mail.
+3. For personal Outlook.com mailboxes, set **Supported account types** to either
+   **Personal Microsoft accounts only** or **Any Entra ID tenant + Personal
+   Microsoft accounts**.
+4. Use `MICROSOFT_TENANT=consumers` for a personal-only registration, or `common`
+   for a registration supporting both organizational and personal accounts.
+   Do not use an organizational tenant ID for a personal mailbox.
+
+If Microsoft routes the operator's personal account to the shared **Microsoft
+Services** tenant and denies management access, that account cannot register the
+application there. This is an operator setup blocker: use an existing
+organizational tenant where you have application-registration permission, or an
+Azure account/tenant you administer. Do not ask mailbox users to become guests in
+Microsoft Services, and do not borrow another application's client identity.
+
+The default requested scopes are:
 
 ```text
 openid profile email offline_access
@@ -124,6 +148,8 @@ export MICROSOFT_TENANT="common" # or your deliberate tenant selection
 # export MICROSOFT_CLIENT_SECRET="<from-your-secret-store>"
 
 bun --filter @lan-mail/email-core proof:microsoft
+# Or, from the repository root:
+bun ./packages/email-core/scripts/microsoft-oauth-proof.ts
 ```
 
 The default callback is `http://127.0.0.1:8787/oauth/microsoft/callback`; override
