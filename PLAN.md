@@ -1,6 +1,6 @@
 # LAN Mail: lightweight modern webmail evaluation
 
-**Status: evaluation only. No application code or deployment is included.**
+**Status: initial monorepo scaffold. Provider integrations and mail workflows are not implemented.**
 **Date: 2026-12-07**
 
 ## Goal
@@ -17,6 +17,40 @@ Build a small, self-contained webmail application for a home LAN:
 "Built-in provider support" means the application implements the provider flows.
 It does **not** mean bundling shared provider credentials. Each operator still
 registers and configures Google/Microsoft OAuth applications.
+
+## Selected implementation structure
+
+The evaluation has now selected a Bun workspace monorepo. The framework and
+scaffold comparisons below remain as evaluation history; TanStack Start with
+Rsbuild is the current web stack, not an undecided alternative.
+
+```text
+apps/
+  web/                 TanStack Start, React, Rsbuild, and Tailwind CSS
+  tui/                 Empty OpenTUI placeholder; no implementation yet
+packages/
+  email-core/          Shared account contracts and provider metadata
+```
+
+Apps may depend on `email-core`; core must not depend on an app or UI framework.
+Browser-safe types and constants can live in the current core entry point. Shared
+OAuth, token storage, database repositories, and IMAP/SMTP socket code should use
+a future `@lan-mail/email-core/server` export so web and TUI can reuse it without
+including Node-only code in browser bundles. Web-specific HTTP/session adapters
+belong in `apps/web`. This monorepo change does not relax any provider-proof or
+security requirement below.
+
+The web root route uses `ssr: "data-only"`, inherited by child routes.
+Server-compatible loaders and server functions provide data while the application
+UI renders in the browser. The server still emits a minimal document shell and
+TanStack bootstrap payload, so this is client-rendered UI rather than a JSON-only
+protocol. Routes whose loaders require browser APIs can use `ssr: false`. SSR
+options only become more restrictive through inheritance, so `ssr: true` cannot
+re-enable full SSR below the `data-only` root; supporting fully SSR subtrees would
+require a less restrictive parent. This does not move OAuth, token, or
+IMAP/SMTP secrets to the client: those operations still belong behind server
+functions or HTTP handlers. Theme state is initialized in React without an inline
+script, accepting a possible brief system-theme flash during client startup.
 
 ## Important judgement
 
@@ -36,9 +70,11 @@ mail synchronization engine.
 
 | Area | Initial choice | Reason |
 |------|----------------|--------|
-| Framework | Next.js App Router + TypeScript | Largest full-stack/template ecosystem |
-| UI | Tailwind CSS + shadcn/ui | Accessible components without a heavy admin framework |
-| Client data | TanStack Query where useful | Mailbox caching/invalidation without TanStack Start |
+| Framework | TanStack Start + React + Rsbuild | Typed routing/server functions with data-only SSR by default and client-rendered route UI |
+| Shared core | `@lan-mail/email-core` | Platform-independent account contracts and provider definitions for current and future clients |
+| UI | Tailwind CSS; add shadcn/ui only where useful | Accessible components without a heavy admin framework |
+| Terminal UI | OpenTUI in `apps/tui` later | Separate future client consuming the same core contracts |
+| Client data | TanStack Router loaders; TanStack Query where useful | Mailbox caching/invalidation without unnecessary client state |
 | Local data | Drizzle ORM with SQLite and MySQL/TiDB drivers | SQLite initially; existing TiDB supported without an application rewrite |
 | Local auth | Better Auth or Auth.js behind a small adapter | Existing local-user/session patterns |
 | IMAP | ImapFlow | TLS and OAuth access-token support |
@@ -118,7 +154,7 @@ Browser
   └── OAuth redirects
             │
             ▼
-Next.js Node server on center
+TanStack Start Node server in `apps/web`
   ├── Local auth and per-user authorization checks
   ├── OAuth start/callback/refresh modules
   ├── Encrypted account/token records through Drizzle (SQLite or MySQL/TiDB)
@@ -307,7 +343,8 @@ cannot be made reliable. Do not compensate by silently falling back to Basic Aut
 ### Phase 1: minimal application
 
 Build local users, account ownership, the token vault, and the provider proof into
-one Next.js service. Use a simple layout rather than importing a full dashboard.
+one TanStack Start service in `apps/web`. Use a simple layout rather than importing
+a full dashboard.
 
 ### Phase 2: useful mail workflow
 
@@ -326,8 +363,10 @@ basic responsive behavior. Measure before adding cache or background workers.
 
 ## Decision points after the prototype
 
-- Continue with Next.js, or evaluate TanStack Start only if its routing model is
-  materially better for the implemented UI.
+- Continue with TanStack Start and Rsbuild unless the implemented UI exposes a
+  material limitation.
+- Start the OpenTUI client only after the shared contracts and web provider proof
+  are stable; do not duplicate OAuth or mail behavior in the terminal app.
 - Select SQLite or MySQL/TiDB per installation without changing account/OAuth
   logic; require migration and restore tests for both paths.
 - Keep local authentication or add Casdoor later as a separate local login layer.

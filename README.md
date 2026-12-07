@@ -1,198 +1,86 @@
-Welcome to your new TanStack Start app!
+# LAN Mail
 
-# Getting Started
+A lightweight, self-hosted email client for a home LAN. This repository is a Bun
+workspace monorepo using TanStack Start for the web application, with an OpenTUI
+client reserved for later.
 
-To run this application:
+> **Current status:** initial monorepo scaffold. The provider cards use shared
+> metadata, but OAuth, IMAP/SMTP, persistence, authentication, and mailbox
+> workflows are not implemented yet. See [`PLAN.md`](./PLAN.md)
+> for the security-first implementation plan.
+
+## Workspaces
+
+```text
+.
+├── apps
+│   ├── web                  # @lan-mail/web — TanStack Start + Rsbuild + Tailwind
+│   └── tui                  # @lan-mail/tui — empty OpenTUI placeholder
+├── packages
+│   └── email-core           # @lan-mail/email-core — shared, platform-independent contracts
+├── biome.json
+├── package.json             # workspace scripts and shared tooling
+└── tsconfig.json            # shared strict TypeScript defaults
+```
+
+Dependency direction is always **app → email-core**. Core must not import React,
+TanStack Start, OpenTUI, or app-specific HTTP/session code. The root core export
+is browser-safe; shared Node-only mail implementations should later be exposed
+through `@lan-mail/email-core/server`, never through that root export. OAuth
+secrets, refresh tokens, database code, and IMAP/SMTP socket code must remain in
+server-only modules and out of public account types.
+
+## Rendering model
+
+The web root route sets `ssr: "data-only"` in
+`apps/web/src/routes/__root.tsx`, and child routes inherit that mode.
+Server-compatible loaders and server functions can supply route data, while the
+application UI—including the header and footer—renders in the browser instead of
+being emitted as fully SSR HTML. The server still returns a minimal HTML document
+shell, serialized router data, and TanStack's client bootstrap scripts;
+`data-only` is not a JSON-only transport.
+Child routes inherit this mode. They can use `ssr: false` when both their loader
+and component belong in the browser, but `ssr: true` cannot re-enable full SSR
+beneath a `data-only` parent. Enabling full SSR for selected subtrees would require
+a less restrictive parent route instead of the current app-wide client UI default.
+
+The theme preference is applied by the existing React `ThemeToggle` effect after
+client startup. There is no inline theme bootstrap script; the tradeoff is a
+possible brief system-theme flash before the saved preference is applied.
+
+## Develop
+
+Requirements: Bun and a runtime capable of normal Node.js network sockets for
+future IMAP/SMTP support.
 
 ```bash
 bun install
-bun --bun run dev
+bun run dev
 ```
 
-# Building For Production
+The web app runs at <http://localhost:3000>. The root `dev` script selects only
+`@lan-mail/web`, so the TUI placeholder is not started.
 
-To build this application for production:
+## Verify and build
 
 ```bash
-bun --bun run build
+bun run typecheck   # core and web
+bun run check       # Biome lint/format checks
+bun run build       # production web build
+bun run start       # serve the production web build
 ```
 
-## Styling
-
-This project uses [Tailwind CSS](https://tailwindcss.com/) for styling.
-
-### Removing Tailwind CSS
-
-If you prefer not to use Tailwind CSS:
-
-1. Remove the demo pages in `src/routes/demo/`
-2. Replace the Tailwind import in `src/styles.css` with your own styles
-3. Remove `pluginTailwindcss()` from the plugins array in `rsbuild.config.ts`
-4. Remove `@rsbuild/plugin-tailwindcss` and `tailwindcss` from `package.json`
-
-## Linting & Formatting
-
-This project uses [Biome](https://biomejs.dev/) for linting and formatting. The following scripts are available:
-
+To target one workspace directly:
 
 ```bash
-bun --bun run lint
-bun --bun run format
-bun --bun run check
+bun --filter @lan-mail/email-core typecheck
+bun --filter @lan-mail/web dev
 ```
 
+## Next implementation step
 
-
-## Routing
-
-This project uses [TanStack Router](https://tanstack.com/router) with file-based routing. Routes are managed as files in `src/routes`.
-
-### Adding A Route
-
-To add a new route to your application just add a new file in the `./src/routes` directory.
-
-TanStack will automatically generate the content of the route file for you.
-
-Now that you have two routes you can use a `Link` component to navigate between them.
-
-### Adding Links
-
-To use SPA (Single Page Application) navigation you will need to import the `Link` component from `@tanstack/react-router`.
-
-```tsx
-import { Link } from "@tanstack/react-router";
-```
-
-Then anywhere in your JSX you can use it like so:
-
-```tsx
-<Link to="/about">About</Link>
-```
-
-This will create a link that will navigate to the `/about` route.
-
-More information on the `Link` component can be found in the [Link documentation](https://tanstack.com/router/v1/docs/framework/react/api/router/linkComponent).
-
-### Using A Layout
-
-In the File Based Routing setup the layout is located in `src/routes/__root.tsx`. Anything you add to the root route will appear in all the routes. The route content will appear in the JSX where you render `{children}` in the `shellComponent`.
-
-Here is an example layout that includes a header:
-
-```tsx
-import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
-
-export const Route = createRootRoute({
-  head: () => ({
-    meta: [
-      { charSet: 'utf-8' },
-      { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: 'My App' },
-    ],
-  }),
-  shellComponent: ({ children }) => (
-    <html lang="en">
-      <head>
-        <HeadContent />
-      </head>
-      <body>
-        <header>
-          <nav>
-            <Link to="/">Home</Link>
-            <Link to="/about">About</Link>
-          </nav>
-        </header>
-        {children}
-        <Scripts />
-      </body>
-    </html>
-  ),
-})
-```
-
-More information on layouts can be found in the [Layouts documentation](https://tanstack.com/router/latest/docs/framework/react/guide/routing-concepts#layouts).
-
-## Server Functions
-
-TanStack Start provides server functions that allow you to write server-side code that seamlessly integrates with your client components.
-
-```tsx
-import { createServerFn } from '@tanstack/react-start'
-
-const getServerTime = createServerFn({
-  method: 'GET',
-}).handler(async () => {
-  return new Date().toISOString()
-})
-
-// Use in a component
-function MyComponent() {
-  const [time, setTime] = useState('')
-  
-  useEffect(() => {
-    getServerTime().then(setTime)
-  }, [])
-  
-  return <div>Server time: {time}</div>
-}
-```
-
-## API Routes
-
-You can create API routes by using the `server` property in your route definitions:
-
-```tsx
-import { createFileRoute } from '@tanstack/react-router'
-import { json } from '@tanstack/react-start'
-
-export const Route = createFileRoute('/api/hello')({
-  server: {
-    handlers: {
-      GET: () => json({ message: 'Hello, World!' }),
-    },
-  },
-})
-```
-
-## Data Fetching
-
-There are multiple ways to fetch data in your application. You can use TanStack Query to fetch data from a server. But you can also use the `loader` functionality built into TanStack Router to load the data for a route before it's rendered.
-
-For example:
-
-```tsx
-import { createFileRoute } from '@tanstack/react-router'
-
-export const Route = createFileRoute('/people')({
-  loader: async () => {
-    const response = await fetch('https://swapi.dev/api/people')
-    return response.json()
-  },
-  component: PeopleComponent,
-})
-
-function PeopleComponent() {
-  const data = Route.useLoaderData()
-  return (
-    <ul>
-      {data.results.map((person) => (
-        <li key={person.name}>{person.name}</li>
-      ))}
-    </ul>
-  )
-}
-```
-
-Loaders simplify your data fetching logic dramatically. Check out more information in the [Loader documentation](https://tanstack.com/router/latest/docs/framework/react/guide/data-loading#loader-parameters).
-
-
-# Demo files
-
-Files prefixed with `demo` can be safely deleted. They are there to provide a starting point for you to play around with the features you've installed.
-
-
-# Learn More
-
-You can learn more about all of the offerings from TanStack in the [TanStack documentation](https://tanstack.com).
-
-For TanStack Start specific documentation, visit [TanStack Start](https://tanstack.com/start).
+Follow Phase 0 in the plan: prove one Microsoft test account through OAuth with
+PKCE, IMAP read, SMTP send, token refresh, and revocation handling. Put reusable
+provider implementation behind a server-only core export and keep TanStack Start
+handlers as thin HTTP/session adapters. Never expose provider credentials or
+socket clients through the browser-safe core entry point.

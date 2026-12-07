@@ -4,7 +4,20 @@
   "workspaces": {
     "": {
       "name": "lan-email-web",
+      "devDependencies": {
+        "@biomejs/biome": "2.4.5",
+        "typescript": "^6.0.2",
+      },
+    },
+    "apps/tui": {
+      "name": "@lan-mail/tui",
+      "version": "0.1.0",
+    },
+    "apps/web": {
+      "name": "@lan-mail/web",
+      "version": "0.1.0",
       "dependencies": {
+        "@lan-mail/email-core": "workspace:*",
         "@tanstack/react-devtools": "0.10.15",
         "@tanstack/react-router": "1.171.0",
         "@tanstack/react-router-devtools": "1.167.5",
@@ -15,7 +28,6 @@
         "tailwindcss": "^4.1.18",
       },
       "devDependencies": {
-        "@biomejs/biome": "2.4.5",
         "@rsbuild/core": "^2.1.13",
         "@rsbuild/plugin-react": "^2.1.0",
         "@rsbuild/plugin-tailwindcss": "^2.0.3",
@@ -23,8 +35,11 @@
         "@types/node": "^22.10.2",
         "@types/react": "^19.2.0",
         "@types/react-dom": "^19.2.0",
-        "typescript": "^6.0.2",
       },
+    },
+    "packages/email-core": {
+      "name": "@lan-mail/email-core",
+      "version": "0.1.0",
     },
   },
   "packages": {
@@ -95,6 +110,12 @@
     "@jridgewell/sourcemap-codec": ["@jridgewell/sourcemap-codec@1.6.0", "https://registry.npmmirror.com/@jridgewell/sourcemap-codec/-/sourcemap-codec-1.6.0.tgz", {}, "sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw=="],
 
     "@jridgewell/trace-mapping": ["@jridgewell/trace-mapping@0.3.31", "https://registry.npmmirror.com/@jridgewell/trace-mapping/-/trace-mapping-0.3.31.tgz", { "dependencies": { "@jridgewell/resolve-uri": "^3.1.0", "@jridgewell/sourcemap-codec": "^1.4.14" } }, "sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw=="],
+
+    "@lan-mail/email-core": ["@lan-mail/email-core@workspace:packages/email-core"],
+
+    "@lan-mail/tui": ["@lan-mail/tui@workspace:apps/tui"],
+
+    "@lan-mail/web": ["@lan-mail/web@workspace:apps/web"],
 
     "@napi-rs/wasm-runtime": ["@napi-rs/wasm-runtime@1.2.7", "https://registry.npmmirror.com/@napi-rs/wasm-runtime/-/wasm-runtime-1.2.7.tgz", { "dependencies": { "@tybys/wasm-util": "^0.10.3" }, "peerDependencies": { "@emnapi/core": "^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3", "@emnapi/runtime": "^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3" } }, "sha512-zJccwplOAbgfZju95IUHazLnx9RAPtPN2YGJXI6UbrgeaR9QfPjGrQL6ERkSAtnVCA4Q+83ApGyaX5zdpCaKkQ=="],
 

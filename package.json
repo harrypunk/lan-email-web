@@ -1,39 +1,25 @@
 {
-  "name": "lan-email-web",
+  "name": "lan-mail",
   "private": true,
   "type": "module",
-  "imports": {
-    "#/*": "./src/*"
-  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
-    "dev": "rsbuild dev --port 3000",
-    "generate-routes": "rsbuild build",
-    "build": "rsbuild build",
-    "start": "srvx --prod -s ../client dist/server/index.js",
-    "preview": "rsbuild preview",
-    "format": "biome format",
-    "lint": "biome lint",
-    "check": "biome check"
-  },
-  "dependencies": {
-    "@tanstack/react-devtools": "0.10.15",
-    "@tanstack/react-router": "1.171.0",
-    "@tanstack/react-router-devtools": "1.167.5",
-    "@tanstack/react-start": "1.170.1",
-    "react": "^19.2.0",
-    "react-dom": "^19.2.0",
-    "srvx": "^0.12.7",
-    "tailwindcss": "^4.1.18"
+    "dev": "bun --filter @lan-mail/web dev",
+    "build": "bun --filter @lan-mail/web build",
+    "start": "bun --filter @lan-mail/web start",
+    "preview": "bun --filter @lan-mail/web preview",
+    "typecheck": "bun --filter @lan-mail/email-core typecheck && bun --filter @lan-mail/web typecheck",
+    "format": "biome format .",
+    "format:write": "biome format --write .",
+    "lint": "biome lint .",
+    "check": "biome check .",
+    "check:write": "biome check --write ."
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.5",
-    "@rsbuild/core": "^2.1.13",
-    "@rsbuild/plugin-react": "^2.1.0",
-    "@rsbuild/plugin-tailwindcss": "^2.0.3",
-    "@tailwindcss/typography": "^0.5.16",
-    "@types/node": "^22.10.2",
-    "@types/react": "^19.2.0",
-    "@types/react-dom": "^19.2.0",
     "typescript": "^6.0.2"
   }
 }
