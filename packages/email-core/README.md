@@ -25,9 +25,23 @@ and other compatible OIDC issuers. `beginLogin()` returns an authorization URL a
 separate ten-minute login transaction containing state, nonce, PKCE verifier, and
 expiry. Client secrets are not added to the URL. `completeLogin()` rejects expired
 transactions and uses the library to validate state, nonce, PKCE, and signed ID-token
-claims, returning only subject/email/name. Local sessions and frontend redirects are
-not implemented yet; tests use fake discovery plus a real RSA-signed test token and
-do not contact an identity provider.
+claims, returning only subject/email/name. Unit tests use fake discovery plus a real
+RSA-signed test token and do not contact an identity provider. Live discovery and
+login initialization have passed against the existing Casdoor service; a real
+registered-client callback and token exchange remain untested.
+
+Run the non-interactive smoke test without printing the authorization URL or any
+transaction values:
+
+```bash
+OIDC_ISSUER="https://identity.example.test" \
+OIDC_CLIENT_ID="registered-client-id" \
+OIDC_REDIRECT_URI="https://mail.example.test/auth/oidc/callback" \
+bun run proof:oidc-discovery
+```
+
+Discovery and authorization-URL construction do not prove that the client is
+registered or that user authentication and callback validation will succeed.
 
 `InMemoryLoginTransactionStore` keeps short-lived login transactions by SHA-256
 state hash, stores no raw state, expires them, and consumes them atomically once.
