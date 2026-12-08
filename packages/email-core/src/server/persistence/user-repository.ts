@@ -59,7 +59,7 @@ export class SqliteUserRepository implements UserRepository {
 	}
 
 	async findById(userId: string): Promise<LocalUser | null> {
-		return hasText(userId)
+		return hasUserText(userId)
 			? this.database
 					.select(userSelection)
 					.from(users)
@@ -80,9 +80,9 @@ const userSelection = {
 type IdentityInputChecker = (input: IdentityUserInput) => boolean;
 
 const hasIssuer: IdentityInputChecker = (input) =>
-	hasText(input.identityIssuer);
+	hasUserText(input.identityIssuer);
 const hasSubject: IdentityInputChecker = (input) =>
-	hasText(input.identitySubject);
+	hasUserText(input.identitySubject);
 const hasValidEmail: IdentityInputChecker = (input) =>
 	input.email === null || /^[^\s@]+@[^\s@]+$/.test(input.email);
 const identityInputCheckers: readonly IdentityInputChecker[] = [
@@ -91,14 +91,14 @@ const identityInputCheckers: readonly IdentityInputChecker[] = [
 	hasValidEmail,
 ];
 
-function isValidIdentityInput(input: IdentityUserInput): boolean {
+export function isValidIdentityInput(input: IdentityUserInput): boolean {
 	return identityInputCheckers.every((check) => check(input));
 }
 
-function hasText(value: string): boolean {
+export function hasUserText(value: string): boolean {
 	return value.trim().length > 0;
 }
 
-function rejectUser(code: UserRepositoryErrorCode): Promise<never> {
+export function rejectUser(code: UserRepositoryErrorCode): Promise<never> {
 	return Promise.reject(new UserRepositoryError(code));
 }

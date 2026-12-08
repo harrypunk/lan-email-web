@@ -3,6 +3,7 @@ import {
 	AccountConnectionErrorCode,
 	MysqlMailAccountConnectionRepository,
 	MysqlMailAccountRepository,
+	MysqlUserRepository,
 } from "@email-core/server";
 import { drizzle } from "drizzle-orm/mysql2";
 import { migrate } from "drizzle-orm/mysql2/migrator";
@@ -10,9 +11,9 @@ import { createPool } from "mysql2/promise";
 
 const mysqlUrl = Bun.env.MYSQL_TEST_URL ?? "";
 
-describe("MysqlMailAccountRepository", () => {
+describe("MySQL persistence", () => {
 	test.skipIf(mysqlUrl.length === 0)(
-		"applies migrations and enforces ownership against MySQL",
+		"applies migrations and preserves identity and ownership",
 		async () => {
 			const pool = createPool({
 				uri: mysqlUrl,
@@ -27,6 +28,32 @@ describe("MysqlMailAccountRepository", () => {
 				await migrate(drizzle(pool), {
 					migrationsFolder: "./drizzle/mysql",
 				});
+				const users = new MysqlUserRepository(drizzle(pool));
+				const identity = {
+					identityIssuer: "https://identity.example.test",
+					identitySubject: "subject-1",
+					email: "old@example.test",
+					displayName: "Old Name",
+				};
+				const firstUser = await users.upsertIdentity(identity);
+				const updatedUser = await users.upsertIdentity({
+					...identity,
+					email: "new@example.test",
+					displayName: "New Name",
+				});
+				const otherUser = await users.upsertIdentity({
+					...identity,
+					identityIssuer: "https://other.example.test",
+				});
+
+				expect(updatedUser).toEqual({
+					...firstUser,
+					email: "new@example.test",
+					displayName: "New Name",
+				});
+				expect(otherUser.id).not.toBe(firstUser.id);
+				expect(await users.findById(firstUser.id)).toEqual(updatedUser);
+
 				const account = await repository.create({
 					userId: "user-1",
 					email: "owner@example.test",
@@ -90,6 +117,7 @@ describe("MysqlMailAccountRepository", () => {
 
 			return run().finally(async () => {
 				await pool.query("DELETE FROM mail_accounts");
+				await pool.query("DELETE FROM users");
 				await pool.end();
 			});
 		},

@@ -114,6 +114,7 @@ export {
 } from "@email-core/server/persistence/mail-accounts";
 export { MysqlMailAccountConnectionRepository } from "@email-core/server/persistence/mysql-account-connection-repository";
 export { MysqlMailAccountRepository } from "@email-core/server/persistence/mysql-account-repository";
+export { MysqlUserRepository } from "@email-core/server/persistence/mysql-user-repository";
 export type {
 	CreateSessionRecord,
 	SessionRepository,

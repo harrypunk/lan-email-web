@@ -139,7 +139,9 @@ deletion, and never stores a raw session bearer token.
 `SqliteUserRepository` implements identity upsert and local-ID lookup. Repeated OIDC
 logins update profile fields without duplicate users, while the same subject from a
 different issuer creates a distinct local user. Returned `LocalUser` objects exclude
-issuer/subject internals.
+issuer/subject internals. `MysqlUserRepository` provides the same behavior through a
+MySQL upsert followed by an issuer/subject lookup; its stable-ID, profile-update,
+local-ID lookup, and issuer-isolation behavior passed the live MySQL test.
 
 `SqliteSessionRepository` implements creation, active lookup by hash and expiry,
 and deletion by hash. Results exclude the token hash, and failures use numeric
