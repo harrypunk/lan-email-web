@@ -22,3 +22,17 @@ Bun server modules and must never enter browser bundles.
 `createAuthHandlers()` wraps the `AuthSessionService` interface with login redirect,
 callback cookie creation, and logout deletion/clearing. The handlers are tested with
 a fake identity service; environment/database wiring and route files are separate.
+
+`getAuthHandlers()` lazily wires those handlers to the generic OIDC provider and
+SQLite-backed user/session services. Configuration uses Bun environment variables:
+
+```text
+OIDC_ISSUER
+OIDC_CLIENT_ID
+OIDC_CLIENT_SECRET        # optional for public clients
+OIDC_REDIRECT_URI
+LAN_MAIL_SQLITE_PATH      # defaults to ./lan-mail.db
+```
+
+Run the reviewed SQLite migration command before starting against a new database.
+The factory never applies migrations automatically.
