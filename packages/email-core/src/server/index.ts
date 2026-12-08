@@ -122,6 +122,11 @@ export {
 	UserRepositoryError,
 	UserRepositoryErrorCode,
 } from "@email-core/server/persistence/user-repository";
+export type { SessionReader } from "@email-core/server/request-session";
+export {
+	currentSession,
+	readSessionCookie,
+} from "@email-core/server/request-session";
 export {
 	clearSessionCookie,
 	createSessionCookie,

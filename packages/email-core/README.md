@@ -39,6 +39,11 @@ opaque token. HTTP cookie handling remains a separate boundary.
 `SameSite=Lax`. Creation includes explicit expiry/max-age; clearing expires the same
 host-only cookie immediately. No Domain attribute is set.
 
+`readSessionCookie()` reads the host-only cookie from a Request, and
+`currentSession()` resolves it through the `SessionReader` interface. Missing or
+malformed cookies return `null`; database and other operational failures are not
+silently converted to logged-out responses.
+
 ## Application service boundary
 
 `AccountMailService.verifyImap(accountId, userId)` loads an owned connection,
