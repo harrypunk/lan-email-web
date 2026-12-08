@@ -17,6 +17,18 @@ credential-encryption, mailbox operations, and Drizzle repository code must use
 explicit server-only boundaries. Public account metadata must not expose server addresses,
 usernames, passwords, encrypted credential envelopes, or database records.
 
+## SQLite schema
+
+The internal account table is defined in `src/server/persistence/schema.ts`.
+Generate reviewed migrations from the package directory:
+
+```bash
+bun run db:generate:sqlite
+```
+
+Migrations live in `drizzle/sqlite` and are never applied implicitly on application
+startup. The schema contains account metadata only, not passwords or credentials.
+
 ## Real-server smoke test
 
 Point the proof script at a test IMAP/SMTP account. It runs both verifications in
