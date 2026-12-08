@@ -79,6 +79,11 @@ creation and SQL-joined ownership reads for connection settings. It accepts only
 `EncryptedCredential` values and uses numeric `AccountConnectionErrorCode` failures
 without exposing credential or database-response contents.
 
+The `users` table maps an OIDC issuer + subject to a local user with a unique
+constraint; email and display name remain optional metadata. The `sessions` table
+stores only a unique token hash and expiry, references the user with cascade
+deletion, and never stores a raw session bearer token.
+
 `SqliteMailAccountRepository` implements the server-side `MailAccountRepository`
 interface for creating metadata, listing one user's accounts, and reading by account
 ID only when that user owns it. Repository failures use native Promise rejection

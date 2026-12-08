@@ -15,6 +15,13 @@
       "when": 1796738988320,
       "tag": "0001_strange_firestar",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796742534140,
+      "tag": "0002_nervous_gabe_jones",
+      "breakpoints": true
     }
   ]
 }
