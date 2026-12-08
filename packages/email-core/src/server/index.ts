@@ -8,6 +8,15 @@ export type {
 } from "@email-core/server/imap-auth";
 export { verifyImapAuthentication } from "@email-core/server/imap-auth";
 export type {
+	CreateMailAccountInput,
+	MailAccountRepository,
+} from "@email-core/server/persistence/mail-accounts";
+export {
+	MailAccountRepositoryError,
+	MailAccountRepositoryErrorCode,
+	SqliteMailAccountRepository,
+} from "@email-core/server/persistence/mail-accounts";
+export type {
 	SmtpAuthenticationError,
 	SmtpAuthenticationInput,
 	SmtpTransportFactory,

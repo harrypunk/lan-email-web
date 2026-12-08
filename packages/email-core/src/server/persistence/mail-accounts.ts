@@ -1,0 +1,130 @@
+import type { MailAccount } from "@email-core/accounts";
+import { mailAccounts } from "@email-core/server/persistence/schema";
+import { and, asc, eq } from "drizzle-orm";
+import type { BunSQLiteDatabase } from "drizzle-orm/bun-sqlite";
+
+export interface CreateMailAccountInput {
+	userId: string;
+	email: string;
+}
+
+export interface MailAccountRepository {
+	create(input: CreateMailAccountInput): Promise<MailAccount>;
+	listForUser(userId: string): Promise<readonly MailAccount[]>;
+	findOwned(accountId: string, userId: string): Promise<MailAccount | null>;
+}
+
+export enum MailAccountRepositoryErrorCode {
+	InvalidInput = 1,
+	DatabaseError = 2,
+}
+
+export class MailAccountRepositoryError extends Error {
+	constructor(readonly code: MailAccountRepositoryErrorCode) {
+		super();
+		this.name = "MailAccountRepositoryError";
+	}
+}
+
+export class SqliteMailAccountRepository implements MailAccountRepository {
+	constructor(private readonly database: BunSQLiteDatabase) {}
+
+	create(input: CreateMailAccountInput): Promise<MailAccount> {
+		return isValidCreateInput(input)
+			? this.insert(input)
+			: rejectRepository(MailAccountRepositoryErrorCode.InvalidInput);
+	}
+
+	listForUser(userId: string): Promise<readonly MailAccount[]> {
+		return hasText(userId)
+			? this.selectForUser(userId)
+			: rejectRepository(MailAccountRepositoryErrorCode.InvalidInput);
+	}
+
+	findOwned(accountId: string, userId: string): Promise<MailAccount | null> {
+		return hasText(accountId) && hasText(userId)
+			? this.selectOwned(accountId, userId)
+			: rejectRepository(MailAccountRepositoryErrorCode.InvalidInput);
+	}
+
+	private insert(input: CreateMailAccountInput): Promise<MailAccount> {
+		const account = {
+			id: crypto.randomUUID(),
+			userId: input.userId,
+			email: input.email,
+		};
+		const now = new Date();
+
+		return Promise.resolve()
+			.then(() =>
+				this.database.insert(mailAccounts).values({
+					...account,
+					createdAt: now,
+					updatedAt: now,
+				}),
+			)
+			.then(() => account)
+			.catch(() =>
+				rejectRepository(MailAccountRepositoryErrorCode.DatabaseError),
+			);
+	}
+
+	private selectForUser(userId: string): Promise<readonly MailAccount[]> {
+		return Promise.resolve()
+			.then(() =>
+				this.database
+					.select(accountSelection)
+					.from(mailAccounts)
+					.where(eq(mailAccounts.userId, userId))
+					.orderBy(asc(mailAccounts.email)),
+			)
+			.catch(() =>
+				rejectRepository(MailAccountRepositoryErrorCode.DatabaseError),
+			);
+	}
+
+	private selectOwned(
+		accountId: string,
+		userId: string,
+	): Promise<MailAccount | null> {
+		return Promise.resolve()
+			.then(() =>
+				this.database
+					.select(accountSelection)
+					.from(mailAccounts)
+					.where(
+						and(
+							eq(mailAccounts.id, accountId),
+							eq(mailAccounts.userId, userId),
+						),
+					)
+					.limit(1),
+			)
+			.then((accounts) => accounts[0] ?? null)
+			.catch(() =>
+				rejectRepository(MailAccountRepositoryErrorCode.DatabaseError),
+			);
+	}
+}
+
+const accountSelection = {
+	id: mailAccounts.id,
+	userId: mailAccounts.userId,
+	email: mailAccounts.email,
+};
+
+function hasText(value: string): boolean {
+	return value.trim().length > 0;
+}
+
+function isValidCreateInput(input: CreateMailAccountInput): boolean {
+	return (
+		input.userId.trim().length > 0 && /^[^\s@]+@[^\s@]+$/.test(input.email)
+	);
+}
+
+function rejectRepository(
+	code: MailAccountRepositoryErrorCode,
+): Promise<never> {
+	return Promise.reject(new MailAccountRepositoryError(code));
+}

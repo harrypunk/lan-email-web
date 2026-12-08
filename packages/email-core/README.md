@@ -29,6 +29,11 @@ bun run db:generate:sqlite
 Migrations live in `drizzle/sqlite` and are never applied implicitly on application
 startup. The schema contains account metadata only, not passwords or credentials.
 
+`SqliteMailAccountRepository` implements the server-side `MailAccountRepository`
+interface for creating metadata, listing one user's accounts, and reading by account
+ID only when that user owns it. Repository failures use native Promise rejection
+with sanitized `MailAccountRepositoryError` values.
+
 ## Real-server smoke test
 
 Point the proof script at a test IMAP/SMTP account. It runs both verifications in
