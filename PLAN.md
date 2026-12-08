@@ -7,7 +7,7 @@
 
 Build a small, self-contained email client for a home LAN:
 
-- Independent local users and sessions.
+- Independent local users and sessions through the existing Casdoor service.
 - Multiple user-configured IMAP/SMTP accounts per local user.
 - A modern, responsive browser UI inspired by macOS Mail and desktop Outlook.
 - On-demand mailbox access rather than a full synchronization engine.
@@ -19,7 +19,8 @@ does not attempt to replicate Himalaya, Thunderbird, or a complete provider ecos
 ## Explicit non-goals
 
 - Built-in Gmail, Outlook, Microsoft 365, or other cloud-provider integrations.
-- OAuth2/OIDC/SSO, provider app registration, token refresh, or token vaults.
+- Cloud mailbox OAuth/OIDC, provider app registration, token refresh, or token
+  vaults. Local Casdoor authentication is separate and remains in scope.
 - Microsoft Graph, EWS, JMAP, or provider-specific APIs.
 - Full mailbox synchronization, offline search indexes, or background IMAP IDLE.
 - Contacts, calendar, AI, PGP, native mobile apps, federation, or high availability.
@@ -67,7 +68,8 @@ rather than importing a large dashboard or cloud-provider template.
 | Shared core | `@lan-mail/email-core` | Reusable contracts and mail behavior across future clients |
 | IMAP | ImapFlow | Standard IMAP with TLS and normal TCP sockets |
 | SMTP | Nodemailer | Plain-text sending with TLS/STARTTLS |
-| Local data | Drizzle ORM with `bun:sqlite` and MySQL/TiDB adapters | Portable repositories and deliberate migrations |
+| Local data | Drizzle ORM with `bun:sqlite` and MySQL/TiDB adapters | One repository interface supporting embedded SQLite and existing homelab TiDB |
+| Local identity | Casdoor behind an authentication interface | Reuse existing homelab SSO without coupling mail accounts to an identity provider |
 | Terminal UI | OpenTUI later | Separate client consuming the same core contracts |
 
 Pin stable versions and use the Bun lockfile. Do not add authentication, ORM, or
@@ -78,8 +80,8 @@ mail libraries until the corresponding increment needs them.
 ```text
 Browser UI
   └── TanStack Start server functions/API
-        ├── Local sessions and per-user ownership checks
-        ├── Drizzle repositories (SQLite or MySQL/TiDB)
+        ├── Casdoor-backed local identity and per-user ownership checks
+        ├── Drizzle repositories (embedded SQLite or existing homelab TiDB)
         ├── Encrypted account credentials
         ├── ImapFlow for mailbox operations
         └── Nodemailer for SMTP send
@@ -110,11 +112,14 @@ fields needed by the UI.
 
 ## Database portability
 
-- Start with SQLite through Drizzle's Bun SQLite integration.
-- Keep queries in repository interfaces rather than HTTP handlers or mail clients.
+- Expose account behavior through repository interfaces; handlers and mail clients
+  must not depend on a concrete database.
+- Provide an embedded SQLite implementation through `bun:sqlite` and a
+  MySQL-compatible implementation for the existing homelab TiDB service.
 - Use portable IDs, explicit column types, indexes, nullability, and UTC timestamps.
-- Commit separate reviewed SQLite and MySQL migrations.
-- Test both SQLite and a real MySQL/TiDB instance before claiming parity.
+- Commit separate reviewed SQLite and MySQL/TiDB migrations.
+- Run integration tests against SQLite and real TiDB before combining repository
+  changes with application workflows.
 - Run migrations deliberately with backup/rollback procedures, not implicitly on
   every application start.
 - Backup database contents and the credential-encryption key together.
@@ -125,10 +130,12 @@ fields needed by the UI.
 - Encrypt stored passwords/app passwords with a stable operator-supplied key.
 - Never log credentials, full message bodies, or attachment contents.
 - Use secure HttpOnly SameSite cookies and CSRF protection for mutations.
-- Restrict configurable hosts/ports with an operator-controlled allowlist and
-  explicit SSRF protections. Do not allow arbitrary server connections by default.
-- Sanitize HTML mail, use a sandboxed reading surface, and block remote content by
-  default.
+- Validate Casdoor OIDC state, nonce, issuer, and local user mapping through the
+  authentication interface; do not mix mailbox credentials with SSO tokens.
+- Let authenticated homelab users configure IMAP/SMTP hosts without building an
+  allowlist or SSRF-policy framework. Mail operations still require ownership.
+- Render plain text only in the MVP; do not render active HTML or load remote
+  content. Evaluate sanitized HTML separately after the basic client works.
 - Limit request duration, page size, attachment size, and concurrent connections.
 - Provide account removal that deletes local credential material.
 
@@ -173,20 +180,22 @@ fields needed by the UI.
    script against a disposable/local IMAP/SMTP test account. Record safe outcomes,
    then test folder listing, message metadata, plain-text reading, and sending.
 2. **Complete account persistence.** Add server connection settings, an encrypted
-   credential envelope, key-management interfaces, host allowlisting/SSRF controls,
-   and account removal without exposing secrets through public types.
+   credential envelope, one operator-managed key, and account removal without
+   exposing secrets. Implement the repository interface against both embedded
+   SQLite and the existing TiDB service, with separate migrations and live tests.
 3. **Build the application service boundary.** Compose repositories and protocol
    adapters so every operation requires local user ID plus owned account ID. Test
    cross-account and cross-user denial before adding UI.
-4. **Add local identity.** Implement local users, password hashing, secure sessions,
-   login/logout, and CSRF-safe mutations without introducing cloud SSO.
-5. **Prove MySQL/TiDB parity.** Add the driver/repository adapter and run migrations,
-   repository behavior, backup, and restore against a real MySQL/TiDB instance.
-6. **Build the frontend after core integration.** Add local login, account settings,
-   a modern responsive three-pane mailbox, safe plain-text reading, and compose.
-   Do not substitute a static preview for working core workflows.
-7. **Prove isolation and deployment.** Test two users and multiple accounts, then add
-   backup/restore, health checks, resource limits, and one-replica K3s deployment.
+4. **Integrate existing Casdoor SSO.** Add an authentication interface and a
+   Casdoor/OIDC adapter using a certified Bun-compatible client such as
+   `openid-client`. Create secure local sessions and map the Casdoor subject to the
+   local user; do not build a password-auth platform or cloud mailbox SSO.
+5. **Build the frontend after core integration.** Add Casdoor login/logout, account
+   settings, a modern responsive three-pane mailbox, safe plain-text reading, and
+   compose. Do not substitute a static preview for working core workflows.
+6. **Prove isolation and deployment.** Test two users and multiple accounts, then add
+   backup/restore for SQLite or TiDB, health checks, resource limits, and
+   one-replica K3s deployment alongside existing Casdoor.
 
 ### Single next increment
 
@@ -206,3 +215,5 @@ increment.
 - [Drizzle Bun SQLite](https://orm.drizzle.team/docs/get-started-sqlite#bun-sqlite)
 - [Drizzle MySQL](https://orm.drizzle.team/docs/get-started-mysql)
 - [TanStack Start](https://tanstack.com/start/latest)
+- [Casdoor documentation](https://casdoor.org/docs/overview)
+- [`openid-client` for Casdoor OIDC](https://github.com/panva/openid-client)
