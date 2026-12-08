@@ -99,6 +99,16 @@ export {
 	SqliteMailAccountRepository,
 } from "@email-core/server/persistence/mail-accounts";
 export type {
+	CreateSessionRecord,
+	SessionRepository,
+	StoredSession,
+} from "@email-core/server/persistence/session-repository";
+export {
+	SessionRepositoryError,
+	SessionRepositoryErrorCode,
+	SqliteSessionRepository,
+} from "@email-core/server/persistence/session-repository";
+export type {
 	SmtpAuthenticationError,
 	SmtpAuthenticationInput,
 	SmtpTransportFactory,

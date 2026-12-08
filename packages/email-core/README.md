@@ -84,6 +84,10 @@ constraint; email and display name remain optional metadata. The `sessions` tabl
 stores only a unique token hash and expiry, references the user with cascade
 deletion, and never stores a raw session bearer token.
 
+`SqliteSessionRepository` implements creation, active lookup by hash and expiry,
+and deletion by hash. Results exclude the token hash, and failures use numeric
+`SessionRepositoryErrorCode` values.
+
 `SqliteMailAccountRepository` implements the server-side `MailAccountRepository`
 interface for creating metadata, listing one user's accounts, and reading by account
 ID only when that user owns it. Repository failures use native Promise rejection
