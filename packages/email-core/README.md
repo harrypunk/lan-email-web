@@ -17,17 +17,21 @@ credential-encryption, mailbox operations, and Drizzle repository code must use
 explicit server-only boundaries. Public account metadata must not expose server addresses,
 usernames, passwords, encrypted credential envelopes, or database records.
 
-## SQLite schema
+## Account schemas
 
-The internal account table is defined in `src/server/persistence/schema.ts`.
-Generate reviewed migrations from the package directory:
+The SQLite table is defined in `src/server/persistence/schema.ts`; the MySQL/TiDB
+variant with explicit column widths is in `schema.mysql.ts`. Generate reviewed
+migrations from the package directory:
 
 ```bash
 bun run db:generate:sqlite
+bun run db:generate:mysql
 ```
 
-Migrations live in `drizzle/sqlite` and are never applied implicitly on application
-startup. The schema contains account metadata only, not passwords or credentials.
+Migrations live in `drizzle/sqlite` and `drizzle/mysql` and are never applied
+implicitly on application startup. The schemas contain account metadata only, not
+passwords or credentials. MySQL/TiDB migration generation is implemented, but live
+MySQL/TiDB application and repository parity are not yet tested.
 
 `SqliteMailAccountRepository` implements the server-side `MailAccountRepository`
 interface for creating metadata, listing one user's accounts, and reading by account
