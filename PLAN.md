@@ -1,6 +1,6 @@
 # LAN Mail: lightweight modern webmail plan
 
-**Status: cloud-provider and OAuth work has been removed. The repository contains the monorepo/web scaffold only; IMAP, SMTP, persistence, and local authentication are not implemented.**
+**Status: core IMAP/SMTP foundations, SQLite account persistence, and initial MySQL/TiDB migration generation are implemented. Real server interoperability, credential storage, local authentication, application workflows, and mailbox UI remain incomplete.**
 **Date: 2026-12-08**
 
 ## Goal
@@ -39,8 +39,8 @@ packages/
 
 Dependency direction is **app → email-core**. Core must not import React,
 TanStack Start, or OpenTUI. Browser-safe account contracts stay in the package's
-root export. Future IMAP/SMTP, credential, and repository code must have explicit
-server-only boundaries and must never enter browser bundles.
+root export. Server-only IMAP/SMTP, credential, and repository code must have
+explicit boundaries and must never enter browser bundles.
 
 Bun is the only application runtime. Production container images will use Bun
 directly; a separate Node compatibility target is out of scope.
@@ -132,19 +132,71 @@ fields needed by the UI.
 - Limit request duration, page size, attachment size, and concurrent connections.
 - Provide account removal that deletes local credential material.
 
-## Incremental implementation sequence
+## Current progress
 
-1. Review and commit the removal of cloud-provider/OAuth work.
-2. Define minimal generic connection contracts and a small SQLite repository.
-3. Prove one IMAP connection: folders, a paged message list, and safe reading.
-4. Add plain-text SMTP send through the same owned account.
-5. Add MySQL/TiDB repository and migration parity tests.
-6. Build local login, account settings, and the modern mailbox UI.
-7. Prove a second account and second local user cannot access each other's data.
-8. Add backup, restore, health checks, and one-replica homelab deployment.
+### Implemented
+
+- Bun workspace boundaries, data-only client rendering, and the existing web shell.
+- Native Promise-based protocol flow with validation registries, TLS verification,
+  bounded timeouts, and sanitized errors.
+- IMAP password authentication using ImapFlow verify-only connections.
+- SMTP authentication verification using Nodemailer.
+- IMAP folder listing with browser-safe folder metadata.
+- Bounded, newest-first message metadata pages from read-only folders.
+- Plain-text message reading by UID with a 1 MB source limit, no HTML conversion,
+  no attachments, and logout/close cleanup.
+- Plain-text SMTP sending with recipient/header validation and file/URL access
+  disabled.
+- A generic real-server authentication smoke script that stores nothing.
+- SQLite schema, generated migration, and account repository for create,
+  per-user list, and ownership-checked read.
+- A MySQL/TiDB schema and generated migration with explicit column widths.
+- Twenty-four focused tests across authentication, protocol mapping, sending,
+  reading, schema migration, and repository behavior.
+
+### Not implemented or not proven
+
+- No successful live IMAP/SMTP test against a real server yet; mocks do not prove
+  Bun/socket interoperability or server compatibility.
+- No stored IMAP/SMTP server settings, encrypted passwords, credential key
+  management, or account-removal workflow.
+- No local users, login, sessions, or application service that connects an owned
+  account record to protocol operations.
+- No MySQL repository adapter, driver integration, or live MySQL/TiDB parity test.
+- No HTML message rendering/sanitization, attachments, or offline behavior.
+- No retained mailbox UI, local login UI, or account settings UI. The premature
+  static mailbox preview was reverted.
+
+## Upcoming roadmap
+
+1. **Prove real interoperability.** Run the existing generic authentication smoke
+   script against a disposable/local IMAP/SMTP test account. Record safe outcomes,
+   then test folder listing, message metadata, plain-text reading, and sending.
+2. **Complete account persistence.** Add server connection settings, an encrypted
+   credential envelope, key-management interfaces, host allowlisting/SSRF controls,
+   and account removal without exposing secrets through public types.
+3. **Build the application service boundary.** Compose repositories and protocol
+   adapters so every operation requires local user ID plus owned account ID. Test
+   cross-account and cross-user denial before adding UI.
+4. **Add local identity.** Implement local users, password hashing, secure sessions,
+   login/logout, and CSRF-safe mutations without introducing cloud SSO.
+5. **Prove MySQL/TiDB parity.** Add the driver/repository adapter and run migrations,
+   repository behavior, backup, and restore against a real MySQL/TiDB instance.
+6. **Build the frontend after core integration.** Add local login, account settings,
+   a modern responsive three-pane mailbox, safe plain-text reading, and compose.
+   Do not substitute a static preview for working core workflows.
+7. **Prove isolation and deployment.** Test two users and multiple accounts, then add
+   backup/restore, health checks, resource limits, and one-replica K3s deployment.
+
+### Single next increment
+
+Run the existing `proof:mail-auth` script against a real test server and record the
+safe result. If no test server is available, prepare a disposable local test server
+as its own reviewed increment. Do not start frontend work before this proof.
 
 Each step should produce a focused diff for review before commit. Do not combine
-protocol, persistence, and frontend implementation into one large increment.
+protocol, persistence, identity, and frontend implementation into one large
+increment.
 
 ## References
 
