@@ -1,3 +1,12 @@
+export type {
+	AccountMailServiceOptions,
+	ImapAuthenticationVerifier,
+} from "@email-core/server/account-mail-service";
+export {
+	AccountMailService,
+	AccountOperationError,
+	AccountOperationErrorCode,
+} from "@email-core/server/account-mail-service";
 export type { ServerAuthenticationInput } from "@email-core/server/authentication";
 export { AuthenticationError } from "@email-core/server/authentication";
 export type {

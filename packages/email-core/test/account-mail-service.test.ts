@@ -1,0 +1,86 @@
+import { Database } from "bun:sqlite";
+import { describe, expect, test } from "bun:test";
+import type { ServerAuthenticationInput } from "@email-core/server";
+import {
+	AccountMailService,
+	AccountOperationError,
+	AccountOperationErrorCode,
+	encryptCredential,
+	SqliteMailAccountConnectionRepository,
+	SqliteMailAccountRepository,
+} from "@email-core/server";
+import { drizzle } from "drizzle-orm/bun-sqlite";
+import { migrate } from "drizzle-orm/bun-sqlite/migrator";
+
+const credentialKey = Buffer.alloc(32, 9).toString("base64");
+
+async function createService(
+	verifyAuthentication: (input: ServerAuthenticationInput) => Promise<void>,
+) {
+	const client = new Database(":memory:");
+	const database = drizzle({ client });
+	migrate(database, { migrationsFolder: "./drizzle/sqlite" });
+	const accounts = new SqliteMailAccountRepository(database);
+	const connections = new SqliteMailAccountConnectionRepository(database);
+	const account = await accounts.create({
+		userId: "user-1",
+		email: "owner@example.test",
+	});
+	const credential = await encryptCredential(
+		{ accountId: account.id, value: "secret-password" },
+		credentialKey,
+	);
+	await connections.createForUser("user-1", {
+		accountId: account.id,
+		imapHost: "imap.example.test",
+		imapPort: 993,
+		imapSecure: true,
+		smtpHost: "smtp.example.test",
+		smtpPort: 465,
+		smtpSecure: true,
+		username: "user@example.test",
+		credential,
+	});
+	const service = new AccountMailService({
+		connections,
+		credentialKey,
+		verifyAuthentication,
+	});
+	return { account, client, service };
+}
+
+describe("AccountMailService", () => {
+	test("decrypts an owned connection only inside the authentication call", async () => {
+		let received: ServerAuthenticationInput | undefined;
+		const { account, client, service } = await createService(async (input) => {
+			received = input;
+		});
+
+		await service.verifyImap(account.id, "user-1");
+		expect(received).toMatchObject({
+			host: "imap.example.test",
+			port: 993,
+			secure: true,
+			username: "user@example.test",
+			password: "secret-password",
+		});
+		client.close();
+	});
+
+	test("rejects a different user before decryption or network access", async () => {
+		let verifierCalled = false;
+		const { account, client, service } = await createService(async () => {
+			verifierCalled = true;
+		});
+
+		const error: unknown = await service
+			.verifyImap(account.id, "user-2")
+			.catch((caught: unknown) => caught);
+		expect(error).toBeInstanceOf(AccountOperationError);
+		expect(error).toMatchObject({
+			code: AccountOperationErrorCode.AccountNotOwned,
+		});
+		expect(verifierCalled).toBe(false);
+		client.close();
+	});
+});

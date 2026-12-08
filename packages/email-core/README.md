@@ -17,6 +17,15 @@ credential-encryption, mailbox operations, and Drizzle repository code must use
 explicit server-only boundaries. Public account metadata must not expose server addresses,
 usernames, passwords, encrypted credential envelopes, or database records.
 
+## Application service boundary
+
+`AccountMailService.verifyImap(accountId, userId)` loads an owned connection,
+decrypts its credential in memory, and invokes the IMAP verifier without exposing
+passwords publicly. `AccountOperationErrorCode.AccountNotOwned` rejects unknown or
+cross-user account access before decryption or network activity. Additional mail
+operations should use the same boundary rather than calling repositories directly
+from UI handlers.
+
 ## Credential cipher
 
 `encryptCredential()` and `decryptCredential()` use Bun Web Crypto AES-256-GCM,
