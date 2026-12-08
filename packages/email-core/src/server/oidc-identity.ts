@@ -43,6 +43,7 @@ export interface IdentityClaims {
 }
 
 export interface IdentityProvider {
+	readonly issuer: string;
 	beginLogin(): Promise<IdentityLogin>;
 	completeLogin(
 		callbackUrl: string,
@@ -70,6 +71,10 @@ export class OidcIdentityProvider implements IdentityProvider {
 		private readonly configuration: Configuration,
 		private readonly now: () => Date,
 	) {}
+
+	get issuer(): string {
+		return this.config.issuer;
+	}
 
 	static discover(
 		config: OidcIdentityConfig,

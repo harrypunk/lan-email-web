@@ -25,6 +25,11 @@ export {
 	encryptCredential,
 } from "@email-core/server/credential-cipher";
 export type {
+	AuthenticatedSession,
+	IdentitySessionServiceOptions,
+} from "@email-core/server/identity-session-service";
+export { IdentitySessionService } from "@email-core/server/identity-session-service";
+export type {
 	ImapAuthenticationError,
 	ImapAuthenticationInput,
 	ImapClientFactory,

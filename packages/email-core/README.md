@@ -29,6 +29,11 @@ claims, returning only subject/email/name. Local sessions and frontend redirects
 not implemented yet; tests use fake discovery plus a real RSA-signed test token and
 do not contact an identity provider.
 
+`IdentitySessionService` composes validated OIDC claims, user identity upsert, and
+local session creation. It maps users by provider issuer + subject (never email),
+and returns `AuthenticatedSession` with public user metadata plus a newly issued
+opaque token. HTTP cookie handling remains a separate boundary.
+
 ## Application service boundary
 
 `AccountMailService.verifyImap(accountId, userId)` loads an owned connection,
