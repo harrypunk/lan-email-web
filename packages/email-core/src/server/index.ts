@@ -112,6 +112,7 @@ export {
 	MailAccountRepositoryErrorCode,
 	SqliteMailAccountRepository,
 } from "@email-core/server/persistence/mail-accounts";
+export { MysqlMailAccountRepository } from "@email-core/server/persistence/mysql-account-repository";
 export type {
 	CreateSessionRecord,
 	SessionRepository,

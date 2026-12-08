@@ -1,0 +1,107 @@
+import type { MailAccount } from "@email-core/accounts";
+import type {
+	CreateMailAccountInput,
+	MailAccountRepository,
+} from "@email-core/server/persistence/mail-accounts";
+import {
+	isValidCreateMailAccountInput,
+	MailAccountRepositoryErrorCode,
+	rejectMailAccountRepository,
+} from "@email-core/server/persistence/mail-accounts";
+import { mysqlMailAccounts } from "@email-core/server/persistence/schema.mysql";
+import { and, asc, eq } from "drizzle-orm";
+import type { MySql2Database } from "drizzle-orm/mysql2";
+
+export class MysqlMailAccountRepository implements MailAccountRepository {
+	constructor(private readonly database: MySql2Database) {}
+
+	async create(input: CreateMailAccountInput): Promise<MailAccount> {
+		return isValidCreateMailAccountInput(input)
+			? this.insert(input)
+			: rejectMailAccountRepository(
+					MailAccountRepositoryErrorCode.InvalidInput,
+				);
+	}
+
+	async listForUser(userId: string): Promise<readonly MailAccount[]> {
+		return hasText(userId)
+			? this.selectForUser(userId)
+			: rejectMailAccountRepository(
+					MailAccountRepositoryErrorCode.InvalidInput,
+				);
+	}
+
+	async findOwned(
+		accountId: string,
+		userId: string,
+	): Promise<MailAccount | null> {
+		return hasText(accountId) && hasText(userId)
+			? this.selectOwned(accountId, userId)
+			: rejectMailAccountRepository(
+					MailAccountRepositoryErrorCode.InvalidInput,
+				);
+	}
+
+	private async insert(input: CreateMailAccountInput): Promise<MailAccount> {
+		const account = {
+			id: crypto.randomUUID(),
+			userId: input.userId,
+			email: input.email,
+		};
+		const now = new Date();
+		return this.database
+			.insert(mysqlMailAccounts)
+			.values({ ...account, createdAt: now, updatedAt: now })
+			.then(() => account)
+			.catch(() =>
+				rejectMailAccountRepository(
+					MailAccountRepositoryErrorCode.DatabaseError,
+				),
+			);
+	}
+
+	private async selectForUser(userId: string): Promise<readonly MailAccount[]> {
+		return this.database
+			.select(accountSelection)
+			.from(mysqlMailAccounts)
+			.where(eq(mysqlMailAccounts.userId, userId))
+			.orderBy(asc(mysqlMailAccounts.email))
+			.catch(() =>
+				rejectMailAccountRepository(
+					MailAccountRepositoryErrorCode.DatabaseError,
+				),
+			);
+	}
+
+	private async selectOwned(
+		accountId: string,
+		userId: string,
+	): Promise<MailAccount | null> {
+		return this.database
+			.select(accountSelection)
+			.from(mysqlMailAccounts)
+			.where(
+				and(
+					eq(mysqlMailAccounts.id, accountId),
+					eq(mysqlMailAccounts.userId, userId),
+				),
+			)
+			.limit(1)
+			.then((accounts) => accounts[0] ?? null)
+			.catch(() =>
+				rejectMailAccountRepository(
+					MailAccountRepositoryErrorCode.DatabaseError,
+				),
+			);
+	}
+}
+
+const accountSelection = {
+	id: mysqlMailAccounts.id,
+	userId: mysqlMailAccounts.userId,
+	email: mysqlMailAccounts.email,
+};
+
+function hasText(value: string): boolean {
+	return value.trim().length > 0;
+}

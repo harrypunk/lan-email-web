@@ -30,21 +30,27 @@ export class SqliteMailAccountRepository implements MailAccountRepository {
 	constructor(private readonly database: BunSQLiteDatabase) {}
 
 	create(input: CreateMailAccountInput): Promise<MailAccount> {
-		return isValidCreateInput(input)
+		return isValidCreateMailAccountInput(input)
 			? this.insert(input)
-			: rejectRepository(MailAccountRepositoryErrorCode.InvalidInput);
+			: rejectMailAccountRepository(
+					MailAccountRepositoryErrorCode.InvalidInput,
+				);
 	}
 
 	listForUser(userId: string): Promise<readonly MailAccount[]> {
 		return hasText(userId)
 			? this.selectForUser(userId)
-			: rejectRepository(MailAccountRepositoryErrorCode.InvalidInput);
+			: rejectMailAccountRepository(
+					MailAccountRepositoryErrorCode.InvalidInput,
+				);
 	}
 
 	findOwned(accountId: string, userId: string): Promise<MailAccount | null> {
 		return hasText(accountId) && hasText(userId)
 			? this.selectOwned(accountId, userId)
-			: rejectRepository(MailAccountRepositoryErrorCode.InvalidInput);
+			: rejectMailAccountRepository(
+					MailAccountRepositoryErrorCode.InvalidInput,
+				);
 	}
 
 	private insert(input: CreateMailAccountInput): Promise<MailAccount> {
@@ -65,7 +71,9 @@ export class SqliteMailAccountRepository implements MailAccountRepository {
 			)
 			.then(() => account)
 			.catch(() =>
-				rejectRepository(MailAccountRepositoryErrorCode.DatabaseError),
+				rejectMailAccountRepository(
+					MailAccountRepositoryErrorCode.DatabaseError,
+				),
 			);
 	}
 
@@ -79,7 +87,9 @@ export class SqliteMailAccountRepository implements MailAccountRepository {
 					.orderBy(asc(mailAccounts.email)),
 			)
 			.catch(() =>
-				rejectRepository(MailAccountRepositoryErrorCode.DatabaseError),
+				rejectMailAccountRepository(
+					MailAccountRepositoryErrorCode.DatabaseError,
+				),
 			);
 	}
 
@@ -102,7 +112,9 @@ export class SqliteMailAccountRepository implements MailAccountRepository {
 			)
 			.then((accounts) => accounts[0] ?? null)
 			.catch(() =>
-				rejectRepository(MailAccountRepositoryErrorCode.DatabaseError),
+				rejectMailAccountRepository(
+					MailAccountRepositoryErrorCode.DatabaseError,
+				),
 			);
 	}
 }
@@ -117,13 +129,15 @@ function hasText(value: string): boolean {
 	return value.trim().length > 0;
 }
 
-function isValidCreateInput(input: CreateMailAccountInput): boolean {
+export function isValidCreateMailAccountInput(
+	input: CreateMailAccountInput,
+): boolean {
 	return (
 		input.userId.trim().length > 0 && /^[^\s@]+@[^\s@]+$/.test(input.email)
 	);
 }
 
-function rejectRepository(
+export function rejectMailAccountRepository(
 	code: MailAccountRepositoryErrorCode,
 ): Promise<never> {
 	return Promise.reject(new MailAccountRepositoryError(code));

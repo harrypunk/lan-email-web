@@ -97,8 +97,13 @@ Application startup does not run migrations automatically.
 
 Migrations live in `drizzle/sqlite` and `drizzle/mysql` and are never applied
 implicitly on application startup. The schemas contain account metadata only, not
-passwords or credentials. MySQL/TiDB migration generation is implemented, but live
-MySQL/TiDB application and repository parity are not yet tested.
+passwords or credentials. The MySQL adapter and live migration/repository test have
+passed against a disposable local MySQL instance; TiDB itself remains untested.
+
+`MysqlMailAccountRepository` implements the same account repository interface as the
+SQLite adapter, sharing validation and numeric errors. The opt-in integration test
+uses `MYSQL_TEST_URL`; public-key retrieval is enabled only in its disposable
+loopback test pool and must not become the production connection policy.
 
 The `mail_account_connections` table stores IMAP/SMTP host, port, TLS mode,
 username, timestamps, and a non-null encrypted credential envelope. It references
