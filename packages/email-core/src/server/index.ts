@@ -8,6 +8,12 @@ export type {
 } from "@email-core/server/imap-auth";
 export { verifyImapAuthentication } from "@email-core/server/imap-auth";
 export type {
+	ImapFolderClient,
+	ImapFolderClientFactory,
+	ImapFolderInput,
+} from "@email-core/server/imap-folders";
+export { listImapFolders } from "@email-core/server/imap-folders";
+export type {
 	CreateMailAccountInput,
 	MailAccountRepository,
 } from "@email-core/server/persistence/mail-accounts";

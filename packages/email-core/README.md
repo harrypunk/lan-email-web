@@ -68,3 +68,7 @@ Add focused Bun tests alongside each implemented behavior. The IMAP and SMTP tes
 suites check authentication options, cleanup, and credential-safe failures without
 opening real network connections. Authentication uses native Promise flow with
 sanitized `AuthenticationError` rejections; no custom result wrapper is needed.
+
+`listImapFolders()` uses the same policy and ImapFlow's `verifyOnly` mode with
+`includeMailboxes`, returning only browser-safe `MailFolder` metadata after the
+server connection logs out.

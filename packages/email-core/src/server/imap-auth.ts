@@ -39,20 +39,21 @@ function verifyClient(
 	timeoutMs: number,
 	createClient: ImapClientFactory,
 ): Promise<void> {
-	const options = toClientOptions(input, timeoutMs);
+	const options = toImapClientOptions(input, timeoutMs);
 	return Promise.resolve()
 		.then(() => createClient(options))
 		.then((client) =>
 			Promise.resolve()
 				.then(() => client.connect())
-				.catch(() => closeAfterFailure(client)),
+				.catch(() => closeImapAfterFailure(client)),
 		)
 		.catch(() => rejectAuthentication("authentication_failed"));
 }
 
-function toClientOptions(
+export function toImapClientOptions(
 	input: ImapAuthenticationInput,
 	timeoutMs: number,
+	includeMailboxes = false,
 ): ImapFlowOptions {
 	return {
 		host: input.host,
@@ -62,6 +63,7 @@ function toClientOptions(
 		auth: { user: input.username, pass: input.password },
 		tls: { rejectUnauthorized: true },
 		verifyOnly: true,
+		includeMailboxes,
 		disableAutoIdle: true,
 		logger: false,
 		connectionTimeout: timeoutMs,
@@ -70,7 +72,9 @@ function toClientOptions(
 	};
 }
 
-function closeAfterFailure(client: ImapVerificationClient): Promise<never> {
+export function closeImapAfterFailure(
+	client: ImapVerificationClient,
+): Promise<never> {
 	client.close();
 	return rejectAuthentication("authentication_failed");
 }
