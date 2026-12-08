@@ -1,5 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import { verifyImapAuthentication } from "@email-core/server";
+import {
+	AuthenticationError,
+	verifyImapAuthentication,
+} from "@email-core/server";
 import type { ImapFlowOptions } from "imapflow";
 
 const validInput = {
@@ -28,7 +31,7 @@ describe("verifyImapAuthentication", () => {
 			},
 		);
 
-		expect(result).toEqual({ ok: true, value: null });
+		expect(result).toBeUndefined();
 		expect(options).toMatchObject({
 			host: validInput.host,
 			port: validInput.port,
@@ -48,36 +51,31 @@ describe("verifyImapAuthentication", () => {
 
 	test("closes a failed connection without exposing credentials", async () => {
 		let closed = false;
-		const result = await verifyImapAuthentication(validInput, () => ({
+		const error: unknown = await verifyImapAuthentication(validInput, () => ({
 			connect: () =>
 				Promise.reject(new Error(`Provider rejected ${validInput.password}`)),
 			close: () => {
 				closed = true;
 			},
-		}));
+		})).catch((caught: unknown) => caught);
 
-		expect(result).toEqual({
-			ok: false,
-			error: { code: "authentication_failed" },
-		});
-		expect(JSON.stringify(result)).not.toContain(validInput.password);
+		expect(error).toBeInstanceOf(AuthenticationError);
+		expect(error).toMatchObject({ code: "authentication_failed" });
+		expect((error as Error).message).not.toContain(validInput.password);
 		expect(closed).toBe(true);
 	});
 
 	test("rejects invalid credentials before creating a client", async () => {
 		let factoryCalled = false;
-		const result = await verifyImapAuthentication(
+		const error: unknown = await verifyImapAuthentication(
 			{ ...validInput, password: "" },
 			() => {
 				factoryCalled = true;
 				return { connect: async () => {}, close: () => {} };
 			},
-		);
+		).catch((caught: unknown) => caught);
 
-		expect(result).toEqual({
-			ok: false,
-			error: { code: "invalid_config" },
-		});
+		expect(error).toMatchObject({ code: "invalid_config" });
 		expect(factoryCalled).toBe(false);
 	});
 });

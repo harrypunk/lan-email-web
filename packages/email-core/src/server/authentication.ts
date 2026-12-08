@@ -10,8 +10,21 @@ export interface ServerAuthenticationInput {
 	timeoutMs?: number;
 }
 
-export interface AuthenticationError {
-	readonly code: "invalid_config" | "authentication_failed";
+export class AuthenticationError extends Error {
+	constructor(readonly code: "invalid_config" | "authentication_failed") {
+		super(
+			code === "invalid_config"
+				? "Invalid mail authentication configuration."
+				: "Mail authentication failed.",
+		);
+		this.name = "AuthenticationError";
+	}
+}
+
+export function rejectAuthentication(
+	code: "invalid_config" | "authentication_failed",
+): Promise<never> {
+	return Promise.reject(new AuthenticationError(code));
 }
 
 export type ServerAuthenticationChecker = (

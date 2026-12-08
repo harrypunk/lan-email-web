@@ -57,5 +57,5 @@ bun --filter @lan-mail/email-core typecheck
 
 Add focused Bun tests alongside each implemented behavior. The IMAP and SMTP test
 suites check authentication options, cleanup, and credential-safe failures without
-opening real network connections. Authentication returns an explicit `Result`;
-domain failures are values rather than thrown exceptions.
+opening real network connections. Authentication uses native Promise flow with
+sanitized `AuthenticationError` rejections; no custom result wrapper is needed.

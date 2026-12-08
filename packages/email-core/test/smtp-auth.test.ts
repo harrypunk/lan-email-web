@@ -1,5 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import { verifySmtpAuthentication } from "@email-core/server";
+import {
+	AuthenticationError,
+	verifySmtpAuthentication,
+} from "@email-core/server";
 import type SMTPTransport from "nodemailer/lib/smtp-transport";
 
 const validInput = {
@@ -25,7 +28,7 @@ describe("verifySmtpAuthentication", () => {
 			};
 		});
 
-		expect(result).toEqual({ ok: true, value: null });
+		expect(result).toBeUndefined();
 		expect(options).toMatchObject({
 			host: validInput.host,
 			port: validInput.port,
@@ -43,36 +46,31 @@ describe("verifySmtpAuthentication", () => {
 
 	test("closes a failed transport without exposing credentials", async () => {
 		let closed = false;
-		const result = await verifySmtpAuthentication(validInput, () => ({
+		const error: unknown = await verifySmtpAuthentication(validInput, () => ({
 			verify: () =>
 				Promise.reject(new Error(`Provider rejected ${validInput.password}`)),
 			close: () => {
 				closed = true;
 			},
-		}));
+		})).catch((caught: unknown) => caught);
 
-		expect(result).toEqual({
-			ok: false,
-			error: { code: "authentication_failed" },
-		});
-		expect(JSON.stringify(result)).not.toContain(validInput.password);
+		expect(error).toBeInstanceOf(AuthenticationError);
+		expect(error).toMatchObject({ code: "authentication_failed" });
+		expect((error as Error).message).not.toContain(validInput.password);
 		expect(closed).toBe(true);
 	});
 
 	test("rejects invalid credentials before creating a transport", async () => {
 		let factoryCalled = false;
-		const result = await verifySmtpAuthentication(
+		const error: unknown = await verifySmtpAuthentication(
 			{ ...validInput, password: "" },
 			() => {
 				factoryCalled = true;
 				return { verify: async () => {}, close: () => {} };
 			},
-		);
+		).catch((caught: unknown) => caught);
 
-		expect(result).toEqual({
-			ok: false,
-			error: { code: "invalid_config" },
-		});
+		expect(error).toMatchObject({ code: "invalid_config" });
 		expect(factoryCalled).toBe(false);
 	});
 });
