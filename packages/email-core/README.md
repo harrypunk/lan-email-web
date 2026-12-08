@@ -34,6 +34,11 @@ local session creation. It maps users by provider issuer + subject (never email)
 and returns `AuthenticatedSession` with public user metadata plus a newly issued
 opaque token. HTTP cookie handling remains a separate boundary.
 
+`createSessionCookie()` and `clearSessionCookie()` implement that boundary using the
+`__Host-lan_mail_session` name with `Path=/`, `HttpOnly`, `Secure`, and
+`SameSite=Lax`. Creation includes explicit expiry/max-age; clearing expires the same
+host-only cookie immediately. No Domain attribute is set.
+
 ## Application service boundary
 
 `AccountMailService.verifyImap(accountId, userId)` loads an owned connection,
