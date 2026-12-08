@@ -1,5 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { MysqlMailAccountRepository } from "@email-core/server";
+import {
+	AccountConnectionErrorCode,
+	MysqlMailAccountConnectionRepository,
+	MysqlMailAccountRepository,
+} from "@email-core/server";
 import { drizzle } from "drizzle-orm/mysql2";
 import { migrate } from "drizzle-orm/mysql2/migrator";
 import { createPool } from "mysql2/promise";
@@ -37,6 +41,51 @@ describe("MysqlMailAccountRepository", () => {
 					account,
 				);
 				expect(await repository.findOwned(account.id, "user-2")).toBeNull();
+
+				const connections = new MysqlMailAccountConnectionRepository(
+					drizzle(pool),
+				);
+				const credential = {
+					version: 1,
+					algorithm: "A256GCM",
+					iv: "dGVzdC1pdg",
+					ciphertext: "ZW5jcnlwdGVk",
+				} as const;
+				await connections.createForUser("user-1", {
+					accountId: account.id,
+					imapHost: "imap.example.test",
+					imapPort: 993,
+					imapSecure: true,
+					smtpHost: "smtp.example.test",
+					smtpPort: 465,
+					smtpSecure: true,
+					username: "user@example.test",
+					credential,
+				});
+				expect(await connections.findOwned(account.id, "user-1")).toMatchObject(
+					{
+						accountId: account.id,
+						imapHost: "imap.example.test",
+						smtpHost: "smtp.example.test",
+						credential,
+					},
+				);
+				const error: unknown = await connections
+					.createForUser("user-2", {
+						accountId: account.id,
+						imapHost: "imap.example.test",
+						imapPort: 993,
+						imapSecure: true,
+						smtpHost: "smtp.example.test",
+						smtpPort: 465,
+						smtpSecure: true,
+						username: "user@example.test",
+						credential,
+					})
+					.catch((caught: unknown) => caught);
+				expect(error).toMatchObject({
+					code: AccountConnectionErrorCode.AccountNotOwned,
+				});
 			};
 
 			return run().finally(async () => {

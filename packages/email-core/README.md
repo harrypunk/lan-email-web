@@ -113,7 +113,9 @@ connection data is never added to the browser-safe `MailAccount` type.
 `SqliteMailAccountConnectionRepository` implements transactional ownership-checked
 creation and SQL-joined ownership reads for connection settings. It accepts only
 `EncryptedCredential` values and uses numeric `AccountConnectionErrorCode` failures
-without exposing credential or database-response contents.
+without exposing credential or database-response contents. The matching
+`MysqlMailAccountConnectionRepository` uses the same interface and has passed the
+live MySQL create/read/non-owner test alongside the account repository.
 
 The `users` table maps an OIDC issuer + subject to a local user with a unique
 constraint; email and display name remain optional metadata. The `sessions` table

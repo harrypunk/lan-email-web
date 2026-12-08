@@ -4,7 +4,7 @@ import {
 	mailAccountConnections,
 	mailAccounts,
 } from "@email-core/server/persistence/schema";
-import { and, eq } from "drizzle-orm";
+import { and, eq, getTableColumns } from "drizzle-orm";
 import type { BunSQLiteDatabase } from "drizzle-orm/bun-sqlite";
 
 export interface MailAccountConnectionInput {
@@ -58,18 +58,18 @@ export class SqliteMailAccountConnectionRepository
 		userId: string,
 		input: MailAccountConnectionInput,
 	): Promise<void> {
-		return isValidInput(userId, input)
-			? this.insertOwned(userId, input).catch(mapError)
-			: rejectConnection(AccountConnectionErrorCode.InvalidInput);
+		return isValidMailAccountConnectionInput(userId, input)
+			? this.insertOwned(userId, input).catch(mapAccountConnectionError)
+			: rejectAccountConnection(AccountConnectionErrorCode.InvalidInput);
 	}
 
 	findOwned(
 		accountId: string,
 		userId: string,
 	): Promise<StoredMailAccountConnection | null> {
-		return hasText(accountId) && hasText(userId)
+		return hasConnectionText(accountId) && hasConnectionText(userId)
 			? this.selectOwned(accountId, userId)
-			: rejectConnection(AccountConnectionErrorCode.InvalidInput);
+			: rejectAccountConnection(AccountConnectionErrorCode.InvalidInput);
 	}
 
 	private async insertOwned(
@@ -96,7 +96,7 @@ export class SqliteMailAccountConnectionRepository
 						createdAt: now,
 						updatedAt: now,
 					})
-				: rejectConnection(AccountConnectionErrorCode.AccountNotOwned);
+				: rejectAccountConnection(AccountConnectionErrorCode.AccountNotOwned);
 		});
 	}
 
@@ -122,41 +122,23 @@ export class SqliteMailAccountConnectionRepository
 					.limit(1),
 			)
 			.then((rows) =>
-				rows[0] === undefined ? null : toStoredConnection(rows[0]),
+				rows[0] === undefined ? null : toStoredAccountConnection(rows[0]),
 			)
-			.catch(() => rejectConnection(AccountConnectionErrorCode.DatabaseError));
+			.catch(() =>
+				rejectAccountConnection(AccountConnectionErrorCode.DatabaseError),
+			);
 	}
 }
 
-const connectionSelection = {
-	accountId: mailAccountConnections.accountId,
-	imapHost: mailAccountConnections.imapHost,
-	imapPort: mailAccountConnections.imapPort,
-	imapSecure: mailAccountConnections.imapSecure,
-	smtpHost: mailAccountConnections.smtpHost,
-	smtpPort: mailAccountConnections.smtpPort,
-	smtpSecure: mailAccountConnections.smtpSecure,
-	username: mailAccountConnections.username,
-	encryptedCredential: mailAccountConnections.encryptedCredential,
-	createdAt: mailAccountConnections.createdAt,
-	updatedAt: mailAccountConnections.updatedAt,
-};
+const connectionSelection = getTableColumns(mailAccountConnections);
 
-function toStoredConnection(
+export function toStoredAccountConnection(
 	row: typeof mailAccountConnections.$inferSelect,
 ): StoredMailAccountConnection {
+	const { encryptedCredential, ...connection } = row;
 	return {
-		accountId: row.accountId,
-		imapHost: row.imapHost,
-		imapPort: row.imapPort,
-		imapSecure: row.imapSecure,
-		smtpHost: row.smtpHost,
-		smtpPort: row.smtpPort,
-		smtpSecure: row.smtpSecure,
-		username: row.username,
-		credential: JSON.parse(row.encryptedCredential) as EncryptedCredential,
-		createdAt: row.createdAt,
-		updatedAt: row.updatedAt,
+		...connection,
+		credential: JSON.parse(encryptedCredential) as EncryptedCredential,
 	};
 }
 
@@ -165,15 +147,15 @@ type ConnectionChecker = (
 	input: MailAccountConnectionInput,
 ) => boolean;
 
-const checkUser: ConnectionChecker = (userId) => hasText(userId);
+const checkUser: ConnectionChecker = (userId) => hasConnectionText(userId);
 const checkAccount: ConnectionChecker = (_userId, input) =>
-	hasText(input.accountId);
+	hasConnectionText(input.accountId);
 const checkHosts: ConnectionChecker = (_userId, input) =>
-	hasText(input.imapHost) && hasText(input.smtpHost);
+	hasConnectionText(input.imapHost) && hasConnectionText(input.smtpHost);
 const checkPorts: ConnectionChecker = (_userId, input) =>
 	isValidPort(input.imapPort) && isValidPort(input.smtpPort);
 const checkUsername: ConnectionChecker = (_userId, input) =>
-	hasText(input.username);
+	hasConnectionText(input.username);
 const checkCredential: ConnectionChecker = (_userId, input) =>
 	isValidCredentialEnvelope(input.credential);
 const connectionCheckers: readonly ConnectionChecker[] = [
@@ -185,14 +167,14 @@ const connectionCheckers: readonly ConnectionChecker[] = [
 	checkCredential,
 ];
 
-function isValidInput(
+export function isValidMailAccountConnectionInput(
 	userId: string,
 	input: MailAccountConnectionInput,
 ): boolean {
 	return connectionCheckers.every((check) => check(userId, input));
 }
 
-function hasText(value: string): boolean {
+export function hasConnectionText(value: string): boolean {
 	return value.trim().length > 0;
 }
 
@@ -200,7 +182,7 @@ function isValidPort(port: number): boolean {
 	return Number.isInteger(port) && port >= 1 && port <= 65_535;
 }
 
-function mapError(error: unknown): Promise<never> {
+export function mapAccountConnectionError(error: unknown): Promise<never> {
 	return Promise.reject(
 		error instanceof AccountConnectionError
 			? error
@@ -208,6 +190,8 @@ function mapError(error: unknown): Promise<never> {
 	);
 }
 
-function rejectConnection(code: AccountConnectionErrorCode): Promise<never> {
+export function rejectAccountConnection(
+	code: AccountConnectionErrorCode,
+): Promise<never> {
 	return Promise.reject(new AccountConnectionError(code));
 }
