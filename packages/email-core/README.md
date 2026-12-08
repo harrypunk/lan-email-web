@@ -47,6 +47,11 @@ username, timestamps, and a non-null encrypted credential envelope. It reference
 the account ID with cascade deletion. There is no plaintext password column, and
 connection data is never added to the browser-safe `MailAccount` type.
 
+`SqliteMailAccountConnectionRepository` implements transactional ownership-checked
+creation and SQL-joined ownership reads for connection settings. It accepts only
+`EncryptedCredential` values and uses numeric `AccountConnectionErrorCode` failures
+without exposing credential or database-response contents.
+
 `SqliteMailAccountRepository` implements the server-side `MailAccountRepository`
 interface for creating metadata, listing one user's accounts, and reading by account
 ID only when that user owns it. Repository failures use native Promise rejection

@@ -123,7 +123,9 @@ function isValidKey(encodedKey: string): boolean {
 	);
 }
 
-function isValidEnvelope(envelope: EncryptedCredential): boolean {
+export function isValidCredentialEnvelope(
+	envelope: EncryptedCredential,
+): boolean {
 	return (
 		envelope.version === ENVELOPE_VERSION &&
 		envelope.algorithm === ALGORITHM &&
@@ -143,7 +145,9 @@ type DecryptionChecker = (
 ) => CredentialCipherErrorCode | null;
 
 const checkEnvelope: DecryptionChecker = ({ envelope }) =>
-	isValidEnvelope(envelope) ? null : CredentialCipherErrorCode.InvalidEnvelope;
+	isValidCredentialEnvelope(envelope)
+		? null
+		: CredentialCipherErrorCode.InvalidEnvelope;
 const checkAccount: DecryptionChecker = ({ accountId }) =>
 	accountId.trim().length > 0 ? null : CredentialCipherErrorCode.InvalidInput;
 const checkKey: DecryptionChecker = ({ encodedKey }) =>

@@ -50,6 +50,16 @@ export {
 	sendPlainTextEmail,
 } from "@email-core/server/mail-send";
 export type {
+	MailAccountConnectionInput,
+	MailAccountConnectionRepository,
+	StoredMailAccountConnection,
+} from "@email-core/server/persistence/mail-account-connections";
+export {
+	AccountConnectionError,
+	AccountConnectionErrorCode,
+	SqliteMailAccountConnectionRepository,
+} from "@email-core/server/persistence/mail-account-connections";
+export type {
 	CreateMailAccountInput,
 	MailAccountRepository,
 } from "@email-core/server/persistence/mail-accounts";
