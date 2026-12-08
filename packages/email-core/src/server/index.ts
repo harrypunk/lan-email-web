@@ -4,6 +4,8 @@ export type {
 	ImapFolderLister,
 	ImapMessageLister,
 	ImapMessageReader,
+	MailProtocol,
+	PlainTextMailSender,
 } from "@email-core/server/account-mail-service";
 export {
 	AccountMailService,
@@ -54,6 +56,7 @@ export type {
 } from "@email-core/server/imap-read";
 export { readImapMessage } from "@email-core/server/imap-read";
 export type {
+	MailComposition,
 	PlainTextMessage,
 	SmtpSendTransport,
 	SmtpSendTransportFactory,

@@ -4,6 +4,7 @@ import type {
 	ImapFolderLister,
 	ImapMessageLister,
 	ImapMessageReader,
+	PlainTextMailSender,
 	ServerAuthenticationInput,
 } from "@email-core/server";
 import {
@@ -24,6 +25,7 @@ async function createService(
 	listFolders?: ImapFolderLister,
 	listMessages?: ImapMessageLister,
 	readMessage?: ImapMessageReader,
+	sendMessage?: PlainTextMailSender,
 ) {
 	const client = new Database(":memory:");
 	const database = drizzle({ client });
@@ -50,12 +52,14 @@ async function createService(
 		credential,
 	});
 	const service = new AccountMailService({
+		accounts,
 		connections,
 		credentialKey,
 		verifyAuthentication,
 		listFolders,
 		listMessages,
 		readMessage,
+		sendMessage,
 	});
 	return { account, client, service };
 }
@@ -177,6 +181,41 @@ describe("AccountMailService", () => {
 				uid: 42,
 			}),
 		).toEqual(detail);
+		client.close();
+	});
+
+	test("sends plain text using the owned sender and SMTP connection", async () => {
+		let smtpInput: unknown;
+		let sentMessage: unknown;
+		const { account, client, service } = await createService(
+			async () => {},
+			undefined,
+			undefined,
+			undefined,
+			async (input, message) => {
+				smtpInput = input;
+				sentMessage = message;
+			},
+		);
+
+		await service.sendMessage(account.id, "user-1", {
+			to: ["recipient@example.test"],
+			subject: "Proof",
+			text: "Hello",
+		});
+		expect(smtpInput).toMatchObject({
+			host: "smtp.example.test",
+			port: 465,
+			secure: true,
+			username: "user@example.test",
+			password: "secret-password",
+		});
+		expect(sentMessage).toMatchObject({
+			from: "owner@example.test",
+			to: ["recipient@example.test"],
+			subject: "Proof",
+			text: "Hello",
+		});
 		client.close();
 	});
 });

@@ -15,9 +15,17 @@ import type {
 } from "@email-core/server/imap-read";
 import { readImapMessage } from "@email-core/server/imap-read";
 import type {
+	MailComposition,
+	PlainTextMessage,
+} from "@email-core/server/mail-send";
+import { sendPlainTextEmail } from "@email-core/server/mail-send";
+import type {
 	MailAccountConnectionRepository,
 	StoredMailAccountConnection,
 } from "@email-core/server/persistence/mail-account-connections";
+import type { MailAccountRepository } from "@email-core/server/persistence/mail-accounts";
+
+export type MailProtocol = "imap" | "smtp";
 
 export type ImapAuthenticationVerifier = (
 	input: ServerAuthenticationInput,
@@ -35,13 +43,20 @@ export type ImapMessageReader = (
 	input: ImapReadInput,
 ) => Promise<MailMessageDetail | null>;
 
+export type PlainTextMailSender = (
+	input: ServerAuthenticationInput,
+	message: PlainTextMessage,
+) => Promise<void>;
+
 export interface AccountMailServiceOptions {
+	accounts: MailAccountRepository;
 	connections: MailAccountConnectionRepository;
 	credentialKey: string;
 	verifyAuthentication?: ImapAuthenticationVerifier;
 	listFolders?: ImapFolderLister;
 	listMessages?: ImapMessageLister;
 	readMessage?: ImapMessageReader;
+	sendMessage?: PlainTextMailSender;
 }
 
 export enum AccountOperationErrorCode {
@@ -60,6 +75,7 @@ export class AccountMailService {
 	private readonly folderLister: ImapFolderLister;
 	private readonly messageLister: ImapMessageLister;
 	private readonly messageReader: ImapMessageReader;
+	private readonly mailSender: PlainTextMailSender;
 
 	constructor(private readonly options: AccountMailServiceOptions) {
 		this.verifyAuthentication =
@@ -67,6 +83,7 @@ export class AccountMailService {
 		this.folderLister = options.listFolders ?? listImapFolders;
 		this.messageLister = options.listMessages ?? listImapMessages;
 		this.messageReader = options.readMessage ?? readImapMessage;
+		this.mailSender = options.sendMessage ?? sendPlainTextEmail;
 	}
 
 	verifyImap(accountId: string, userId: string): Promise<void> {
@@ -104,19 +121,51 @@ export class AccountMailService {
 		);
 	}
 
+	sendMessage(
+		accountId: string,
+		userId: string,
+		composition: MailComposition,
+	): Promise<void> {
+		return hasText(accountId) && hasText(userId)
+			? this.sendOwnedMessage(accountId, userId, composition)
+			: rejectOperation(AccountOperationErrorCode.AccountNotOwned);
+	}
+
+	private async sendOwnedMessage(
+		accountId: string,
+		userId: string,
+		composition: MailComposition,
+	): Promise<void> {
+		const account = await this.options.accounts.findOwned(accountId, userId);
+		return account === null
+			? rejectOperation(AccountOperationErrorCode.AccountNotOwned)
+			: this.usingAuthentication(
+					accountId,
+					userId,
+					(input) =>
+						this.mailSender(input, {
+							...composition,
+							from: account.email,
+						}),
+					"smtp",
+				);
+	}
+
 	private usingAuthentication<Value>(
 		accountId: string,
 		userId: string,
 		use: (input: ServerAuthenticationInput) => Promise<Value>,
+		protocol: MailProtocol = "imap",
 	): Promise<Value> {
 		return hasText(accountId) && hasText(userId)
-			? this.loadAuthentication(accountId, userId).then(use)
+			? this.loadAuthentication(accountId, userId, protocol).then(use)
 			: rejectOperation(AccountOperationErrorCode.AccountNotOwned);
 	}
 
 	private async loadAuthentication(
 		accountId: string,
 		userId: string,
+		protocol: MailProtocol,
 	): Promise<ServerAuthenticationInput> {
 		const connection = await this.options.connections.findOwned(
 			accountId,
@@ -124,11 +173,12 @@ export class AccountMailService {
 		);
 		return connection === null
 			? rejectOperation(AccountOperationErrorCode.AccountNotOwned)
-			: this.toAuthentication(connection);
+			: this.toAuthentication(connection, protocol);
 	}
 
 	private async toAuthentication(
 		connection: StoredMailAccountConnection,
+		protocol: MailProtocol,
 	): Promise<ServerAuthenticationInput> {
 		const password = await decryptCredential(
 			connection.credential,
@@ -136,9 +186,10 @@ export class AccountMailService {
 			this.options.credentialKey,
 		);
 		return {
-			host: connection.imapHost,
-			port: connection.imapPort,
-			secure: connection.imapSecure,
+			host: protocol === "imap" ? connection.imapHost : connection.smtpHost,
+			port: protocol === "imap" ? connection.imapPort : connection.smtpPort,
+			secure:
+				protocol === "imap" ? connection.imapSecure : connection.smtpSecure,
 			username: connection.username,
 			password,
 		};
