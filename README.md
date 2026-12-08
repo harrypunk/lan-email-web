@@ -1,13 +1,23 @@
 # LAN Mail
 
-A lightweight, self-hosted email client for a home LAN. This repository is a Bun
-workspace monorepo using TanStack Start for the web application, with an OpenTUI
-client reserved for later.
+A lightweight, self-hosted email client for a home LAN. This Bun workspace
+monorepo uses TanStack Start for the web application, with an OpenTUI client
+reserved for later.
 
-> **Current status:** the headless Microsoft authorization-code/PKCE adapter and
-> flow tests are implemented. Token persistence, validated mailbox identity,
-> IMAP/SMTP, local authentication, and mailbox workflows are not implemented yet.
-> See [`PLAN.md`](./PLAN.md) for the security-first implementation plan.
+> **Current status:** simplified scaffold. Cloud-provider/OAuth work has been
+> removed. IMAP, SMTP, persistence, local authentication, and mailbox workflows
+> are not implemented yet. See [`PLAN.md`](./PLAN.md) for the incremental plan.
+
+## Direction
+
+- Build a modern, responsive mail UI rather than a provider-management platform.
+- Support user-configured standard IMAP/SMTP accounts.
+- Keep local users and account ownership isolated.
+- Use Drizzle with Bun SQLite initially and MySQL/TiDB through separate adapters.
+- Fetch mail on demand; do not build a background sync engine.
+
+There are no built-in Gmail, Outlook, Microsoft 365, OAuth, OIDC, Graph, EWS, or
+JMAP integrations.
 
 ## Workspaces
 
@@ -17,41 +27,33 @@ client reserved for later.
 │   ├── web                  # @lan-mail/web — TanStack Start + Rsbuild + Tailwind
 │   └── tui                  # @lan-mail/tui — empty OpenTUI placeholder
 ├── packages
-│   └── email-core           # @lan-mail/email-core — shared, platform-independent contracts
+│   └── email-core           # @lan-mail/email-core — shared account contracts
 ├── biome.json
 ├── package.json             # workspace scripts and shared tooling
 └── tsconfig.json            # shared strict TypeScript defaults
 ```
 
 Dependency direction is always **app → email-core**. Core must not import React,
-TanStack Start, OpenTUI, or app-specific HTTP/session code. The root core export
-is browser-safe; shared Node-only mail implementations should later be exposed
-through `@lan-mail/email-core/server`, never through that root export. OAuth
-secrets, refresh tokens, database code, and IMAP/SMTP socket code must remain in
-server-only modules and out of public account types.
+TanStack Start, OpenTUI, or app-specific HTTP/session code. Browser-safe account
+contracts use the root core export. Future credentials, database repositories,
+and IMAP/SMTP code must remain behind explicit server-only boundaries.
+
+Bun is the only application runtime. Container images will use Bun directly;
+Node compatibility is out of scope.
 
 ## Rendering model
 
 The web root route sets `ssr: "data-only"` in
-`apps/web/src/routes/__root.tsx`, and child routes inherit that mode.
-Server-compatible loaders and server functions can supply route data, while the
-application UI—including the header and footer—renders in the browser instead of
-being emitted as fully SSR HTML. The server still returns a minimal HTML document
-shell, serialized router data, and TanStack's client bootstrap scripts;
+`apps/web/src/routes/__root.tsx`, and child routes inherit that mode. Application
+UI renders in the browser while server-compatible loaders/functions supply data.
+The server still returns a minimal HTML shell and TanStack bootstrap scripts;
 `data-only` is not a JSON-only transport.
-Child routes inherit this mode. They can use `ssr: false` when both their loader
-and component belong in the browser, but `ssr: true` cannot re-enable full SSR
-beneath a `data-only` parent. Enabling full SSR for selected subtrees would require
-a less restrictive parent route instead of the current app-wide client UI default.
 
-The theme preference is applied by the existing React `ThemeToggle` effect after
-client startup. There is no inline theme bootstrap script; the tradeoff is a
-possible brief system-theme flash before the saved preference is applied.
+Child routes can use `ssr: false` for browser-only loaders, but cannot use
+`ssr: true` to re-enable full SSR beneath the data-only root. Theme state is
+applied by React after startup without an inline bootstrap script.
 
 ## Develop
-
-Requirements: Bun and a runtime capable of normal Node.js network sockets for
-future IMAP/SMTP support.
 
 ```bash
 bun install
@@ -64,7 +66,6 @@ The web app runs at <http://localhost:3000>. The root `dev` script selects only
 ## Verify and build
 
 ```bash
-bun run test        # headless core OAuth tests
 bun run typecheck   # core and web
 bun run check       # Biome lint/format checks
 bun run build       # production web build
@@ -78,11 +79,9 @@ bun --filter @lan-mail/email-core typecheck
 bun --filter @lan-mail/web dev
 ```
 
-## Next implementation step
+## Next implementation area
 
-Exercise the current Microsoft adapter against a real test app registration:
-authorization, callback exchange, refresh, and revoked consent. Then continue the
-remaining Phase 0 proof with separate IMAP and SMTP adapters. Before persistent
-mailbox use, add validated provider identity, durable atomic OAuth transactions,
-and an encrypted token vault. Keep these as reviewable core increments rather than
-coupling them to the frontend.
+After reviewing the provider removal, implement generic IMAP/SMTP behavior and
+Drizzle persistence in separate increments: connection contracts, SQLite
+repository, IMAP reading, SMTP sending, then MySQL/TiDB parity. Keep frontend
+integration out of the protocol proof. See `PLAN.md` for the full sequence.

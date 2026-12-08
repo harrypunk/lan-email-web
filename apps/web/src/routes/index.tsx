@@ -1,4 +1,3 @@
-import { mailProviders } from "@lan-mail/email-core";
 import { createFileRoute, Link } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/")({ component: App });
@@ -6,8 +5,7 @@ export const Route = createFileRoute("/")({ component: App });
 const workspaces = [
 	{
 		path: "packages/email-core",
-		description:
-			"Shared account contracts and provider metadata, with no UI dependencies.",
+		description: "Shared account contracts, with no UI dependencies.",
 	},
 	{
 		path: "apps/web",
@@ -30,8 +28,8 @@ function App() {
 					Your mailboxes, at home on your LAN.
 				</h1>
 				<p className="mb-8 max-w-2xl text-base text-[var(--sea-ink-soft)] sm:text-lg">
-					LAN Mail is a small foundation for independent users, multiple mail
-					accounts, and secure provider connections—without a background sync
+					LAN Mail is a small foundation for independent users, multiple
+					IMAP/SMTP accounts, and safe message reading—without a background sync
 					platform or a heavyweight mail server.
 				</p>
 				<div className="flex flex-wrap gap-3">
@@ -49,40 +47,6 @@ function App() {
 					>
 						TanStack Start docs
 					</a>
-				</div>
-			</section>
-
-			<section className="mt-10" aria-labelledby="provider-heading">
-				<p className="island-kicker mb-2">Shared provider definitions</p>
-				<h2
-					id="provider-heading"
-					className="display-title mb-5 text-3xl font-bold"
-				>
-					One core, ready for every client
-				</h2>
-				<div className="grid gap-4 md:grid-cols-2">
-					{mailProviders.map((provider, index) => (
-						<article
-							key={provider.id}
-							className="island-shell feature-card rise-in rounded-2xl p-5"
-							style={{ animationDelay: `${index * 90 + 80}ms` }}
-						>
-							<div className="mb-3 flex items-center justify-between gap-3">
-								<h3 className="m-0 text-lg font-semibold text-[var(--sea-ink)]">
-									{provider.name}
-								</h3>
-								<span className="demo-pill">Planned</span>
-							</div>
-							<p className="m-0 text-sm leading-6 text-[var(--sea-ink-soft)]">
-								{provider.setupNote}
-							</p>
-							<div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold text-[var(--sea-ink-soft)]">
-								<span className="demo-pill">OAuth2 + PKCE</span>
-								<span className="demo-pill">IMAP</span>
-								<span className="demo-pill">SMTP</span>
-							</div>
-						</article>
-					))}
 				</div>
 			</section>
 

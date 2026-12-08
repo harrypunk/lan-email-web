@@ -7,15 +7,15 @@ export const Route = createFileRoute("/about")({
 const boundaries = [
 	[
 		"Shared core",
-		"Account types and provider capabilities stay independent of React and the terminal. Secrets and server integrations must not leak into browser-safe contracts.",
+		"Account contracts stay independent of React and the terminal. Credentials and server integrations must not leak into browser-safe contracts.",
 	],
 	[
 		"Web application",
-		"TanStack Start owns HTTP routes, server functions, sessions, and the responsive mailbox UI. Node-only IMAP, SMTP, OAuth, and database modules stay on the server.",
+		"TanStack Start owns HTTP routes, server functions, sessions, and the responsive mailbox UI. IMAP, SMTP, and database modules stay on the Bun server.",
 	],
 	[
-		"Provider proof first",
-		"The next milestone is one Outlook account completing consent, IMAP read, SMTP send, token refresh, and revoked-access handling—not a full sync engine.",
+		"Standard protocols first",
+		"The next milestone is one generic IMAP/SMTP account with secure credential storage, folder reading, and plain-text sending—not a cloud-provider integration or full sync engine.",
 	],
 ];
 
