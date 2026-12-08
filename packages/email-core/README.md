@@ -17,6 +17,15 @@ credential-encryption, mailbox operations, and Drizzle repository code must use
 explicit server-only boundaries. Public account metadata must not expose server addresses,
 usernames, passwords, encrypted credential envelopes, or database records.
 
+## Credential cipher
+
+`encryptCredential()` and `decryptCredential()` use Bun Web Crypto AES-256-GCM,
+a 32-byte base64 key supplied by the operator, a random IV per credential, and the
+local account ID as additional authenticated data. Envelopes contain only version,
+algorithm, IV, and ciphertext. Numeric `CredentialCipherErrorCode` failures contain
+no plaintext or ciphertext. Key generation, storage, and repository integration are
+separate concerns.
+
 ## Account schemas
 
 The SQLite table is defined in `src/server/persistence/schema.ts`; the MySQL/TiDB

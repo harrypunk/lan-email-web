@@ -1,6 +1,16 @@
 export type { ServerAuthenticationInput } from "@email-core/server/authentication";
 export { AuthenticationError } from "@email-core/server/authentication";
 export type {
+	CredentialInput,
+	EncryptedCredential,
+} from "@email-core/server/credential-cipher";
+export {
+	CredentialCipherError,
+	CredentialCipherErrorCode,
+	decryptCredential,
+	encryptCredential,
+} from "@email-core/server/credential-cipher";
+export type {
 	ImapAuthenticationError,
 	ImapAuthenticationInput,
 	ImapClientFactory,
