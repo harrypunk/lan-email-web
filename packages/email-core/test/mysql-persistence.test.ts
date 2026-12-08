@@ -3,6 +3,7 @@ import {
 	AccountConnectionErrorCode,
 	MysqlMailAccountConnectionRepository,
 	MysqlMailAccountRepository,
+	MysqlSessionRepository,
 	MysqlUserRepository,
 } from "@email-core/server";
 import { drizzle } from "drizzle-orm/mysql2";
@@ -13,7 +14,7 @@ const mysqlUrl = Bun.env.MYSQL_TEST_URL ?? "";
 
 describe("MySQL persistence", () => {
 	test.skipIf(mysqlUrl.length === 0)(
-		"applies migrations and preserves identity and ownership",
+		"applies migrations and preserves identities, sessions, and ownership",
 		async () => {
 			const pool = createPool({
 				uri: mysqlUrl,
@@ -53,6 +54,38 @@ describe("MySQL persistence", () => {
 				});
 				expect(otherUser.id).not.toBe(firstUser.id);
 				expect(await users.findById(firstUser.id)).toEqual(updatedUser);
+
+				const sessions = new MysqlSessionRepository(drizzle(pool));
+				const tokenHash = "a".repeat(64);
+				const createdAt = new Date("2026-12-08T12:00:00.000Z");
+				const expiresAt = new Date("2026-12-08T13:00:00.000Z");
+				const createdSession = await sessions.create({
+					id: "session-1",
+					userId: firstUser.id,
+					tokenHash,
+					createdAt,
+					expiresAt,
+				});
+				expect(createdSession).toEqual({
+					id: "session-1",
+					userId: firstUser.id,
+					createdAt,
+					expiresAt,
+				});
+				expect(Object.keys(createdSession)).not.toContain("tokenHash");
+				expect(
+					await sessions.findActiveByTokenHash(
+						tokenHash,
+						new Date("2026-12-08T12:30:00.000Z"),
+					),
+				).toEqual(createdSession);
+				expect(
+					await sessions.findActiveByTokenHash(tokenHash, expiresAt),
+				).toBeNull();
+				await sessions.deleteByTokenHash(tokenHash);
+				expect(
+					await sessions.findActiveByTokenHash(tokenHash, createdAt),
+				).toBeNull();
 
 				const account = await repository.create({
 					userId: "user-1",
@@ -117,6 +150,7 @@ describe("MySQL persistence", () => {
 
 			return run().finally(async () => {
 				await pool.query("DELETE FROM mail_accounts");
+				await pool.query("DELETE FROM sessions");
 				await pool.query("DELETE FROM users");
 				await pool.end();
 			});

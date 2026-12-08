@@ -145,7 +145,9 @@ local-ID lookup, and issuer-isolation behavior passed the live MySQL test.
 
 `SqliteSessionRepository` implements creation, active lookup by hash and expiry,
 and deletion by hash. Results exclude the token hash, and failures use numeric
-`SessionRepositoryErrorCode` values.
+`SessionRepositoryErrorCode` values. `MysqlSessionRepository` implements the same
+interface and passed live creation, active lookup, expiry-boundary, deletion, and
+user-association checks against MySQL.
 
 `SessionService` generates opaque 32-byte base64url tokens, returns each raw token
 once for future cookie use, and stores only its SHA-256 hash. Sessions default to

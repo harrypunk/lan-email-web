@@ -39,7 +39,7 @@ export class SqliteSessionRepository implements SessionRepository {
 	constructor(private readonly database: BunSQLiteDatabase) {}
 
 	async create(input: CreateSessionRecord): Promise<StoredSession> {
-		return isValidRecord(input)
+		return isValidSessionRecord(input)
 			? this.database
 					.insert(sessions)
 					.values(input)
@@ -52,7 +52,7 @@ export class SqliteSessionRepository implements SessionRepository {
 		tokenHash: string,
 		now: Date,
 	): Promise<StoredSession | null> {
-		return isValidHash(tokenHash) && isValidDate(now)
+		return isValidSessionHash(tokenHash) && isValidSessionDate(now)
 			? this.database
 					.select(sessionSelection)
 					.from(sessions)
@@ -68,7 +68,7 @@ export class SqliteSessionRepository implements SessionRepository {
 	}
 
 	async deleteByTokenHash(tokenHash: string): Promise<void> {
-		return isValidHash(tokenHash)
+		return isValidSessionHash(tokenHash)
 			? this.database
 					.delete(sessions)
 					.where(eq(sessions.tokenHash, tokenHash))
@@ -85,7 +85,7 @@ const sessionSelection = {
 	createdAt: sessions.createdAt,
 };
 
-function toStoredSession(
+export function toStoredSession(
 	input: CreateSessionRecord | StoredSession,
 ): StoredSession {
 	return {
@@ -101,10 +101,10 @@ type SessionRecordChecker = (input: CreateSessionRecord) => boolean;
 const hasId: SessionRecordChecker = (input) => hasNonBlankText(input.id);
 const hasUser: SessionRecordChecker = (input) => hasNonBlankText(input.userId);
 const hasValidHash: SessionRecordChecker = (input) =>
-	isValidHash(input.tokenHash);
+	isValidSessionHash(input.tokenHash);
 const hasValidDates: SessionRecordChecker = (input) =>
-	isValidDate(input.createdAt) &&
-	isValidDate(input.expiresAt) &&
+	isValidSessionDate(input.createdAt) &&
+	isValidSessionDate(input.expiresAt) &&
 	input.expiresAt.getTime() > input.createdAt.getTime();
 const sessionRecordCheckers: readonly SessionRecordChecker[] = [
 	hasId,
@@ -113,18 +113,20 @@ const sessionRecordCheckers: readonly SessionRecordChecker[] = [
 	hasValidDates,
 ];
 
-function isValidRecord(input: CreateSessionRecord): boolean {
+export function isValidSessionRecord(input: CreateSessionRecord): boolean {
 	return sessionRecordCheckers.every((check) => check(input));
 }
 
-function isValidHash(value: string): boolean {
+export function isValidSessionHash(value: string): boolean {
 	return /^[a-f0-9]{64}$/.test(value);
 }
 
-function isValidDate(value: Date): boolean {
+export function isValidSessionDate(value: Date): boolean {
 	return Number.isFinite(value.getTime());
 }
 
-function rejectSession(code: SessionRepositoryErrorCode): Promise<never> {
+export function rejectSession(
+	code: SessionRepositoryErrorCode,
+): Promise<never> {
 	return Promise.reject(new SessionRepositoryError(code));
 }
