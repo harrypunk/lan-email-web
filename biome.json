@@ -9,6 +9,7 @@
 		"ignoreUnknown": false,
 		"includes": [
 			"**/src/**/*",
+			"**/test/**/*",
 			"**/.vscode/**/*",
 			"**/rsbuild.config.ts",
 			"!**/src/routeTree.gen.ts",

@@ -2,9 +2,9 @@
 
 Shared mail contracts for the web app and future clients.
 
-The package currently exposes only the browser-safe `MailAccount` metadata type.
-Cloud-provider definitions, OAuth helpers, protocol clients, and persistence have
-been removed intentionally.
+The package exposes browser-safe `MailAccount` metadata at its root and a separate
+`@lan-mail/email-core/server` entry for IMAP authentication. Cloud-provider
+definitions and OAuth helpers have been removed intentionally.
 
 ```text
 apps/web ───────┐
@@ -20,8 +20,11 @@ usernames, passwords, encrypted credential envelopes, or database records.
 ## Verify
 
 ```bash
+bun --filter @lan-mail/email-core test
 bun --filter @lan-mail/email-core typecheck
 ```
 
-Add focused Bun tests with the first implemented behavior rather than retaining
-provider-specific test scaffolding.
+Add focused Bun tests alongside each implemented behavior. The current IMAP test
+suite checks authentication options, cleanup, and credential-safe failures without
+opening a real network connection. Authentication returns an explicit `Result`;
+domain failures are values rather than thrown exceptions.
