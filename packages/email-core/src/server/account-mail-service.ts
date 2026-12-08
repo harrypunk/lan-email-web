@@ -1,5 +1,5 @@
 import type { MailFolder } from "@email-core/folders";
-import type { MailMessagePage } from "@email-core/messages";
+import type { MailMessageDetail, MailMessagePage } from "@email-core/messages";
 import type { ServerAuthenticationInput } from "@email-core/server/authentication";
 import { decryptCredential } from "@email-core/server/credential-cipher";
 import { verifyImapAuthentication } from "@email-core/server/imap-auth";
@@ -9,6 +9,11 @@ import type {
 	ImapMessagePageQuery,
 } from "@email-core/server/imap-messages";
 import { listImapMessages } from "@email-core/server/imap-messages";
+import type {
+	ImapReadInput,
+	ImapReadQuery,
+} from "@email-core/server/imap-read";
+import { readImapMessage } from "@email-core/server/imap-read";
 import type {
 	MailAccountConnectionRepository,
 	StoredMailAccountConnection,
@@ -26,12 +31,17 @@ export type ImapMessageLister = (
 	input: ImapMessagePageInput,
 ) => Promise<MailMessagePage>;
 
+export type ImapMessageReader = (
+	input: ImapReadInput,
+) => Promise<MailMessageDetail | null>;
+
 export interface AccountMailServiceOptions {
 	connections: MailAccountConnectionRepository;
 	credentialKey: string;
 	verifyAuthentication?: ImapAuthenticationVerifier;
 	listFolders?: ImapFolderLister;
 	listMessages?: ImapMessageLister;
+	readMessage?: ImapMessageReader;
 }
 
 export enum AccountOperationErrorCode {
@@ -49,12 +59,14 @@ export class AccountMailService {
 	private readonly verifyAuthentication: ImapAuthenticationVerifier;
 	private readonly folderLister: ImapFolderLister;
 	private readonly messageLister: ImapMessageLister;
+	private readonly messageReader: ImapMessageReader;
 
 	constructor(private readonly options: AccountMailServiceOptions) {
 		this.verifyAuthentication =
 			options.verifyAuthentication ?? verifyImapAuthentication;
 		this.folderLister = options.listFolders ?? listImapFolders;
 		this.messageLister = options.listMessages ?? listImapMessages;
+		this.messageReader = options.readMessage ?? readImapMessage;
 	}
 
 	verifyImap(accountId: string, userId: string): Promise<void> {
@@ -79,6 +91,16 @@ export class AccountMailService {
 	): Promise<MailMessagePage> {
 		return this.usingAuthentication(accountId, userId, (input) =>
 			this.messageLister({ ...query, ...input }),
+		);
+	}
+
+	readMessage(
+		accountId: string,
+		userId: string,
+		query: ImapReadQuery,
+	): Promise<MailMessageDetail | null> {
+		return this.usingAuthentication(accountId, userId, (input) =>
+			this.messageReader({ ...query, ...input }),
 		);
 	}
 

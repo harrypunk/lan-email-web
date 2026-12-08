@@ -25,6 +25,8 @@ export interface ImapReadInput extends ServerAuthenticationInput {
 	uid: number;
 }
 
+export type ImapReadQuery = Pick<ImapReadInput, "folder" | "uid">;
+
 export interface ImapReadClient {
 	connect(): Promise<void>;
 	mailboxOpen(

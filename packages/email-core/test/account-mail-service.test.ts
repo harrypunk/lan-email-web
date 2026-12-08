@@ -3,6 +3,7 @@ import { describe, expect, test } from "bun:test";
 import type {
 	ImapFolderLister,
 	ImapMessageLister,
+	ImapMessageReader,
 	ServerAuthenticationInput,
 } from "@email-core/server";
 import {
@@ -22,6 +23,7 @@ async function createService(
 	verifyAuthentication: (input: ServerAuthenticationInput) => Promise<void>,
 	listFolders?: ImapFolderLister,
 	listMessages?: ImapMessageLister,
+	readMessage?: ImapMessageReader,
 ) {
 	const client = new Database(":memory:");
 	const database = drizzle({ client });
@@ -53,6 +55,7 @@ async function createService(
 		verifyAuthentication,
 		listFolders,
 		listMessages,
+		readMessage,
 	});
 	return { account, client, service };
 }
@@ -140,6 +143,40 @@ describe("AccountMailService", () => {
 				limit: 25,
 			}),
 		).toEqual(page);
+		client.close();
+	});
+
+	test("passes UID reads through the same owned connection", async () => {
+		const detail = {
+			uid: 42,
+			subject: "Plain text",
+			from: [],
+			receivedAt: null,
+			flags: [],
+			size: 128,
+			text: "Hello",
+		};
+		const { account, client, service } = await createService(
+			async () => {},
+			undefined,
+			undefined,
+			async (input) => {
+				expect(input).toMatchObject({
+					folder: "INBOX",
+					uid: 42,
+					host: "imap.example.test",
+					password: "secret-password",
+				});
+				return detail;
+			},
+		);
+
+		expect(
+			await service.readMessage(account.id, "user-1", {
+				folder: "INBOX",
+				uid: 42,
+			}),
+		).toEqual(detail);
 		client.close();
 	});
 });

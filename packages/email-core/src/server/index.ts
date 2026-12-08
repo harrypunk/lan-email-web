@@ -3,6 +3,7 @@ export type {
 	ImapAuthenticationVerifier,
 	ImapFolderLister,
 	ImapMessageLister,
+	ImapMessageReader,
 } from "@email-core/server/account-mail-service";
 export {
 	AccountMailService,
@@ -49,6 +50,7 @@ export type {
 	ImapReadClient,
 	ImapReadClientFactory,
 	ImapReadInput,
+	ImapReadQuery,
 } from "@email-core/server/imap-read";
 export { readImapMessage } from "@email-core/server/imap-read";
 export type {
