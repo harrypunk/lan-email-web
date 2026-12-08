@@ -35,7 +35,10 @@ It is intended for the single-process first edition; a restart invalidates pendi
 logins rather than adding database complexity.
 
 `IdentitySessionService` composes validated OIDC claims, user identity upsert, and
-local session creation. It maps users by provider issuer + subject (never email),
+local session creation. `beginLogin()` stores the transaction and returns only the
+authorization URL; `completeLogin()` consumes callback state once and rejects
+invalid, expired, or replayed transactions before provider validation. It maps users
+by provider issuer + subject (never email),
 and returns `AuthenticatedSession` with public user metadata plus a newly issued
 opaque token. HTTP cookie handling remains a separate boundary.
 

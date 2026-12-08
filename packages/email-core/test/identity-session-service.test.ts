@@ -2,7 +2,10 @@ import { Database } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
 import type { IdentityProvider, LoginTransaction } from "@email-core/server";
 import {
+	IdentitySessionError,
+	IdentitySessionErrorCode,
 	IdentitySessionService,
+	InMemoryLoginTransactionStore,
 	SessionService,
 	SqliteSessionRepository,
 	SqliteUserRepository,
@@ -48,6 +51,9 @@ function createService() {
 			identityProvider,
 			users,
 			sessions,
+			transactions: new InMemoryLoginTransactionStore(
+				() => new Date("2026-12-08T12:00:00.000Z"),
+			),
 		}),
 	};
 }
@@ -55,14 +61,13 @@ function createService() {
 describe("IdentitySessionService", () => {
 	test("maps validated identity claims to one user and issues active sessions", async () => {
 		const { client, users, sessions, service } = createService();
-		const first = await service.completeLogin(
-			"https://mail.test/callback",
-			transaction,
+		const callback = `https://mail.test/callback?code=code&state=${transaction.state}`;
+		expect(await service.beginLogin()).toBe(
+			"https://identity.example.test/oauth/authorize",
 		);
-		const second = await service.completeLogin(
-			"https://mail.test/callback",
-			transaction,
-		);
+		const first = await service.completeLogin(callback);
+		await service.beginLogin();
+		const second = await service.completeLogin(callback);
 
 		expect(first.user).toMatchObject({
 			email: "user@example.test",
@@ -80,6 +85,22 @@ describe("IdentitySessionService", () => {
 			client.query("SELECT COUNT(*) AS count FROM sessions").get(),
 		).toEqual({ count: 2 });
 		expect(await users.findById(first.user.id)).toEqual(first.user);
+		client.close();
+	});
+
+	test("rejects a consumed callback before identity validation", async () => {
+		const { client, service } = createService();
+		const callback = `https://mail.test/callback?code=code&state=${transaction.state}`;
+		await service.beginLogin();
+		await service.completeLogin(callback);
+
+		const error: unknown = await service
+			.completeLogin(callback)
+			.catch((caught: unknown) => caught);
+		expect(error).toBeInstanceOf(IdentitySessionError);
+		expect(error).toMatchObject({
+			code: IdentitySessionErrorCode.InvalidLoginTransaction,
+		});
 		client.close();
 	});
 });

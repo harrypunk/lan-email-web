@@ -28,7 +28,11 @@ export type {
 	AuthenticatedSession,
 	IdentitySessionServiceOptions,
 } from "@email-core/server/identity-session-service";
-export { IdentitySessionService } from "@email-core/server/identity-session-service";
+export {
+	IdentitySessionError,
+	IdentitySessionErrorCode,
+	IdentitySessionService,
+} from "@email-core/server/identity-session-service";
 export type {
 	ImapAuthenticationError,
 	ImapAuthenticationInput,
