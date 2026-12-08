@@ -84,6 +84,11 @@ constraint; email and display name remain optional metadata. The `sessions` tabl
 stores only a unique token hash and expiry, references the user with cascade
 deletion, and never stores a raw session bearer token.
 
+`SqliteUserRepository` implements identity upsert and local-ID lookup. Repeated OIDC
+logins update profile fields without duplicate users, while the same subject from a
+different issuer creates a distinct local user. Returned `LocalUser` objects exclude
+issuer/subject internals.
+
 `SqliteSessionRepository` implements creation, active lookup by hash and expiry,
 and deletion by hash. Results exclude the token hash, and failures use numeric
 `SessionRepositoryErrorCode` values.

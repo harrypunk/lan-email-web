@@ -109,6 +109,15 @@ export {
 	SqliteSessionRepository,
 } from "@email-core/server/persistence/session-repository";
 export type {
+	IdentityUserInput,
+	UserRepository,
+} from "@email-core/server/persistence/user-repository";
+export {
+	SqliteUserRepository,
+	UserRepositoryError,
+	UserRepositoryErrorCode,
+} from "@email-core/server/persistence/user-repository";
+export type {
 	IssuedSession,
 	SessionServiceOptions,
 } from "@email-core/server/session-service";

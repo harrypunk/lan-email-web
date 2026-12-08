@@ -6,3 +6,4 @@ export type {
 	MailMessagePage,
 	MailMessageSummary,
 } from "@email-core/messages";
+export type { LocalUser } from "@email-core/users";
