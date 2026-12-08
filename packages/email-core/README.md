@@ -29,6 +29,11 @@ claims, returning only subject/email/name. Local sessions and frontend redirects
 not implemented yet; tests use fake discovery plus a real RSA-signed test token and
 do not contact an identity provider.
 
+`InMemoryLoginTransactionStore` keeps short-lived login transactions by SHA-256
+state hash, stores no raw state, expires them, and consumes them atomically once.
+It is intended for the single-process first edition; a restart invalidates pending
+logins rather than adding database complexity.
+
 `IdentitySessionService` composes validated OIDC claims, user identity upsert, and
 local session creation. It maps users by provider issuer + subject (never email),
 and returns `AuthenticatedSession` with public user metadata plus a newly issued

@@ -61,6 +61,11 @@ export type {
 } from "@email-core/server/imap-read";
 export { readImapMessage } from "@email-core/server/imap-read";
 export type {
+	LoginTransactionStore,
+	PendingLoginTransaction,
+} from "@email-core/server/login-transaction-store";
+export { InMemoryLoginTransactionStore } from "@email-core/server/login-transaction-store";
+export type {
 	MailComposition,
 	PlainTextMessage,
 	SmtpSendTransport,
