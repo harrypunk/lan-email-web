@@ -14,6 +14,16 @@ export type {
 } from "@email-core/server/imap-folders";
 export { listImapFolders } from "@email-core/server/imap-folders";
 export type {
+	ImapMessageClient,
+	ImapMessageClientFactory,
+	ImapMessagePageInput,
+} from "@email-core/server/imap-messages";
+export {
+	listImapMessages,
+	MailReadError,
+	MailReadErrorCode,
+} from "@email-core/server/imap-messages";
+export type {
 	PlainTextMessage,
 	SmtpSendTransport,
 	SmtpSendTransportFactory,

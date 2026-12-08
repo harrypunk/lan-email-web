@@ -1,0 +1,22 @@
+export interface MailAddress {
+	name?: string;
+	address?: string;
+}
+
+export interface MailMessageSummary {
+	uid: number;
+	subject: string;
+	from: readonly MailAddress[];
+	receivedAt: string | null;
+	flags: readonly string[];
+	size: number;
+}
+
+export interface MailMessagePage {
+	folder: string;
+	total: number;
+	offset: number;
+	limit: number;
+	hasMore: boolean;
+	messages: readonly MailMessageSummary[];
+}

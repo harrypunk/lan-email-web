@@ -53,7 +53,7 @@ function verifyClient(
 export function toImapClientOptions(
 	input: ImapAuthenticationInput,
 	timeoutMs: number,
-	includeMailboxes = false,
+	behavior: { verifyOnly?: boolean; includeMailboxes?: boolean } = {},
 ): ImapFlowOptions {
 	return {
 		host: input.host,
@@ -62,8 +62,8 @@ export function toImapClientOptions(
 		doSTARTTLS: true,
 		auth: { user: input.username, pass: input.password },
 		tls: { rejectUnauthorized: true },
-		verifyOnly: true,
-		includeMailboxes,
+		verifyOnly: behavior.verifyOnly ?? true,
+		includeMailboxes: behavior.includeMailboxes ?? false,
 		disableAutoIdle: true,
 		logger: false,
 		connectionTimeout: timeoutMs,

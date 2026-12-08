@@ -76,3 +76,7 @@ server connection logs out.
 `sendPlainTextEmail()` sends plain text only through Nodemailer, with recipient and
 header validation, file/URL access disabled, and transport cleanup. Sending uses
 numeric `MailSendErrorCode` failures without exposing message contents.
+
+`listImapMessages()` opens a folder read-only and fetches a bounded page of envelope
+metadata, newest first. It defaults to 50 entries, caps pages at 100, skips empty
+fetches, and always logs out/closes. Message bodies and raw headers are excluded.

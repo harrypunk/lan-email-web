@@ -41,7 +41,9 @@ async function readFolders(
 	timeoutMs: number,
 	createClient: ImapFolderClientFactory,
 ): Promise<readonly MailFolder[]> {
-	const client = createClient(toImapClientOptions(input, timeoutMs, true));
+	const client = createClient(
+		toImapClientOptions(input, timeoutMs, { includeMailboxes: true }),
+	);
 	return client
 		.connect()
 		.then(() => (client.mailboxList ?? []).map(toMailFolder))
