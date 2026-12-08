@@ -5,6 +5,7 @@ import {
 	isValidServerAuthentication,
 } from "@email-core/server/authentication";
 import { toImapClientOptions } from "@email-core/server/imap-auth";
+import { hasNonBlankText } from "@email-core/server/validation";
 import type {
 	FetchMessageObject,
 	ImapFlowOptions,
@@ -176,7 +177,7 @@ function messageRange(
 
 type PageChecker = (input: ResolvedPageInput) => boolean;
 
-const hasFolder: PageChecker = (input) => input.folder.trim().length > 0;
+const hasFolder: PageChecker = (input) => hasNonBlankText(input.folder);
 const hasValidOffset: PageChecker = (input) =>
 	Number.isInteger(input.offset) && input.offset >= 0;
 const hasValidLimit: PageChecker = (input) =>

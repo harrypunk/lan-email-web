@@ -1,3 +1,5 @@
+import { hasNonBlankText, isTcpPort } from "@email-core/server/validation";
+
 export const DEFAULT_AUTHENTICATION_TIMEOUT_MS = 15_000;
 
 /** Server-only credentials shared by protocol adapters. Never expose or log them. */
@@ -33,13 +35,13 @@ export type ServerAuthenticationChecker = (
 ) => boolean;
 
 const hasHost: ServerAuthenticationChecker = (input) =>
-	input.host.trim().length > 0;
+	hasNonBlankText(input.host);
 const hasUsername: ServerAuthenticationChecker = (input) =>
 	input.username.length > 0;
 const hasPassword: ServerAuthenticationChecker = (input) =>
 	input.password.length > 0;
 const hasValidPort: ServerAuthenticationChecker = (input) =>
-	Number.isInteger(input.port) && input.port >= 1 && input.port <= 65_535;
+	isTcpPort(input.port);
 const hasValidTimeout: ServerAuthenticationChecker = (_input, timeoutMs) =>
 	Number.isFinite(timeoutMs) && timeoutMs > 0;
 

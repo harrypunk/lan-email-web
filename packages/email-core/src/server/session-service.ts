@@ -2,6 +2,7 @@ import type {
 	SessionRepository,
 	StoredSession,
 } from "@email-core/server/persistence/session-repository";
+import { hasNonBlankText } from "@email-core/server/validation";
 
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const TOKEN_BYTES = 32;
@@ -33,7 +34,7 @@ export class SessionService {
 
 	create(userId: string): Promise<IssuedSession> {
 		const ttlMs = this.options.ttlMs ?? SESSION_TTL_MS;
-		return hasText(userId) && Number.isFinite(ttlMs) && ttlMs > 0
+		return hasNonBlankText(userId) && Number.isFinite(ttlMs) && ttlMs > 0
 			? this.issue(userId, ttlMs)
 			: rejectService(SessionServiceErrorCode.InvalidInput);
 	}
@@ -92,10 +93,6 @@ async function hashToken(token: string): Promise<string> {
 
 function isValidToken(token: string): boolean {
 	return /^[A-Za-z0-9_-]{43}$/.test(token);
-}
-
-function hasText(value: string): boolean {
-	return value.trim().length > 0;
 }
 
 function rejectService(code: SessionServiceErrorCode): Promise<never> {

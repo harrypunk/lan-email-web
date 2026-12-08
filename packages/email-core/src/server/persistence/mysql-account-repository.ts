@@ -9,6 +9,7 @@ import {
 	rejectMailAccountRepository,
 } from "@email-core/server/persistence/mail-accounts";
 import { mysqlMailAccounts } from "@email-core/server/persistence/schema.mysql";
+import { hasNonBlankText } from "@email-core/server/validation";
 import { and, asc, eq } from "drizzle-orm";
 import type { MySql2Database } from "drizzle-orm/mysql2";
 
@@ -24,7 +25,7 @@ export class MysqlMailAccountRepository implements MailAccountRepository {
 	}
 
 	async listForUser(userId: string): Promise<readonly MailAccount[]> {
-		return hasText(userId)
+		return hasNonBlankText(userId)
 			? this.selectForUser(userId)
 			: rejectMailAccountRepository(
 					MailAccountRepositoryErrorCode.InvalidInput,
@@ -35,7 +36,7 @@ export class MysqlMailAccountRepository implements MailAccountRepository {
 		accountId: string,
 		userId: string,
 	): Promise<MailAccount | null> {
-		return hasText(accountId) && hasText(userId)
+		return hasNonBlankText(accountId) && hasNonBlankText(userId)
 			? this.selectOwned(accountId, userId)
 			: rejectMailAccountRepository(
 					MailAccountRepositoryErrorCode.InvalidInput,
@@ -101,7 +102,3 @@ const accountSelection = {
 	userId: mysqlMailAccounts.userId,
 	email: mysqlMailAccounts.email,
 };
-
-function hasText(value: string): boolean {
-	return value.trim().length > 0;
-}

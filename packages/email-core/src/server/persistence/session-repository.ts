@@ -1,4 +1,5 @@
 import { sessions } from "@email-core/server/persistence/schema";
+import { hasNonBlankText } from "@email-core/server/validation";
 import { and, eq, gt } from "drizzle-orm";
 import type { BunSQLiteDatabase } from "drizzle-orm/bun-sqlite";
 
@@ -97,8 +98,8 @@ function toStoredSession(
 
 type SessionRecordChecker = (input: CreateSessionRecord) => boolean;
 
-const hasId: SessionRecordChecker = (input) => hasText(input.id);
-const hasUser: SessionRecordChecker = (input) => hasText(input.userId);
+const hasId: SessionRecordChecker = (input) => hasNonBlankText(input.id);
+const hasUser: SessionRecordChecker = (input) => hasNonBlankText(input.userId);
 const hasValidHash: SessionRecordChecker = (input) =>
 	isValidHash(input.tokenHash);
 const hasValidDates: SessionRecordChecker = (input) =>
@@ -122,10 +123,6 @@ function isValidHash(value: string): boolean {
 
 function isValidDate(value: Date): boolean {
 	return Number.isFinite(value.getTime());
-}
-
-function hasText(value: string): boolean {
-	return value.trim().length > 0;
 }
 
 function rejectSession(code: SessionRepositoryErrorCode): Promise<never> {

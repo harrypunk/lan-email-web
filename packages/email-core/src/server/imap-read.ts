@@ -10,6 +10,7 @@ import {
 	MailReadErrorCode,
 	toMailMessageSummary,
 } from "@email-core/server/imap-messages";
+import { hasNonBlankText } from "@email-core/server/validation";
 import type {
 	FetchMessageObject,
 	ImapFlowOptions,
@@ -118,7 +119,7 @@ function parseSource(
 
 type ReadInputChecker = (input: ImapReadInput) => boolean;
 
-const hasFolder: ReadInputChecker = (input) => input.folder.trim().length > 0;
+const hasFolder: ReadInputChecker = (input) => hasNonBlankText(input.folder);
 const hasValidUid: ReadInputChecker = (input) =>
 	Number.isInteger(input.uid) && input.uid > 0;
 const readInputCheckers = [hasFolder, hasValidUid];

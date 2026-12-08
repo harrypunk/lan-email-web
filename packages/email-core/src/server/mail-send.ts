@@ -4,6 +4,7 @@ import {
 	isValidServerAuthentication,
 } from "@email-core/server/authentication";
 import { toSmtpTransportOptions } from "@email-core/server/smtp-auth";
+import { hasNonBlankText, isEmailAddress } from "@email-core/server/validation";
 import { createTransport } from "nodemailer";
 import type SMTPTransport from "nodemailer/lib/smtp-transport";
 
@@ -72,12 +73,12 @@ function sendMessage(
 
 type MessageChecker = (message: PlainTextMessage) => boolean;
 
-const hasValidFrom: MessageChecker = (message) => isEmail(message.from);
+const hasValidFrom: MessageChecker = (message) => isEmailAddress(message.from);
 const hasValidRecipients: MessageChecker = (message) =>
-	message.to.length > 0 && message.to.every(isEmail);
+	message.to.length > 0 && message.to.every(isEmailAddress);
 const hasValidSubject: MessageChecker = (message) =>
 	!message.subject.includes("\r") && !message.subject.includes("\n");
-const hasText: MessageChecker = (message) => message.text.trim().length > 0;
+const hasText: MessageChecker = (message) => hasNonBlankText(message.text);
 
 const messageCheckers: readonly MessageChecker[] = [
 	hasValidFrom,
@@ -88,10 +89,6 @@ const messageCheckers: readonly MessageChecker[] = [
 
 function isValidMessage(message: PlainTextMessage): boolean {
 	return messageCheckers.every((check) => check(message));
-}
-
-function isEmail(value: string): boolean {
-	return /^[^\s@]+@[^\s@]+$/.test(value);
 }
 
 function rejectSend(code: MailSendErrorCode): Promise<never> {

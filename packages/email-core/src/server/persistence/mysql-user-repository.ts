@@ -4,11 +4,11 @@ import type {
 	UserRepository,
 } from "@email-core/server/persistence/user-repository";
 import {
-	hasUserText,
 	isValidIdentityInput,
 	rejectUser,
 	UserRepositoryErrorCode,
 } from "@email-core/server/persistence/user-repository";
+import { hasNonBlankText } from "@email-core/server/validation";
 import type { LocalUser } from "@email-core/users";
 import { and, eq } from "drizzle-orm";
 import type { MySql2Database } from "drizzle-orm/mysql2";
@@ -23,7 +23,7 @@ export class MysqlUserRepository implements UserRepository {
 	}
 
 	findById(userId: string): Promise<LocalUser | null> {
-		return hasUserText(userId)
+		return hasNonBlankText(userId)
 			? this.database
 					.select(userSelection)
 					.from(mysqlUsers)

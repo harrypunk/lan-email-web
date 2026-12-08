@@ -1,4 +1,5 @@
 import { users } from "@email-core/server/persistence/schema";
+import { hasNonBlankText, isEmailAddress } from "@email-core/server/validation";
 import type { LocalUser } from "@email-core/users";
 import { eq } from "drizzle-orm";
 import type { BunSQLiteDatabase } from "drizzle-orm/bun-sqlite";
@@ -59,7 +60,7 @@ export class SqliteUserRepository implements UserRepository {
 	}
 
 	async findById(userId: string): Promise<LocalUser | null> {
-		return hasUserText(userId)
+		return hasNonBlankText(userId)
 			? this.database
 					.select(userSelection)
 					.from(users)
@@ -80,11 +81,11 @@ const userSelection = {
 type IdentityInputChecker = (input: IdentityUserInput) => boolean;
 
 const hasIssuer: IdentityInputChecker = (input) =>
-	hasUserText(input.identityIssuer);
+	hasNonBlankText(input.identityIssuer);
 const hasSubject: IdentityInputChecker = (input) =>
-	hasUserText(input.identitySubject);
+	hasNonBlankText(input.identitySubject);
 const hasValidEmail: IdentityInputChecker = (input) =>
-	input.email === null || /^[^\s@]+@[^\s@]+$/.test(input.email);
+	input.email === null || isEmailAddress(input.email);
 const identityInputCheckers: readonly IdentityInputChecker[] = [
 	hasIssuer,
 	hasSubject,
@@ -93,10 +94,6 @@ const identityInputCheckers: readonly IdentityInputChecker[] = [
 
 export function isValidIdentityInput(input: IdentityUserInput): boolean {
 	return identityInputCheckers.every((check) => check(input));
-}
-
-export function hasUserText(value: string): boolean {
-	return value.trim().length > 0;
 }
 
 export function rejectUser(code: UserRepositoryErrorCode): Promise<never> {

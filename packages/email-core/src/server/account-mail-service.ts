@@ -24,6 +24,7 @@ import type {
 	StoredMailAccountConnection,
 } from "@email-core/server/persistence/mail-account-connections";
 import type { MailAccountRepository } from "@email-core/server/persistence/mail-accounts";
+import { hasNonBlankText } from "@email-core/server/validation";
 
 export type MailProtocol = "imap" | "smtp";
 
@@ -156,7 +157,7 @@ export class AccountMailService {
 		use: (input: ServerAuthenticationInput) => Promise<Value>,
 		protocol: MailProtocol = "imap",
 	): Promise<Value> {
-		return hasText(accountId) && hasText(userId)
+		return hasNonBlankText(accountId) && hasNonBlankText(userId)
 			? this.loadAuthentication(accountId, userId, protocol).then(use)
 			: rejectOperation(AccountOperationErrorCode.AccountNotOwned);
 	}
@@ -202,10 +203,6 @@ export class AccountMailService {
 			password,
 		};
 	}
-}
-
-function hasText(value: string): boolean {
-	return value.trim().length > 0;
 }
 
 function rejectOperation(code: AccountOperationErrorCode): Promise<never> {

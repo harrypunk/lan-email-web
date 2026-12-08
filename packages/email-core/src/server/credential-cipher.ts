@@ -1,3 +1,5 @@
+import { hasNonBlankText } from "@email-core/server/validation";
+
 const KEY_BYTES = 32;
 const IV_BYTES = 12;
 const ENVELOPE_VERSION = 1;
@@ -113,7 +115,7 @@ function isValidCredentialInput(
 	encodedKey: string,
 ): boolean {
 	return (
-		input.accountId.trim().length > 0 &&
+		hasNonBlankText(input.accountId) &&
 		input.value.length > 0 &&
 		isValidKey(encodedKey)
 	);
@@ -152,7 +154,7 @@ const checkEnvelope: DecryptionChecker = ({ envelope }) =>
 		? null
 		: CredentialCipherErrorCode.InvalidEnvelope;
 const checkAccount: DecryptionChecker = ({ accountId }) =>
-	accountId.trim().length > 0 ? null : CredentialCipherErrorCode.InvalidInput;
+	hasNonBlankText(accountId) ? null : CredentialCipherErrorCode.InvalidInput;
 const checkKey: DecryptionChecker = ({ encodedKey }) =>
 	isValidKey(encodedKey) ? null : CredentialCipherErrorCode.InvalidInput;
 

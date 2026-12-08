@@ -1,3 +1,4 @@
+import { hasNonBlankText } from "@email-core/server/validation";
 import type { Configuration, IDToken } from "openid-client";
 import {
 	authorizationCodeGrant,
@@ -183,7 +184,7 @@ function isValidConfiguration(config: OidcIdentityConfig): boolean {
 	return (
 		URL.canParse(config.issuer) &&
 		URL.canParse(config.redirectUri) &&
-		config.clientId.trim().length > 0
+		hasNonBlankText(config.clientId)
 	);
 }
 

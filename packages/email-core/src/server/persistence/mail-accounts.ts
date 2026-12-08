@@ -1,5 +1,6 @@
 import type { MailAccount } from "@email-core/accounts";
 import { mailAccounts } from "@email-core/server/persistence/schema";
+import { hasNonBlankText, isEmailAddress } from "@email-core/server/validation";
 import { and, asc, eq } from "drizzle-orm";
 import type { BunSQLiteDatabase } from "drizzle-orm/bun-sqlite";
 
@@ -38,7 +39,7 @@ export class SqliteMailAccountRepository implements MailAccountRepository {
 	}
 
 	listForUser(userId: string): Promise<readonly MailAccount[]> {
-		return hasText(userId)
+		return hasNonBlankText(userId)
 			? this.selectForUser(userId)
 			: rejectMailAccountRepository(
 					MailAccountRepositoryErrorCode.InvalidInput,
@@ -46,7 +47,7 @@ export class SqliteMailAccountRepository implements MailAccountRepository {
 	}
 
 	findOwned(accountId: string, userId: string): Promise<MailAccount | null> {
-		return hasText(accountId) && hasText(userId)
+		return hasNonBlankText(accountId) && hasNonBlankText(userId)
 			? this.selectOwned(accountId, userId)
 			: rejectMailAccountRepository(
 					MailAccountRepositoryErrorCode.InvalidInput,
@@ -125,16 +126,10 @@ const accountSelection = {
 	email: mailAccounts.email,
 };
 
-function hasText(value: string): boolean {
-	return value.trim().length > 0;
-}
-
 export function isValidCreateMailAccountInput(
 	input: CreateMailAccountInput,
 ): boolean {
-	return (
-		input.userId.trim().length > 0 && /^[^\s@]+@[^\s@]+$/.test(input.email)
-	);
+	return hasNonBlankText(input.userId) && isEmailAddress(input.email);
 }
 
 export function rejectMailAccountRepository(

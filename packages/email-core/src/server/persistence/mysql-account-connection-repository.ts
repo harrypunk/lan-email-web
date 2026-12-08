@@ -5,7 +5,6 @@ import type {
 } from "@email-core/server/persistence/mail-account-connections";
 import {
 	AccountConnectionErrorCode,
-	hasConnectionText,
 	isValidMailAccountConnectionInput,
 	mapAccountConnectionError,
 	rejectAccountConnection,
@@ -15,6 +14,7 @@ import {
 	mysqlMailAccountConnections,
 	mysqlMailAccounts,
 } from "@email-core/server/persistence/schema.mysql";
+import { hasNonBlankText } from "@email-core/server/validation";
 import { and, eq, getTableColumns } from "drizzle-orm";
 import type { MySql2Database } from "drizzle-orm/mysql2";
 
@@ -36,7 +36,7 @@ export class MysqlMailAccountConnectionRepository
 		accountId: string,
 		userId: string,
 	): Promise<StoredMailAccountConnection | null> {
-		return hasConnectionText(accountId) && hasConnectionText(userId)
+		return hasNonBlankText(accountId) && hasNonBlankText(userId)
 			? this.selectOwned(accountId, userId)
 			: rejectAccountConnection(AccountConnectionErrorCode.InvalidInput);
 	}

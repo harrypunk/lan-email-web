@@ -4,6 +4,7 @@ import {
 	mailAccountConnections,
 	mailAccounts,
 } from "@email-core/server/persistence/schema";
+import { hasNonBlankText, isTcpPort } from "@email-core/server/validation";
 import { and, eq, getTableColumns } from "drizzle-orm";
 import type { BunSQLiteDatabase } from "drizzle-orm/bun-sqlite";
 
@@ -67,7 +68,7 @@ export class SqliteMailAccountConnectionRepository
 		accountId: string,
 		userId: string,
 	): Promise<StoredMailAccountConnection | null> {
-		return hasConnectionText(accountId) && hasConnectionText(userId)
+		return hasNonBlankText(accountId) && hasNonBlankText(userId)
 			? this.selectOwned(accountId, userId)
 			: rejectAccountConnection(AccountConnectionErrorCode.InvalidInput);
 	}
@@ -147,15 +148,15 @@ type ConnectionChecker = (
 	input: MailAccountConnectionInput,
 ) => boolean;
 
-const checkUser: ConnectionChecker = (userId) => hasConnectionText(userId);
+const checkUser: ConnectionChecker = (userId) => hasNonBlankText(userId);
 const checkAccount: ConnectionChecker = (_userId, input) =>
-	hasConnectionText(input.accountId);
+	hasNonBlankText(input.accountId);
 const checkHosts: ConnectionChecker = (_userId, input) =>
-	hasConnectionText(input.imapHost) && hasConnectionText(input.smtpHost);
+	hasNonBlankText(input.imapHost) && hasNonBlankText(input.smtpHost);
 const checkPorts: ConnectionChecker = (_userId, input) =>
-	isValidPort(input.imapPort) && isValidPort(input.smtpPort);
+	isTcpPort(input.imapPort) && isTcpPort(input.smtpPort);
 const checkUsername: ConnectionChecker = (_userId, input) =>
-	hasConnectionText(input.username);
+	hasNonBlankText(input.username);
 const checkCredential: ConnectionChecker = (_userId, input) =>
 	isValidCredentialEnvelope(input.credential);
 const connectionCheckers: readonly ConnectionChecker[] = [
@@ -172,14 +173,6 @@ export function isValidMailAccountConnectionInput(
 	input: MailAccountConnectionInput,
 ): boolean {
 	return connectionCheckers.every((check) => check(userId, input));
-}
-
-export function hasConnectionText(value: string): boolean {
-	return value.trim().length > 0;
-}
-
-function isValidPort(port: number): boolean {
-	return Number.isInteger(port) && port >= 1 && port <= 65_535;
 }
 
 export function mapAccountConnectionError(error: unknown): Promise<never> {
