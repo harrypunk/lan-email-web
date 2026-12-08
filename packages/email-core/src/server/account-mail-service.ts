@@ -126,29 +126,28 @@ export class AccountMailService {
 		userId: string,
 		composition: MailComposition,
 	): Promise<void> {
-		return hasText(accountId) && hasText(userId)
-			? this.sendOwnedMessage(accountId, userId, composition)
-			: rejectOperation(AccountOperationErrorCode.AccountNotOwned);
+		return this.usingAuthentication(
+			accountId,
+			userId,
+			(input) => this.sendOwnedMessage(accountId, userId, input, composition),
+			"smtp",
+		);
 	}
 
-	private async sendOwnedMessage(
+	private sendOwnedMessage(
 		accountId: string,
 		userId: string,
+		input: ServerAuthenticationInput,
 		composition: MailComposition,
 	): Promise<void> {
-		const account = await this.options.accounts.findOwned(accountId, userId);
-		return account === null
-			? rejectOperation(AccountOperationErrorCode.AccountNotOwned)
-			: this.usingAuthentication(
-					accountId,
-					userId,
-					(input) =>
-						this.mailSender(input, {
-							...composition,
-							from: account.email,
-						}),
-					"smtp",
-				);
+		return this.options.accounts.findOwned(accountId, userId).then((account) =>
+			account === null
+				? rejectOperation(AccountOperationErrorCode.AccountNotOwned)
+				: this.mailSender(input, {
+						...composition,
+						from: account.email,
+					}),
+		);
 	}
 
 	private usingAuthentication<Value>(
@@ -185,11 +184,20 @@ export class AccountMailService {
 			connection.accountId,
 			this.options.credentialKey,
 		);
+		const settings = {
+			imap: {
+				host: connection.imapHost,
+				port: connection.imapPort,
+				secure: connection.imapSecure,
+			},
+			smtp: {
+				host: connection.smtpHost,
+				port: connection.smtpPort,
+				secure: connection.smtpSecure,
+			},
+		}[protocol];
 		return {
-			host: protocol === "imap" ? connection.imapHost : connection.smtpHost,
-			port: protocol === "imap" ? connection.imapPort : connection.smtpPort,
-			secure:
-				protocol === "imap" ? connection.imapSecure : connection.smtpSecure,
+			...settings,
 			username: connection.username,
 			password,
 		};
