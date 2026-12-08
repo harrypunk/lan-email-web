@@ -57,6 +57,10 @@ export class IdentitySessionService {
 		return { user, token: issued.token, session: issued.session };
 	}
 
+	logout(token: string): Promise<void> {
+		return this.options.sessions.delete(token);
+	}
+
 	private consumeTransaction(callbackUrl: string): Promise<LoginTransaction> {
 		const state = new URL(callbackUrl).searchParams.get("state");
 		return state === null

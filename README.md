@@ -66,7 +66,7 @@ The web app runs at <http://localhost:3000>. The root `dev` script selects only
 ## Verify and build
 
 ```bash
-bun run test        # core protocol tests
+bun run test        # core and web tests
 bun run typecheck   # core and web
 bun run check       # Biome lint/format checks
 bun run build       # production web build

@@ -18,3 +18,7 @@ bun --filter @lan-mail/web build
 Shared browser-safe account contracts come from `@lan-mail/email-core`. Future
 IMAP/SMTP clients, credential storage, and Drizzle repositories must run only in
 Bun server modules and must never enter browser bundles.
+
+`createAuthHandlers()` wraps the `AuthSessionService` interface with login redirect,
+callback cookie creation, and logout deletion/clearing. The handlers are tested with
+a fake identity service; environment/database wiring and route files are separate.

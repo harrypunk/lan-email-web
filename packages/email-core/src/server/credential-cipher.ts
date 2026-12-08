@@ -101,8 +101,11 @@ async function decryptWithKey(
 	return new TextDecoder().decode(plaintext);
 }
 
-function accountContext(accountId: string): Uint8Array {
-	return new TextEncoder().encode(`lan-mail:credential:${accountId}`);
+function accountContext(accountId: string): ArrayBuffer {
+	const bytes = new TextEncoder().encode(`lan-mail:credential:${accountId}`);
+	const buffer = new ArrayBuffer(bytes.byteLength);
+	new Uint8Array(buffer).set(bytes);
+	return buffer;
 }
 
 function isValidCredentialInput(
