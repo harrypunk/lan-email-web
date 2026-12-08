@@ -157,8 +157,10 @@ implemented yet.
 
 `SqliteMailAccountRepository` implements the server-side `MailAccountRepository`
 interface for creating metadata, listing one user's accounts, and reading by account
-ID only when that user owns it. Repository failures use native Promise rejection
-with sanitized `MailAccountRepositoryError` values.
+ID only when that user owns it. Both dialects also implement `deleteOwned()` as an
+atomic account-ID + user-ID delete. Unknown and non-owned accounts are no-ops;
+successful owner deletion cascades to the connection row. Repository failures use
+native Promise rejection with sanitized `MailAccountRepositoryError` values.
 
 ## Real-server smoke test
 

@@ -13,6 +13,7 @@ export interface MailAccountRepository {
 	create(input: CreateMailAccountInput): Promise<MailAccount>;
 	listForUser(userId: string): Promise<readonly MailAccount[]>;
 	findOwned(accountId: string, userId: string): Promise<MailAccount | null>;
+	deleteOwned(accountId: string, userId: string): Promise<void>;
 }
 
 export enum MailAccountRepositoryErrorCode {
@@ -49,6 +50,14 @@ export class SqliteMailAccountRepository implements MailAccountRepository {
 	findOwned(accountId: string, userId: string): Promise<MailAccount | null> {
 		return hasNonBlankText(accountId) && hasNonBlankText(userId)
 			? this.selectOwned(accountId, userId)
+			: rejectMailAccountRepository(
+					MailAccountRepositoryErrorCode.InvalidInput,
+				);
+	}
+
+	deleteOwned(accountId: string, userId: string): Promise<void> {
+		return hasNonBlankText(accountId) && hasNonBlankText(userId)
+			? this.removeOwned(accountId, userId)
 			: rejectMailAccountRepository(
 					MailAccountRepositoryErrorCode.InvalidInput,
 				);
@@ -112,6 +121,26 @@ export class SqliteMailAccountRepository implements MailAccountRepository {
 					.limit(1),
 			)
 			.then((accounts) => accounts[0] ?? null)
+			.catch(() =>
+				rejectMailAccountRepository(
+					MailAccountRepositoryErrorCode.DatabaseError,
+				),
+			);
+	}
+
+	private removeOwned(accountId: string, userId: string): Promise<void> {
+		return Promise.resolve()
+			.then(() =>
+				this.database
+					.delete(mailAccounts)
+					.where(
+						and(
+							eq(mailAccounts.id, accountId),
+							eq(mailAccounts.userId, userId),
+						),
+					),
+			)
+			.then(() => undefined)
 			.catch(() =>
 				rejectMailAccountRepository(
 					MailAccountRepositoryErrorCode.DatabaseError,

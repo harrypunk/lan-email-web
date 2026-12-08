@@ -43,6 +43,14 @@ export class MysqlMailAccountRepository implements MailAccountRepository {
 				);
 	}
 
+	deleteOwned(accountId: string, userId: string): Promise<void> {
+		return hasNonBlankText(accountId) && hasNonBlankText(userId)
+			? this.removeOwned(accountId, userId)
+			: rejectMailAccountRepository(
+					MailAccountRepositoryErrorCode.InvalidInput,
+				);
+	}
+
 	private async insert(input: CreateMailAccountInput): Promise<MailAccount> {
 		const account = {
 			id: crypto.randomUUID(),
@@ -89,6 +97,23 @@ export class MysqlMailAccountRepository implements MailAccountRepository {
 			)
 			.limit(1)
 			.then((accounts) => accounts[0] ?? null)
+			.catch(() =>
+				rejectMailAccountRepository(
+					MailAccountRepositoryErrorCode.DatabaseError,
+				),
+			);
+	}
+
+	private removeOwned(accountId: string, userId: string): Promise<void> {
+		return this.database
+			.delete(mysqlMailAccounts)
+			.where(
+				and(
+					eq(mysqlMailAccounts.id, accountId),
+					eq(mysqlMailAccounts.userId, userId),
+				),
+			)
+			.then(() => undefined)
 			.catch(() =>
 				rejectMailAccountRepository(
 					MailAccountRepositoryErrorCode.DatabaseError,

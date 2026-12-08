@@ -146,6 +146,17 @@ describe("MySQL persistence", () => {
 				expect(error).toMatchObject({
 					code: AccountConnectionErrorCode.AccountNotOwned,
 				});
+
+				await repository.deleteOwned(account.id, "user-2");
+				expect(await repository.findOwned(account.id, "user-1")).toEqual(
+					account,
+				);
+				expect(
+					await connections.findOwned(account.id, "user-1"),
+				).not.toBeNull();
+				await repository.deleteOwned(account.id, "user-1");
+				expect(await repository.findOwned(account.id, "user-1")).toBeNull();
+				expect(await connections.findOwned(account.id, "user-1")).toBeNull();
 			};
 
 			return run().finally(async () => {

@@ -87,6 +87,27 @@ describe("SqliteMailAccountConnectionRepository", () => {
 		client.close();
 	});
 
+	test("deletes only owned accounts and cascades connection removal", async () => {
+		const { client, accounts, connections } = createRepositories();
+		const account = await accounts.create({
+			userId: "user-1",
+			email: "owner@example.test",
+		});
+		await connections.createForUser("user-1", {
+			...connection,
+			accountId: account.id,
+		});
+
+		await accounts.deleteOwned(account.id, "user-2");
+		expect(await accounts.findOwned(account.id, "user-1")).toEqual(account);
+		expect(await connections.findOwned(account.id, "user-1")).not.toBeNull();
+
+		await accounts.deleteOwned(account.id, "user-1");
+		expect(await accounts.findOwned(account.id, "user-1")).toBeNull();
+		expect(await connections.findOwned(account.id, "user-1")).toBeNull();
+		client.close();
+	});
+
 	test("rejects invalid connection data before a write", async () => {
 		const { client, accounts, connections } = createRepositories();
 		const account = await accounts.create({

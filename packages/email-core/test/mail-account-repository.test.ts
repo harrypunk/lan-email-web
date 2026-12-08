@@ -61,6 +61,12 @@ describe("SqliteMailAccountRepository", () => {
 		expect(error).toMatchObject({
 			code: MailAccountRepositoryErrorCode.InvalidInput,
 		});
+		const deletionError: unknown = await repository
+			.deleteOwned("", "user-1")
+			.catch((caught: unknown) => caught);
+		expect(deletionError).toMatchObject({
+			code: MailAccountRepositoryErrorCode.InvalidInput,
+		});
 		expect(await repository.listForUser("user-1")).toEqual([]);
 		client.close();
 	});
