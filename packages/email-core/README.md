@@ -23,9 +23,11 @@ usernames, passwords, encrypted credential envelopes, or database records.
 using `openid-client` discovery. It is suitable for the existing Casdoor service
 and other compatible OIDC issuers. `beginLogin()` returns an authorization URL and a
 separate ten-minute login transaction containing state, nonce, PKCE verifier, and
-expiry. Client secrets are not added to the URL. Callback validation, local sessions,
-and frontend redirects are not implemented yet; the tests use fake discovery and do
-not contact an identity provider.
+expiry. Client secrets are not added to the URL. `completeLogin()` rejects expired
+transactions and uses the library to validate state, nonce, PKCE, and signed ID-token
+claims, returning only subject/email/name. Local sessions and frontend redirects are
+not implemented yet; tests use fake discovery plus a real RSA-signed test token and
+do not contact an identity provider.
 
 ## Application service boundary
 

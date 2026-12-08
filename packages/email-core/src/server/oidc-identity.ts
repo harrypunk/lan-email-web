@@ -1,5 +1,6 @@
-import type { Configuration } from "openid-client";
+import type { Configuration, IDToken } from "openid-client";
 import {
+	authorizationCodeGrant,
 	buildAuthorizationUrl,
 	calculatePKCECodeChallenge,
 	customFetch,
@@ -35,13 +36,25 @@ export interface IdentityLogin {
 	transaction: LoginTransaction;
 }
 
+export interface IdentityClaims {
+	subject: string;
+	email: string | null;
+	name: string | null;
+}
+
 export interface IdentityProvider {
 	beginLogin(): Promise<IdentityLogin>;
+	completeLogin(
+		callbackUrl: string,
+		transaction: LoginTransaction,
+	): Promise<IdentityClaims>;
 }
 
 export enum IdentityProviderErrorCode {
 	InvalidConfiguration = 1,
 	DiscoveryFailed = 2,
+	LoginExpired = 3,
+	LoginFailed = 4,
 }
 
 export class IdentityProviderError extends Error {
@@ -63,23 +76,7 @@ export class OidcIdentityProvider implements IdentityProvider {
 		dependencies: OidcIdentityDependencies = {},
 	): Promise<OidcIdentityProvider> {
 		return isValidConfiguration(config)
-			? Promise.resolve()
-					.then(() =>
-						discovery(
-							new URL(config.issuer),
-							config.clientId,
-							config.clientSecret,
-							undefined,
-							{
-								timeout: 15,
-								[customFetch]: (url, request) =>
-									(dependencies.fetch ?? globalThis.fetch)(url, {
-										...request,
-										body: request.body as BunFetchRequestInit["body"],
-									}),
-							},
-						),
-					)
+			? discoverConfiguration(config, dependencies)
 					.then(
 						(configuration) =>
 							new OidcIdentityProvider(
@@ -117,6 +114,64 @@ export class OidcIdentityProvider implements IdentityProvider {
 			},
 		};
 	}
+
+	completeLogin(
+		callbackUrl: string,
+		transaction: LoginTransaction,
+	): Promise<IdentityClaims> {
+		return transaction.expiresAt.getTime() > this.now().getTime()
+			? Promise.resolve()
+					.then(() =>
+						authorizationCodeGrant(this.configuration, new URL(callbackUrl), {
+							expectedState: transaction.state,
+							expectedNonce: transaction.nonce,
+							pkceCodeVerifier: transaction.codeVerifier,
+							idTokenExpected: true,
+						}),
+					)
+					.then(
+						(tokens) =>
+							tokens.claims() ??
+							rejectIdentity(IdentityProviderErrorCode.LoginFailed),
+					)
+					.then(toIdentityClaims)
+					.catch(() => rejectIdentity(IdentityProviderErrorCode.LoginFailed))
+			: rejectIdentity(IdentityProviderErrorCode.LoginExpired);
+	}
+}
+
+async function discoverConfiguration(
+	config: OidcIdentityConfig,
+	dependencies: OidcIdentityDependencies,
+): Promise<Configuration> {
+	const fetchImplementation = dependencies.fetch ?? globalThis.fetch;
+	const configuration = await discovery(
+		new URL(config.issuer),
+		config.clientId,
+		config.clientSecret,
+		undefined,
+		{
+			timeout: 15,
+			[customFetch]: (url, request) =>
+				fetchImplementation(url, {
+					...request,
+					body: request.body as BunFetchRequestInit["body"],
+				}),
+		},
+	);
+	return configuration;
+}
+
+function toIdentityClaims(claims: IDToken): IdentityClaims {
+	return {
+		subject: claims.sub,
+		email: stringClaim(claims.email),
+		name: stringClaim(claims.name),
+	};
+}
+
+function stringClaim(value: unknown): string | null {
+	return typeof value === "string" ? value : null;
 }
 
 function isValidConfiguration(config: OidcIdentityConfig): boolean {

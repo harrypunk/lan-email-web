@@ -67,6 +67,7 @@ export {
 	sendPlainTextEmail,
 } from "@email-core/server/mail-send";
 export type {
+	IdentityClaims,
 	IdentityLogin,
 	IdentityProvider,
 	LoginTransaction,
