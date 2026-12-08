@@ -17,6 +17,16 @@ credential-encryption, mailbox operations, and Drizzle repository code must use
 explicit server-only boundaries. Public account metadata must not expose server addresses,
 usernames, passwords, encrypted credential envelopes, or database records.
 
+## OIDC identity proof
+
+`OidcIdentityProvider` implements the server-side `IdentityProvider` interface
+using `openid-client` discovery. It is suitable for the existing Casdoor service
+and other compatible OIDC issuers. `beginLogin()` returns an authorization URL and a
+separate ten-minute login transaction containing state, nonce, PKCE verifier, and
+expiry. Client secrets are not added to the URL. Callback validation, local sessions,
+and frontend redirects are not implemented yet; the tests use fake discovery and do
+not contact an identity provider.
+
 ## Application service boundary
 
 `AccountMailService.verifyImap(accountId, userId)` loads an owned connection,

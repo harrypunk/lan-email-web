@@ -67,6 +67,18 @@ export {
 	sendPlainTextEmail,
 } from "@email-core/server/mail-send";
 export type {
+	IdentityLogin,
+	IdentityProvider,
+	LoginTransaction,
+	OidcIdentityConfig,
+	OidcIdentityDependencies,
+} from "@email-core/server/oidc-identity";
+export {
+	IdentityProviderError,
+	IdentityProviderErrorCode,
+	OidcIdentityProvider,
+} from "@email-core/server/oidc-identity";
+export type {
 	MailAccountConnectionInput,
 	MailAccountConnectionRepository,
 	StoredMailAccountConnection,
