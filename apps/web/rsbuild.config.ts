@@ -7,5 +7,12 @@ export default defineConfig({
 	server: {
 		port: 3000,
 	},
+	// Keep Bun built-ins as runtime imports; Rspack cannot bundle the bun: scheme.
+	tools: {
+		rspack: {
+			externalsType: "module",
+			externals: ["bun:sqlite"],
+		},
+	},
 	plugins: [pluginReact(), pluginTailwindcss(), tanstackStart()],
 });

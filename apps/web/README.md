@@ -36,3 +36,11 @@ LAN_MAIL_SQLITE_PATH      # defaults to ./lan-mail.db
 
 Run the reviewed SQLite migration command before starting against a new database.
 The factory never applies migrations automatically.
+
+Server routes delegate to those handlers without containing protocol logic:
+
+```text
+GET  /auth/login
+GET  /auth/oidc/callback
+POST /auth/logout
+```
