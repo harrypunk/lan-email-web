@@ -164,7 +164,10 @@ fields needed by the UI.
 ### Not implemented or not proven
 
 - No successful live IMAP/SMTP test against a real server yet; mocks do not prove
-  Bun/socket interoperability or server compatibility.
+  Bun/socket interoperability or server compatibility. GreenMail 2.1.17 was reached
+  on its IMAPS/SMTPS ports, but its self-signed certificate correctly failed
+  verification. No verification bypass was used.
+- Custom CA/private-certificate trust is deferred; see Deferred features.
 - No stored IMAP/SMTP server settings, encrypted passwords, credential key
   management, or account-removal workflow.
 - No local users, login, sessions, or application service that connects an owned
@@ -199,13 +202,24 @@ fields needed by the UI.
 
 ### Single next increment
 
-Run the existing `proof:mail-auth` script against a real test server and record the
-safe result. If no test server is available, prepare a disposable local test server
-as its own reviewed increment. Do not start frontend work before this proof.
+The existing script was run against GreenMail and stopped at certificate
+verification. For the next live attempt, use a test account whose certificate is
+already trusted by Bun; custom CA support is deferred. If no such server is
+available, record the proof as blocked rather than weakening TLS verification. Do
+not start frontend work before a successful proof.
 
 Each step should produce a focused diff for review before commit. Do not combine
 protocol, persistence, identity, and frontend implementation into one large
 increment.
+
+## Deferred features
+
+- Custom CA or private-certificate trust for self-signed/private homelab mail
+  servers. The first edition requires certificates already trusted by Bun. Do not
+  add custom keystore workflows or disable certificate/hostname verification merely
+  to make the GreenMail proof pass.
+- HTML message rendering, attachments, background synchronization, and offline
+  indexes remain outside the first edition.
 
 ## References
 
