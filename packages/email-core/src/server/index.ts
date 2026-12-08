@@ -1,6 +1,7 @@
 export type {
 	AccountMailServiceOptions,
 	ImapAuthenticationVerifier,
+	ImapFolderLister,
 } from "@email-core/server/account-mail-service";
 export {
 	AccountMailService,

@@ -1,6 +1,9 @@
 import { Database } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
-import type { ServerAuthenticationInput } from "@email-core/server";
+import type {
+	ImapFolderLister,
+	ServerAuthenticationInput,
+} from "@email-core/server";
 import {
 	AccountMailService,
 	AccountOperationError,
@@ -16,6 +19,7 @@ const credentialKey = Buffer.alloc(32, 9).toString("base64");
 
 async function createService(
 	verifyAuthentication: (input: ServerAuthenticationInput) => Promise<void>,
+	listFolders?: ImapFolderLister,
 ) {
 	const client = new Database(":memory:");
 	const database = drizzle({ client });
@@ -45,6 +49,7 @@ async function createService(
 		connections,
 		credentialKey,
 		verifyAuthentication,
+		listFolders,
 	});
 	return { account, client, service };
 }
@@ -81,6 +86,25 @@ describe("AccountMailService", () => {
 			code: AccountOperationErrorCode.AccountNotOwned,
 		});
 		expect(verifierCalled).toBe(false);
+		client.close();
+	});
+
+	test("uses the same owned connection for folder listing", async () => {
+		const folder = {
+			path: "INBOX",
+			name: "INBOX",
+			delimiter: "/",
+			subscribed: true,
+		};
+		const { account, client, service } = await createService(
+			async () => {},
+			async (input) => {
+				expect(input.password).toBe("secret-password");
+				return [folder];
+			},
+		);
+
+		expect(await service.listFolders(account.id, "user-1")).toEqual([folder]);
 		client.close();
 	});
 });

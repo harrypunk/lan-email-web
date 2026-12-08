@@ -21,7 +21,9 @@ usernames, passwords, encrypted credential envelopes, or database records.
 
 `AccountMailService.verifyImap(accountId, userId)` loads an owned connection,
 decrypts its credential in memory, and invokes the IMAP verifier without exposing
-passwords publicly. `AccountOperationErrorCode.AccountNotOwned` rejects unknown or
+passwords publicly. `listFolders()` uses the same private `usingAuthentication()`
+path, so ID validation, ownership, and decryption are shared rather than copied
+into each mail operation. `AccountOperationErrorCode.AccountNotOwned` rejects unknown or
 cross-user account access before decryption or network activity. Additional mail
 operations should use the same boundary rather than calling repositories directly
 from UI handlers.

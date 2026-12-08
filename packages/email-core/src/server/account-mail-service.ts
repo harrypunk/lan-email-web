@@ -1,6 +1,8 @@
+import type { MailFolder } from "@email-core/folders";
 import type { ServerAuthenticationInput } from "@email-core/server/authentication";
 import { decryptCredential } from "@email-core/server/credential-cipher";
 import { verifyImapAuthentication } from "@email-core/server/imap-auth";
+import { listImapFolders } from "@email-core/server/imap-folders";
 import type {
 	MailAccountConnectionRepository,
 	StoredMailAccountConnection,
@@ -10,10 +12,15 @@ export type ImapAuthenticationVerifier = (
 	input: ServerAuthenticationInput,
 ) => Promise<void>;
 
+export type ImapFolderLister = (
+	input: ServerAuthenticationInput,
+) => Promise<readonly MailFolder[]>;
+
 export interface AccountMailServiceOptions {
 	connections: MailAccountConnectionRepository;
 	credentialKey: string;
 	verifyAuthentication?: ImapAuthenticationVerifier;
+	listFolders?: ImapFolderLister;
 }
 
 export enum AccountOperationErrorCode {
@@ -29,17 +36,36 @@ export class AccountOperationError extends Error {
 
 export class AccountMailService {
 	private readonly verifyAuthentication: ImapAuthenticationVerifier;
+	private readonly folderLister: ImapFolderLister;
 
 	constructor(private readonly options: AccountMailServiceOptions) {
 		this.verifyAuthentication =
 			options.verifyAuthentication ?? verifyImapAuthentication;
+		this.folderLister = options.listFolders ?? listImapFolders;
 	}
 
 	verifyImap(accountId: string, userId: string): Promise<void> {
+		return this.usingAuthentication(
+			accountId,
+			userId,
+			this.verifyAuthentication,
+		);
+	}
+
+	listFolders(
+		accountId: string,
+		userId: string,
+	): Promise<readonly MailFolder[]> {
+		return this.usingAuthentication(accountId, userId, this.folderLister);
+	}
+
+	private usingAuthentication<Value>(
+		accountId: string,
+		userId: string,
+		use: (input: ServerAuthenticationInput) => Promise<Value>,
+	): Promise<Value> {
 		return hasText(accountId) && hasText(userId)
-			? this.loadAuthentication(accountId, userId).then((input) =>
-					this.verifyAuthentication(input),
-				)
+			? this.loadAuthentication(accountId, userId).then(use)
 			: rejectOperation(AccountOperationErrorCode.AccountNotOwned);
 	}
 
