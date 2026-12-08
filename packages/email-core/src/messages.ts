@@ -12,6 +12,10 @@ export interface MailMessageSummary {
 	size: number;
 }
 
+export interface MailMessageDetail extends MailMessageSummary {
+	text: string;
+}
+
 export interface MailMessagePage {
 	folder: string;
 	total: number;

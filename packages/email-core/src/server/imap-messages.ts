@@ -50,6 +50,7 @@ export type ImapMessageClientFactory = (
 export enum MailReadErrorCode {
 	InvalidInput = 1,
 	ReadFailed = 2,
+	MessageTooLarge = 3,
 }
 
 export class MailReadError extends Error {
@@ -124,7 +125,7 @@ function toPage(
 ): MailMessagePage {
 	const summaries = messages
 		.sort((left, right) => right.seq - left.seq)
-		.map(toSummary);
+		.map(toMailMessageSummary);
 	return {
 		folder: input.folder,
 		total,
@@ -135,7 +136,9 @@ function toPage(
 	};
 }
 
-function toSummary(message: FetchMessageObject): MailMessageSummary {
+export function toMailMessageSummary(
+	message: FetchMessageObject,
+): MailMessageSummary {
 	return {
 		uid: message.uid,
 		subject: message.envelope?.subject ?? "",

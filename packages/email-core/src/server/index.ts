@@ -24,6 +24,12 @@ export {
 	MailReadErrorCode,
 } from "@email-core/server/imap-messages";
 export type {
+	ImapReadClient,
+	ImapReadClientFactory,
+	ImapReadInput,
+} from "@email-core/server/imap-read";
+export { readImapMessage } from "@email-core/server/imap-read";
+export type {
 	PlainTextMessage,
 	SmtpSendTransport,
 	SmtpSendTransportFactory,

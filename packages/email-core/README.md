@@ -80,3 +80,8 @@ numeric `MailSendErrorCode` failures without exposing message contents.
 `listImapMessages()` opens a folder read-only and fetches a bounded page of envelope
 metadata, newest first. It defaults to 50 entries, caps pages at 100, skips empty
 fetches, and always logs out/closes. Message bodies and raw headers are excluded.
+
+`readImapMessage()` opens a folder read-only and fetches one UID with a 1 MB source
+limit. Mailparser returns only actual plain-text content (HTML-to-text generation is
+disabled); no attachments or HTML are returned. Missing messages return `null`,
+and oversized sources use `MailReadErrorCode.MessageTooLarge`.
