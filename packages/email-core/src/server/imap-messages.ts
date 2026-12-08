@@ -18,6 +18,11 @@ export interface ImapMessagePageInput extends ServerAuthenticationInput {
 	limit?: number;
 }
 
+export type ImapMessagePageQuery = Pick<
+	ImapMessagePageInput,
+	"folder" | "offset" | "limit"
+>;
+
 type ResolvedPageInput = ImapMessagePageInput & {
 	offset: number;
 	limit: number;

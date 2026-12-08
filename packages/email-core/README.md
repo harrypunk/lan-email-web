@@ -23,7 +23,8 @@ usernames, passwords, encrypted credential envelopes, or database records.
 decrypts its credential in memory, and invokes the IMAP verifier without exposing
 passwords publicly. `listFolders()` uses the same private `usingAuthentication()`
 path, so ID validation, ownership, and decryption are shared rather than copied
-into each mail operation. `AccountOperationErrorCode.AccountNotOwned` rejects unknown or
+into each mail operation. `listMessages()` accepts only folder/page query data and
+merges it with the internally loaded IMAP connection before calling the adapter. `AccountOperationErrorCode.AccountNotOwned` rejects unknown or
 cross-user account access before decryption or network activity. Additional mail
 operations should use the same boundary rather than calling repositories directly
 from UI handlers.

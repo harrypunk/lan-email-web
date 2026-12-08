@@ -2,6 +2,7 @@ export type {
 	AccountMailServiceOptions,
 	ImapAuthenticationVerifier,
 	ImapFolderLister,
+	ImapMessageLister,
 } from "@email-core/server/account-mail-service";
 export {
 	AccountMailService,
@@ -37,6 +38,7 @@ export type {
 	ImapMessageClient,
 	ImapMessageClientFactory,
 	ImapMessagePageInput,
+	ImapMessagePageQuery,
 } from "@email-core/server/imap-messages";
 export {
 	listImapMessages,

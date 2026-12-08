@@ -2,6 +2,7 @@ import { Database } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
 import type {
 	ImapFolderLister,
+	ImapMessageLister,
 	ServerAuthenticationInput,
 } from "@email-core/server";
 import {
@@ -20,6 +21,7 @@ const credentialKey = Buffer.alloc(32, 9).toString("base64");
 async function createService(
 	verifyAuthentication: (input: ServerAuthenticationInput) => Promise<void>,
 	listFolders?: ImapFolderLister,
+	listMessages?: ImapMessageLister,
 ) {
 	const client = new Database(":memory:");
 	const database = drizzle({ client });
@@ -50,6 +52,7 @@ async function createService(
 		credentialKey,
 		verifyAuthentication,
 		listFolders,
+		listMessages,
 	});
 	return { account, client, service };
 }
@@ -105,6 +108,38 @@ describe("AccountMailService", () => {
 		);
 
 		expect(await service.listFolders(account.id, "user-1")).toEqual([folder]);
+		client.close();
+	});
+
+	test("passes page queries through the same owned connection", async () => {
+		const page = {
+			folder: "INBOX",
+			total: 0,
+			offset: 0,
+			limit: 25,
+			hasMore: false,
+			messages: [],
+		};
+		const { account, client, service } = await createService(
+			async () => {},
+			undefined,
+			async (input) => {
+				expect(input).toMatchObject({
+					folder: "INBOX",
+					limit: 25,
+					host: "imap.example.test",
+					password: "secret-password",
+				});
+				return page;
+			},
+		);
+
+		expect(
+			await service.listMessages(account.id, "user-1", {
+				folder: "INBOX",
+				limit: 25,
+			}),
+		).toEqual(page);
 		client.close();
 	});
 });
