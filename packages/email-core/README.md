@@ -88,6 +88,12 @@ deletion, and never stores a raw session bearer token.
 and deletion by hash. Results exclude the token hash, and failures use numeric
 `SessionRepositoryErrorCode` values.
 
+`SessionService` generates opaque 32-byte base64url tokens, returns each raw token
+once for future cookie use, and stores only its SHA-256 hash. Sessions default to
+seven days, support active lookup and deletion, and reject malformed tokens before
+hashing or database access. No HTTP cookie or Casdoor-session integration is
+implemented yet.
+
 `SqliteMailAccountRepository` implements the server-side `MailAccountRepository`
 interface for creating metadata, listing one user's accounts, and reading by account
 ID only when that user owns it. Repository failures use native Promise rejection
