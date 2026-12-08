@@ -87,6 +87,14 @@ bun run db:generate:sqlite
 bun run db:generate:mysql
 ```
 
+Apply SQLite migrations only as a deliberate operator action:
+
+```bash
+LAN_MAIL_SQLITE_PATH="./lan-mail.db" bun run db:migrate:sqlite
+```
+
+Application startup does not run migrations automatically.
+
 Migrations live in `drizzle/sqlite` and `drizzle/mysql` and are never applied
 implicitly on application startup. The schemas contain account metadata only, not
 passwords or credentials. MySQL/TiDB migration generation is implemented, but live
