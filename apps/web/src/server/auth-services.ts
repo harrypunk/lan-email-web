@@ -1,14 +1,11 @@
-import { Database } from "bun:sqlite";
 import {
 	IdentitySessionService,
 	InMemoryLoginTransactionStore,
 	OidcIdentityProvider,
 	SessionService,
-	SqliteSessionRepository,
-	SqliteUserRepository,
 } from "@lan-mail/email-core/server";
-import { drizzle } from "drizzle-orm/bun-sqlite";
 import { createAuthHandlers } from "#/server/auth-handlers";
+import { createAuthPersistence } from "#/server/auth-persistence";
 
 let handlersPromise: Promise<ReturnType<typeof createAuthHandlers>> | undefined;
 
@@ -29,16 +26,11 @@ async function createHandlers() {
 		clientSecret: Bun.env.OIDC_CLIENT_SECRET,
 		redirectUri: Bun.env.OIDC_REDIRECT_URI ?? "",
 	});
-	const database = drizzle({
-		client: new Database(Bun.env.LAN_MAIL_SQLITE_PATH ?? "./lan-mail.db"),
-	});
-	const users = new SqliteUserRepository(database);
-	const sessions = new SessionService({
-		repository: new SqliteSessionRepository(database),
-	});
+	const persistence = createAuthPersistence();
+	const sessions = new SessionService({ repository: persistence.sessions });
 	const identitySessions = new IdentitySessionService({
 		identityProvider,
-		users,
+		users: persistence.users,
 		sessions,
 		transactions: new InMemoryLoginTransactionStore(),
 	});

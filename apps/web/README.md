@@ -24,7 +24,9 @@ callback cookie creation, and logout deletion/clearing. The handlers are tested 
 a fake identity service; environment/database wiring and route files are separate.
 
 `getAuthHandlers()` lazily wires those handlers to the generic OIDC provider and
-SQLite-backed user/session services. Configuration uses Bun environment variables:
+selected user/session persistence. SQLite is the default; setting a non-empty
+`LAN_MAIL_MYSQL_URL` selects the MySQL/TiDB-compatible asynchronous network path.
+Configuration uses Bun environment variables:
 
 ```text
 OIDC_ISSUER
@@ -32,10 +34,14 @@ OIDC_CLIENT_ID
 OIDC_CLIENT_SECRET        # optional for public clients
 OIDC_REDIRECT_URI
 LAN_MAIL_SQLITE_PATH      # defaults to ./lan-mail.db
+LAN_MAIL_MYSQL_URL        # optional; selects MySQL/TiDB when non-empty
+LAN_MAIL_MYSQL_TLS        # set to true for verified TLS
 ```
 
-Run the reviewed SQLite migration command before starting against a new database.
-The factory never applies migrations automatically.
+SQLite uses synchronous `bun:sqlite` calls and is intended for lightweight embedded
+use. MySQL TLS keeps certificate verification enabled and does not enable public-key
+retrieval or custom trust stores. Apply the appropriate generated migrations before
+starting against a new database; the factory never applies migrations automatically.
 
 Server routes delegate to those handlers without containing protocol logic:
 
