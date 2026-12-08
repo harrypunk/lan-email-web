@@ -72,3 +72,7 @@ sanitized `AuthenticationError` rejections; no custom result wrapper is needed.
 `listImapFolders()` uses the same policy and ImapFlow's `verifyOnly` mode with
 `includeMailboxes`, returning only browser-safe `MailFolder` metadata after the
 server connection logs out.
+
+`sendPlainTextEmail()` sends plain text only through Nodemailer, with recipient and
+header validation, file/URL access disabled, and transport cleanup. Sending uses
+numeric `MailSendErrorCode` failures without exposing message contents.

@@ -14,6 +14,16 @@ export type {
 } from "@email-core/server/imap-folders";
 export { listImapFolders } from "@email-core/server/imap-folders";
 export type {
+	PlainTextMessage,
+	SmtpSendTransport,
+	SmtpSendTransportFactory,
+} from "@email-core/server/mail-send";
+export {
+	MailSendError,
+	MailSendErrorCode,
+	sendPlainTextEmail,
+} from "@email-core/server/mail-send";
+export type {
 	CreateMailAccountInput,
 	MailAccountRepository,
 } from "@email-core/server/persistence/mail-accounts";

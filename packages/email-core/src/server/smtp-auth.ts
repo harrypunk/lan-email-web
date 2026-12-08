@@ -39,7 +39,7 @@ function verifyTransport(
 	timeoutMs: number,
 	createTransportClient: SmtpTransportFactory,
 ): Promise<void> {
-	const options = toTransportOptions(input, timeoutMs);
+	const options = toSmtpTransportOptions(input, timeoutMs);
 	return Promise.resolve()
 		.then(() => createTransportClient(options))
 		.then((transport) =>
@@ -51,7 +51,7 @@ function verifyTransport(
 		.catch(() => rejectAuthentication("authentication_failed"));
 }
 
-function toTransportOptions(
+export function toSmtpTransportOptions(
 	input: SmtpAuthenticationInput,
 	timeoutMs: number,
 ): SMTPTransport.Options {
@@ -63,6 +63,8 @@ function toTransportOptions(
 		auth: { user: input.username, pass: input.password },
 		tls: { rejectUnauthorized: true },
 		logger: false,
+		disableFileAccess: true,
+		disableUrlAccess: true,
 		connectionTimeout: timeoutMs,
 		greetingTimeout: timeoutMs,
 		socketTimeout: timeoutMs,
