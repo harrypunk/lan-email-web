@@ -17,6 +17,25 @@ credential-encryption, mailbox operations, and Drizzle repository code must use
 explicit server-only boundaries. Public account metadata must not expose server addresses,
 usernames, passwords, encrypted credential envelopes, or database records.
 
+## Real-server smoke test
+
+Point the proof script at a test IMAP/SMTP account. It runs both verifications in
+parallel, prints only `OK` or a safe error code, and exits nonzero on failure:
+
+```bash
+export MAIL_USERNAME="<test-username>"
+export MAIL_PASSWORD="<from-your-secret-store>"
+export IMAP_HOST="imap.example.test"
+export SMTP_HOST="smtp.example.test"
+# Optional: IMAP_PORT/SMTP_PORT default to 993/465.
+# Set IMAP_SECURE=false or SMTP_SECURE=false to require STARTTLS on port 143/587.
+
+bun --filter @lan-mail/email-core proof:mail-auth
+# Or: bun ./packages/email-core/scripts/mail-auth-proof.ts
+```
+
+Nothing is persisted, and credentials or provider responses are never printed.
+
 ## Verify
 
 ```bash

@@ -9,6 +9,7 @@
 		"ignoreUnknown": false,
 		"includes": [
 			"**/src/**/*",
+			"**/scripts/**/*",
 			"**/test/**/*",
 			"**/.vscode/**/*",
 			"**/rsbuild.config.ts",
