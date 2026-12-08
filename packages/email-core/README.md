@@ -33,6 +33,11 @@ implicitly on application startup. The schemas contain account metadata only, no
 passwords or credentials. MySQL/TiDB migration generation is implemented, but live
 MySQL/TiDB application and repository parity are not yet tested.
 
+The `mail_account_connections` table stores IMAP/SMTP host, port, TLS mode,
+username, timestamps, and a non-null encrypted credential envelope. It references
+the account ID with cascade deletion. There is no plaintext password column, and
+connection data is never added to the browser-safe `MailAccount` type.
+
 `SqliteMailAccountRepository` implements the server-side `MailAccountRepository`
 interface for creating metadata, listing one user's accounts, and reading by account
 ID only when that user owns it. Repository failures use native Promise rejection
