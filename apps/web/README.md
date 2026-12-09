@@ -26,7 +26,9 @@ a fake identity service; environment/database wiring and route files are separat
 `createMailHandlers()` provides a session-required folder-listing boundary around
 `AccountMailService`. Missing or inactive sessions return 401, inaccessible accounts
 return 404, and successful folder responses use `Cache-Control: no-store`.
-Operational errors are not disguised as missing accounts. Route wiring is separate.
+`withHttpErrorBoundary()` is the single web-level rejection-to-response translation;
+other operational failures rethrow unchanged rather than becoming a misleading 404.
+Core services remain HTTP-agnostic. Route wiring is separate.
 
 `getAuthHandlers()` lazily wires those handlers to the generic OIDC provider and
 selected persistence. `getAccountMailService()` shares the same lazy database

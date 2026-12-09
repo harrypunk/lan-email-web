@@ -1,10 +1,7 @@
 import type { MailFolder } from "@lan-mail/email-core";
 import type { SessionReader } from "@lan-mail/email-core/server";
-import {
-	AccountOperationError,
-	AccountOperationErrorCode,
-	currentSession,
-} from "@lan-mail/email-core/server";
+import { currentSession } from "@lan-mail/email-core/server";
+import { withHttpErrorBoundary } from "#/server/http-error-boundary";
 
 export interface MailHandlerService {
 	listFolders(
@@ -19,29 +16,17 @@ export function createMailHandlers(
 ) {
 	return {
 		listFolders(request: Request, accountId: string): Promise<Response> {
-			return currentSession(request, sessions).then((session) =>
-				session === null
-					? new Response(null, { status: 401 })
-					: service
-							.listFolders(accountId, session.userId)
-							.then((folders) =>
-								Response.json(
-									{ folders },
-									{ headers: { "cache-control": "no-store" } },
-								),
-							)
-							.catch(accountAccessErrorResponse),
-			);
+			return withHttpErrorBoundary(async () => {
+				const session = await currentSession(request, sessions);
+				if (session === null) {
+					return new Response(null, { status: 401 });
+				}
+				const folders = await service.listFolders(accountId, session.userId);
+				return Response.json(
+					{ folders },
+					{ headers: { "cache-control": "no-store" } },
+				);
+			});
 		},
 	};
-}
-
-function accountAccessErrorResponse(error: unknown): Response {
-	if (
-		error instanceof AccountOperationError &&
-		error.code === AccountOperationErrorCode.AccountNotOwned
-	) {
-		return new Response(null, { status: 404 });
-	}
-	throw error;
 }
