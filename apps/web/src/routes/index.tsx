@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import HomeHero from "../components/HomeHero";
+import HomeHero from "#/components/HomeHero";
 
 export const Route = createFileRoute("/")({ component: App });
 

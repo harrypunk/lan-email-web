@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { cn } from "../lib/utils";
+import { cn } from "#/lib/utils";
 import type { HeaderPath } from "./header-model";
 import { headerNavigation } from "./header-model";
 

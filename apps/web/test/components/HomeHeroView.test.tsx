@@ -1,8 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, test } from "vitest";
-import type { HomeHeroViewProps } from "../../src/components/HomeHeroView";
-import { HomeHeroView } from "../../src/components/HomeHeroView";
+import type { HomeHeroViewProps } from "#/components/HomeHeroView";
+import { HomeHeroView } from "#/components/HomeHeroView";
 import { MemoryRouter } from "../router";
 
 const user = {

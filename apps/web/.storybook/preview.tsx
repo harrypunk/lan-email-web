@@ -2,7 +2,7 @@ import type { MouseEvent } from "react";
 import { action } from "storybook/actions";
 import { definePreview } from "storybook-react-rsbuild";
 import { MemoryRouter } from "../test/router";
-import "../src/styles.css";
+import "#/styles.css";
 
 function preventSsoNavigation(event: MouseEvent<HTMLElement>) {
 	const target = event.target;

@@ -1,4 +1,4 @@
-import { useSession } from "../lib/session";
+import { useSession } from "#/lib/session";
 import { HomeHeroView } from "./HomeHeroView";
 
 export default function HomeHero() {

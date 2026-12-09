@@ -1,8 +1,8 @@
 import type { LocalUser } from "@lan-mail/email-core";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { HttpRequestError } from "../lib/http";
-import { SESSION_QUERY_KEY, useSession } from "../lib/session";
+import { HttpRequestError } from "#/lib/http";
+import { SESSION_QUERY_KEY, useSession } from "#/lib/session";
 import type { SessionControlsViewProps } from "./SessionControlsView";
 import { SessionControlsView } from "./SessionControlsView";
 

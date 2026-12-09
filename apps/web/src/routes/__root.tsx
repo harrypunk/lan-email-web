@@ -8,10 +8,10 @@ import {
 } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { useState } from "react";
-import Footer from "../components/Footer";
-import Header from "../components/Header";
+import Footer from "#/components/Footer";
+import Header from "#/components/Header";
 
-import appCss from "../styles.css?url";
+import appCss from "#/styles.css?url";
 
 export const Route = createRootRoute({
 	ssr: "data-only",
