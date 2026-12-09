@@ -1,3 +1,9 @@
+export interface MailComposition {
+	to: string[];
+	subject: string;
+	text: string;
+}
+
 export interface MailAddress {
 	name?: string;
 	address?: string;

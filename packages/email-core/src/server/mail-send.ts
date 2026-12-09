@@ -15,7 +15,7 @@ export interface PlainTextMessage {
 	text: string;
 }
 
-export type MailComposition = Omit<PlainTextMessage, "from">;
+export type { MailComposition } from "../messages";
 
 export interface SmtpSendTransport {
 	sendMail(message: PlainTextMessage): Promise<unknown>;
