@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { action } from "storybook/actions";
+import { fn } from "storybook/test";
 import { ThemeToggleView, themeModes } from "./ThemeToggleView";
 
 const meta = {
 	title: "Theme/ThemeToggle",
 	component: ThemeToggleView,
-	args: { mode: "auto", onToggle: action("toggle-theme") },
+	args: { mode: "auto", onToggle: fn() },
 	argTypes: {
 		mode: { control: "radio", options: themeModes },
 	},

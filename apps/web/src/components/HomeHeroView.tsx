@@ -1,13 +1,13 @@
 import type { LocalUser } from "@lan-mail/email-core";
+import { Link } from "@tanstack/react-router";
 import { LogIn, ShieldCheck } from "lucide-react";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 
-export type HomeHeroViewProps = { onExplore: () => void } & (
+export type HomeHeroViewProps =
 	| { status: "loading" | "unavailable" }
-	| { status: "signed-out"; onLogin: () => void }
-	| { status: "signed-in"; user: LocalUser }
-);
+	| { status: "signed-out" }
+	| { status: "signed-in"; user: LocalUser };
 
 export function HomeHeroView(props: HomeHeroViewProps) {
 	return (
@@ -24,13 +24,15 @@ export function HomeHeroView(props: HomeHeroViewProps) {
 				a heavyweight mail server.
 			</p>
 			<div className="flex flex-wrap gap-3">
-				<Button type="button" variant="outline" onClick={props.onExplore}>
-					Explore the architecture
+				<Button asChild variant="outline">
+					<Link to="/about">Explore the architecture</Link>
 				</Button>
 				{props.status === "signed-out" && (
-					<Button type="button" onClick={props.onLogin}>
-						<LogIn className="h-4 w-4" aria-hidden="true" />
-						Sign in with SSO
+					<Button asChild>
+						<a href="/auth/login" data-storybook-navigation="login">
+							<LogIn className="h-4 w-4" aria-hidden="true" />
+							Sign in with SSO
+						</a>
 					</Button>
 				)}
 				{props.status === "signed-in" && (

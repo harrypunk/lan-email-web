@@ -37,12 +37,7 @@ export default function SessionControls() {
 		);
 	}
 	if (session.data === null) {
-		return (
-			<SessionControlsView
-				state="signed-out"
-				onLogin={() => window.location.assign("/auth/login")}
-			/>
-		);
+		return <SessionControlsView state="signed-out" />;
 	}
 	return (
 		<SessionControlsView

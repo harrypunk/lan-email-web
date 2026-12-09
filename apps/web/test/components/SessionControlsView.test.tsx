@@ -27,12 +27,12 @@ describe("SessionControlsView", () => {
 		expect(onRetry).toHaveBeenCalledTimes(1);
 	});
 
-	test("invokes login without navigating while signed out", async () => {
-		const onLogin = vi.fn();
-		render(<SessionControlsView state="signed-out" onLogin={onLogin} />);
-
-		await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
-		expect(onLogin).toHaveBeenCalledTimes(1);
+	test("exposes the semantic SSO link while signed out", () => {
+		render(<SessionControlsView state="signed-out" />);
+		expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute(
+			"href",
+			"/auth/login",
+		);
 	});
 
 	test("shows the mock user and invokes logout", async () => {

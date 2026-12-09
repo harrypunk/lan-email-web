@@ -1,12 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { action } from "storybook/actions";
 import { HomeHeroView } from "./HomeHeroView";
 
 const meta = {
 	title: "Home/HomeHero",
 	component: HomeHeroView,
 	parameters: { layout: "fullscreen" },
-	args: { onExplore: action("explore") },
 } satisfies Meta<typeof HomeHeroView>;
 
 export default meta;
@@ -21,7 +19,7 @@ export const Unavailable: Story = {
 };
 
 export const SignedOut: Story = {
-	args: { status: "signed-out", onLogin: action("login") },
+	args: { status: "signed-out" },
 };
 
 export const SignedIn: Story = {

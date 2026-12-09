@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { action } from "storybook/actions";
+import { fn } from "storybook/test";
 import { SessionControlsView } from "./SessionControlsView";
 
 const mockUser = {
@@ -21,19 +21,15 @@ export const Loading: Story = {
 };
 
 export const SessionError: Story = {
-	args: { state: "error", onRetry: action("retry-session") },
+	args: { state: "error", onRetry: fn() },
 };
 
 export const SignedOut: Story = {
-	args: { state: "signed-out", onLogin: action("login") },
+	args: { state: "signed-out" },
 };
 
 export const SignedIn: Story = {
-	args: {
-		state: "signed-in",
-		user: mockUser,
-		onLogout: action("logout"),
-	},
+	args: { state: "signed-in", user: mockUser, onLogout: fn() },
 };
 
 export const SigningOut: Story = {
@@ -41,7 +37,7 @@ export const SigningOut: Story = {
 		state: "signed-in",
 		user: mockUser,
 		isLoggingOut: true,
-		onLogout: action("logout"),
+		onLogout: fn(),
 	},
 };
 
@@ -50,6 +46,6 @@ export const LogoutError: Story = {
 		state: "signed-in",
 		user: mockUser,
 		hasLogoutError: true,
-		onLogout: action("logout"),
+		onLogout: fn(),
 	},
 };

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { LogIn } from "lucide-react";
-import { action } from "storybook/actions";
+import { fn } from "storybook/test";
 import { Button } from "./button";
 
 const meta = {
@@ -10,7 +10,7 @@ const meta = {
 		children: "Continue",
 		variant: "primary",
 		size: "default",
-		onClick: action("button-click"),
+		onClick: fn(),
 	},
 } satisfies Meta<typeof Button>;
 
