@@ -18,6 +18,12 @@ export interface MailMessageSummary {
 	size: number;
 }
 
+export interface MailMessageQuery {
+	folder: string;
+	offset?: number;
+	limit?: number;
+}
+
 export interface MailMessageDetail extends MailMessageSummary {
 	text: string;
 }

@@ -5,6 +5,7 @@ export type {
 	MailComposition,
 	MailMessageDetail,
 	MailMessagePage,
+	MailMessageQuery,
 	MailMessageSummary,
 } from "./messages";
 export type { LocalUser } from "./users";

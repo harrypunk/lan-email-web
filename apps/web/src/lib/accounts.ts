@@ -6,6 +6,7 @@ import { queryOptions } from "@tanstack/react-query";
 import * as v from "valibot";
 import type { FetchImplementation } from "./http";
 import { HttpRequestError } from "./http";
+import { parseWith } from "./validation";
 
 export const ACCOUNTS_QUERY_KEY = ["accounts"] as const;
 
@@ -37,7 +38,8 @@ export async function readAccounts(
 		throw new HttpRequestError(response.status);
 	}
 	const body: unknown = await response.json();
-	return parse(accountsResponseSchema, body).accounts;
+	return parseWith(accountsResponseSchema, body, "Invalid account response.")
+		.accounts;
 }
 
 export async function createAccount(
@@ -54,7 +56,11 @@ export async function createAccount(
 		throw new HttpRequestError(response.status);
 	}
 	const body: unknown = await response.json();
-	return parse(createAccountResponseSchema, body).account;
+	return parseWith(
+		createAccountResponseSchema,
+		body,
+		"Invalid account response.",
+	).account;
 }
 
 export async function deleteAccount(
@@ -71,12 +77,4 @@ export async function deleteAccount(
 	if (!response.ok) {
 		throw new HttpRequestError(response.status);
 	}
-}
-
-function parse<T>(schema: v.GenericSchema<unknown, T>, body: unknown): T {
-	const result = v.safeParse(schema, body);
-	if (!result.success) {
-		throw new Error("Invalid account response.");
-	}
-	return result.output;
 }
