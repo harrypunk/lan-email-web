@@ -5,23 +5,30 @@ import {
 	MailReadErrorCode,
 } from "@lan-mail/email-core/server";
 
+const httpErrorRules = [
+	{
+		errorType: AccountOperationError,
+		code: AccountOperationErrorCode.AccountNotOwned,
+		status: 404,
+	},
+	{
+		errorType: MailReadError,
+		code: MailReadErrorCode.InvalidInput,
+		status: 400,
+	},
+] as const;
+
 export async function withHttpErrorBoundary(
 	operation: () => Promise<Response>,
 ): Promise<Response> {
 	try {
 		return await operation();
 	} catch (error: unknown) {
-		if (
-			error instanceof AccountOperationError &&
-			error.code === AccountOperationErrorCode.AccountNotOwned
-		) {
-			return new Response(null, { status: 404 });
-		}
-		if (
-			error instanceof MailReadError &&
-			error.code === MailReadErrorCode.InvalidInput
-		) {
-			return new Response(null, { status: 400 });
+		const rule = httpErrorRules.find(
+			(rule) => error instanceof rule.errorType && error.code === rule.code,
+		);
+		if (rule) {
+			return new Response(null, { status: rule.status });
 		}
 		throw error;
 	}
