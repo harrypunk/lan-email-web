@@ -17,8 +17,7 @@
   "scripts": {
     "db:generate:sqlite": "drizzle-kit generate --config drizzle.config.ts",
     "db:generate:mysql": "drizzle-kit generate --config drizzle.mysql.config.ts",
-    "db:migrate:sqlite": "bun scripts/migrate-sqlite.ts",
-    "db:migrate:mysql": "bun scripts/migrate-mysql.ts",
+    "db:migrate": "bun scripts/migrate.ts",
     "proof:mail-auth": "bun scripts/mail-auth-proof.ts",
     "proof:oidc-discovery": "bun scripts/oidc-discovery-proof.ts",
     "test": "bun test",

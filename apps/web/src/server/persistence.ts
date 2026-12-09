@@ -2,18 +2,22 @@ import { Database } from "bun:sqlite";
 import type {
 	MailAccountConnectionRepository,
 	MailAccountRepository,
+	ParsedDatabaseUrl,
 	SessionRepository,
 	UserRepository,
 } from "@lan-mail/email-core/server";
 import {
+	databaseConnectionUrl,
 	MysqlMailAccountConnectionRepository,
 	MysqlMailAccountRepository,
 	MysqlSessionRepository,
 	MysqlUserRepository,
+	parseDatabaseUrl,
 	SqliteMailAccountConnectionRepository,
 	SqliteMailAccountRepository,
 	SqliteSessionRepository,
 	SqliteUserRepository,
+	sqliteDatabasePath,
 } from "@lan-mail/email-core/server";
 import { drizzle as drizzleSqlite } from "drizzle-orm/bun-sqlite";
 import { drizzle as drizzleMysql } from "drizzle-orm/mysql2";
@@ -29,7 +33,7 @@ export interface AppPersistence {
 	dispose(): Promise<void>;
 }
 
-type PersistenceFactory = (url: URL) => AppPersistence;
+type PersistenceFactory = (database: ParsedDatabaseUrl) => AppPersistence;
 
 const persistenceFactories = new Map<string, PersistenceFactory>([
 	["sqlite", sqlitePersistence],
@@ -37,26 +41,18 @@ const persistenceFactories = new Map<string, PersistenceFactory>([
 ]);
 
 export function createPersistence(env: AppEnvironment): AppPersistence {
-	const source = env.LAN_MAIL_DATABASE_URL?.trim() || "sqlite:./lan-mail.db";
-	if (!URL.canParse(source)) {
-		throw new Error("LAN_MAIL_DATABASE_URL must be a valid database URL.");
-	}
-	const url = new URL(source);
-	const factory = persistenceFactories.get(url.protocol.slice(0, -1));
+	const database = parseDatabaseUrl(
+		env.LAN_MAIL_DATABASE_URL?.trim() || "sqlite:./lan-mail.db",
+	);
+	const factory = persistenceFactories.get(database.driver);
 	if (factory === undefined) {
 		throw new Error("Unsupported database URL scheme.");
 	}
-	return factory(url);
+	return factory(database);
 }
 
-function sqlitePersistence(url: URL): AppPersistence {
-	if (url.host || url.username || url.password || url.search || url.hash) {
-		throw new Error("SQLite database URLs must contain only a file path.");
-	}
-	if (url.pathname.length === 0) {
-		throw new Error("SQLite database URL must include a file path.");
-	}
-	const client = new Database(url.pathname);
+function sqlitePersistence(databaseUrl: ParsedDatabaseUrl): AppPersistence {
+	const client = new Database(sqliteDatabasePath(databaseUrl.url));
 	const database = drizzleSqlite({ client });
 	return {
 		users: new SqliteUserRepository(database),
@@ -67,14 +63,11 @@ function sqlitePersistence(url: URL): AppPersistence {
 	};
 }
 
-function mysqlPersistence(url: URL): AppPersistence {
-	const useTls = readTlsSetting(url);
-	const connectionUrl = new URL(url.href);
-	connectionUrl.searchParams.delete("tls");
+function mysqlPersistence(databaseUrl: ParsedDatabaseUrl): AppPersistence {
 	const pool = createPool({
-		uri: connectionUrl.href,
+		uri: databaseConnectionUrl(databaseUrl.url).href,
 		timezone: "Z",
-		ssl: useTls ? { rejectUnauthorized: true } : undefined,
+		ssl: databaseUrl.useTls ? { rejectUnauthorized: true } : undefined,
 	});
 	const database = drizzleMysql(pool);
 	return {
@@ -84,15 +77,4 @@ function mysqlPersistence(url: URL): AppPersistence {
 		connections: new MysqlMailAccountConnectionRepository(database),
 		dispose: () => pool.end(),
 	};
-}
-
-function readTlsSetting(url: URL): boolean {
-	const value = url.searchParams.get("tls");
-	if (value === null || value === "false") {
-		return false;
-	}
-	if (value === "true") {
-		return true;
-	}
-	throw new Error("Database URL tls must be true or false.");
 }

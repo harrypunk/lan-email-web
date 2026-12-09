@@ -113,13 +113,13 @@ bun run db:generate:mysql
 Apply migrations only as deliberate operator actions:
 
 ```bash
-LAN_MAIL_SQLITE_PATH="./lan-mail.db" bun run db:migrate:sqlite
+LAN_MAIL_DATABASE_URL="sqlite:./lan-mail.db" bun run db:migrate
 
-LAN_MAIL_MYSQL_URL="<mysql-url-from-your-secret-store>" \
-LAN_MAIL_MYSQL_TLS="true" \
-bun run db:migrate:mysql
+LAN_MAIL_DATABASE_URL="<mysql-url-from-your-secret-store>?tls=true" \
+bun run db:migrate
 ```
 
+The same URL parser selects the migration and application persistence factories.
 MySQL TLS is optional for trusted isolated networks, but when enabled it always
 verifies the server certificate. The command never enables public-key retrieval and
 never prints the connection URL. Application startup does not run migrations

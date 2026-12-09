@@ -51,6 +51,6 @@ describe("application persistence selection", () => {
 	test("rejects malformed URLs with a safe configuration error", () => {
 		expect(() =>
 			createPersistence({ LAN_MAIL_DATABASE_URL: "://secret@" }),
-		).toThrow("LAN_MAIL_DATABASE_URL must be a valid database URL.");
+		).toThrow("Database URL must be valid.");
 	});
 });

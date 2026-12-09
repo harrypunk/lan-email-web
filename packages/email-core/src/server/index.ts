@@ -29,6 +29,12 @@ export {
 	decryptCredential,
 	encryptCredential,
 } from "./credential-cipher";
+export type { ParsedDatabaseUrl } from "./database-url";
+export {
+	databaseConnectionUrl,
+	parseDatabaseUrl,
+	sqliteDatabasePath,
+} from "./database-url";
 export type {
 	AuthenticatedSession,
 	IdentitySessionServiceOptions,
