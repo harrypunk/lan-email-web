@@ -83,6 +83,8 @@ bun run test        # core and web tests
 bun run typecheck   # core and web
 bun run check       # Biome lint/format checks
 bun run build       # production web build
+bun run build:storybook # static isolated-component build
+bun run storybook   # isolated component development on port 6006
 bun run start       # serve the production web build
 ```
 

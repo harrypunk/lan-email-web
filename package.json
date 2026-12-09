@@ -11,6 +11,8 @@
     "build": "bun --filter @lan-mail/web build",
     "start": "bun --filter @lan-mail/web start",
     "preview": "bun --filter @lan-mail/web preview",
+    "storybook": "bun --filter @lan-mail/web storybook",
+    "build:storybook": "bun --filter @lan-mail/web build:storybook",
     "test": "bun --filter @lan-mail/email-core test && bun --filter @lan-mail/web test",
     "typecheck": "bun --filter @lan-mail/email-core typecheck && bun --filter @lan-mail/web typecheck",
     "format": "biome format .",

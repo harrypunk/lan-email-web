@@ -13,6 +13,9 @@ validates public user metadata. Header controls provide SSO login, retry, and lo
 logout clears all cached private data before navigating home. Valibot validates API
 payloads. Shared shadcn-style Button, Badge, and Spinner primitives use CVA, Radix
 Slot, and `cn()` rather than repeating Tailwind variant lists. Icons come from Lucide.
+Storybook uses `storybook-react-rsbuild` with a Storybook-only Rsbuild config. Pure
+component stories live beside components as `*.stories.tsx`; page composition and
+side effects remain separate.
 
 Run from the repository root with `bun run dev`, or target this package directly:
 
@@ -20,6 +23,8 @@ Run from the repository root with `bun run dev`, or target this package directly
 bun --filter @lan-mail/web dev
 bun --filter @lan-mail/web typecheck
 bun --filter @lan-mail/web build
+bun --filter @lan-mail/web storybook
+bun --filter @lan-mail/web build:storybook
 ```
 
 Shared browser-safe account contracts come from `@lan-mail/email-core`. Future
