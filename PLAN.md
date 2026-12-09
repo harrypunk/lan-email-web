@@ -1,6 +1,6 @@
 # LAN Mail: lightweight modern webmail plan
 
-**Status: core IMAP/SMTP, encrypted account persistence, local identity/session APIs, account management, and real mailbox page composition are implemented. Trusted-TLS protocol proofs and live MySQL-compatible repository behavior pass; full Casdoor browser login and TiDB itself remain unproven.**
+**Status: core IMAP/SMTP, encrypted account persistence, Casdoor login, account management, and working mailbox workflows are implemented. Trusted-TLS protocol proofs, real Casdoor browser login, and live MySQL-compatible repository behavior pass. The next phase is a simpler, full-width webmail experience with safe HTML/text reading and click-to-load images; TiDB itself remains unproven.**
 **Date: 2026-12-09**
 
 ## Goal
@@ -9,7 +9,7 @@ Build a small, self-contained email client for a home LAN:
 
 - Independent local users and sessions through the existing Casdoor service.
 - Multiple user-configured IMAP/SMTP accounts per local user.
-- A modern, responsive browser UI inspired by macOS Mail and desktop Outlook.
+- A modern, responsive, full-width browser UI informed by the familiar layouts of Gmail and desktop Outlook.
 - On-demand mailbox access rather than a full synchronization engine.
 - One small K3s deployment using Bun.
 
@@ -67,7 +67,7 @@ rather than importing a large dashboard or cloud-provider template.
 | UI | Tailwind CSS | Small custom interface without a heavy admin framework |
 | Shared core | `@lan-mail/email-core` | Reusable contracts and mail behavior across future clients |
 | IMAP | ImapFlow | Standard IMAP with TLS and normal TCP sockets |
-| SMTP | Nodemailer | Plain-text sending with TLS/STARTTLS |
+| SMTP | Nodemailer | Plain-text sending with implicit TLS or explicit trusted-LAN plaintext |
 | Local data | Drizzle ORM with `bun:sqlite` and MySQL/TiDB adapters | One repository interface supporting embedded SQLite and existing homelab TiDB |
 | Local identity | Casdoor behind an authentication interface | Reuse existing homelab SSO without coupling mail accounts to an identity provider |
 | Terminal UI | OpenTUI later | Separate client consuming the same core contracts |
@@ -134,83 +134,117 @@ fields needed by the UI.
   authentication interface; do not mix mailbox credentials with SSO tokens.
 - Let authenticated homelab users configure IMAP/SMTP hosts without building an
   allowlist or SSRF-policy framework. Mail operations still require ownership.
-- Render plain text only in the MVP; do not render active HTML or load remote
-  content. Evaluate sanitized HTML separately after the basic client works.
-- Limit request duration, page size, attachment size, and concurrent connections.
+- Render plain text or tightly sanitized, allowlisted HTML. Never inject raw message
+  HTML; strip scripts, forms, event handlers, embedded documents, and other active
+  content. Do not add attachments as part of HTML rendering.
+- Replace images with inert placeholders by default. Load or reveal an image only
+  after an explicit click; reading a message must never automatically request remote
+  content or leak that action to a sender.
+- Limit request duration, page size, message source size, and concurrent connections.
 - Provide account removal that deletes local credential material.
 
 ## Current progress
 
 ### Implemented
 
-- Bun workspace boundaries, data-only client rendering, and the existing web shell.
-- Native Promise-based protocol flow with validation registries, TLS verification,
-  bounded timeouts, and sanitized errors.
-- IMAP password authentication using ImapFlow verify-only connections.
-- SMTP authentication verification using Nodemailer.
-- IMAP folder listing with browser-safe folder metadata.
-- Bounded, newest-first message metadata pages from read-only folders.
-- Plain-text message reading by UID with a 1 MB source limit, no HTML conversion,
-  no attachments, and logout/close cleanup.
-- Plain-text SMTP sending with recipient/header validation and file/URL access
-  disabled.
-- A generic real-server authentication smoke script that stores nothing.
-- SQLite schema, generated migration, and account repository for create,
-  per-user list, and ownership-checked read.
-- A MySQL/TiDB schema and generated migration with explicit column widths.
-- Twenty-four focused tests across authentication, protocol mapping, sending,
-  reading, schema migration, and repository behavior.
+- Bun workspace boundaries, data-only client rendering, route-level code splitting,
+  and small pure views separated from data-owning page containers.
+- Native Promise-based IMAP/SMTP flows with validation, verified TLS or explicit
+  trusted-LAN plaintext, bounded timeouts, and sanitized errors.
+- Real-server proofs for IMAP/SMTP authentication, folder listing, newest-first
+  message pages, bounded plain-text reading, and plain-text SMTP sending.
+- Encrypted account credentials, explicit account provisioning/removal, and
+  ownership-checked application services connecting accounts to protocol operations.
+- SQLite and MySQL-compatible Drizzle repositories with deliberate migrations;
+  live MySQL-compatible repository behavior passes.
+- Generic OIDC/Casdoor login, PKCE callback validation, local users and sessions,
+  logout, and a successful real browser login/callback proof.
+- Real account list/create/delete workflows with confirmation, selection, and cache
+  invalidation.
+- A working three-pane mailbox with folders, pagination, bounded plain-text reading,
+  compose/send, loading/error states, and query invalidation.
+- Storybook component coverage, mocked-fetch page integration tests, core protocol
+  and repository tests, and verified production builds.
 
-### Not implemented or not proven
+### Remaining validation and limitations
 
-- No successful live IMAP/SMTP test against a real server yet; mocks do not prove
-  Bun/socket interoperability or server compatibility. GreenMail 2.1.17 was reached
-  on its IMAPS/SMTPS ports, but its self-signed certificate correctly failed
-  verification. No verification bypass was used.
-- Custom CA/private-certificate trust is deferred; see Deferred features.
-- No stored IMAP/SMTP server settings, encrypted passwords, credential key
-  management, or account-removal workflow.
-- No local users, login, sessions, or application service that connects an owned
-  account record to protocol operations.
-- No MySQL repository adapter, driver integration, or live MySQL/TiDB parity test.
-- No HTML message rendering/sanitization, attachments, or offline behavior.
-- No retained mailbox UI, local login UI, or account settings UI. The premature
-  static mailbox preview was reverted.
+- Browser account provisioning and mailbox operations still need a final local smoke
+  test using a valid Base64-encoded 32-byte `LAN_MAIL_CREDENTIAL_KEY`.
+- TiDB itself still needs a live parity proof; the MySQL-compatible proof does not
+  establish every TiDB behavior.
+- HTML extraction/sanitization and click-to-load images are not implemented.
+- Attachments, offline behavior, background synchronization, and custom CA trust are
+  outside this phase.
+- Two-user isolation, backup/restore, health checks, resource limits, and the K3s
+  deployment still need their final proofs.
 
-## Upcoming roadmap
+## Next phase: focused webmail experience
 
-1. **Prove real interoperability.** Run the existing generic authentication smoke
-   script against a disposable/local IMAP/SMTP test account. Record safe outcomes,
-   then test folder listing, message metadata, plain-text reading, and sending.
-2. **Complete account persistence.** Add server connection settings, an encrypted
-   credential envelope, one operator-managed key, and account removal without
-   exposing secrets. Implement the repository interface against both embedded
-   SQLite and the existing TiDB service, with separate migrations and live tests.
-3. **Build the application service boundary.** Compose repositories and protocol
-   adapters so every operation requires local user ID plus owned account ID. Test
-   cross-account and cross-user denial before adding UI.
-4. **Integrate existing Casdoor SSO.** Add an authentication interface and a
-   Casdoor/OIDC adapter using a certified Bun-compatible client such as
-   `openid-client`. Create secure local sessions and map the Casdoor subject to the
-   local user; do not build a password-auth platform or cloud mailbox SSO.
-5. **Build the frontend after core integration.** Add Casdoor login/logout, account
-   settings, a modern responsive three-pane mailbox, safe plain-text reading, and
-   compose. Do not substitute a static preview for working core workflows.
-6. **Prove isolation and deployment.** Test two users and multiple accounts, then add
-   backup/restore for SQLite or TiDB, health checks, resource limits, and
-   one-replica K3s deployment alongside existing Casdoor.
+Complete these as three separate, reviewed increments. Preserve the working APIs,
+ownership checks, account workflows, and query/mutation behavior while improving the
+interface.
+
+1. **Simplify the front page and navigation.**
+   - Show only one **OpenID login** button on the logged-out front page. Remove all
+     other copy, navigation, marketing, implementation details, status panels, setup
+     instructions, and decorative content.
+   - If a local session already exists, redirect the front page to the appropriate
+     owned mailbox instead of showing the login screen. Keep protected-route
+     authentication and fresh-login behavior intact.
+   - Remove explanatory or redundant content from account and mailbox pages. Retain
+     only useful navigation and actions such as accounts, mailbox, compose, and logout.
+   - Cover logged-in redirect, logged-out login, and callback/logout regressions with
+     focused route tests.
+
+2. **Build a full-width Gmail/Outlook-style mailbox.**
+   - Use familiar webmail organization: a folder/account rail with compose, a message
+     list, and a reading pane. Use desktop Outlook and Gmail as layout references,
+     not as provider integrations or pixel-for-pixel templates.
+   - Make the application shell and mailbox fill the available viewport width with
+     flex layouts. Remove constrained centered containers, decorative cards, and
+     unnecessary headings; use `min-width: 0` and flexible panes so long message
+     metadata and content do not force horizontal page overflow.
+   - Keep folder navigation and message selection efficient, make reading the primary
+     task, and present compose without losing mailbox context.
+   - Adapt the panes deliberately on narrow screens rather than squeezing three
+     columns together. Preserve usable loading, empty, error, pagination, and sending
+     states.
+   - Implement the design through small pure components and Storybook stories; keep
+     fetching and mutations in the existing containers. Test navigation, selection,
+     compose, and responsive interaction behavior.
+
+3. **Render safe HTML and plain-text bodies with on-demand images.**
+   - Extend the bounded IMAP read path and browser-safe message contract to return
+     supported HTML and plain-text body alternatives without exposing raw source,
+     attachments, credentials, or provider responses. Prefer HTML when available and
+     retain plain text as a readable fallback.
+   - Sanitize extracted HTML with an established, maintained allowlist sanitizer
+     before rendering. Permit basic message formatting and safe links, but remove
+     scripts, forms, event handlers, embedded/active content, dangerous URLs, and
+     CSS capable of escaping or obscuring the application UI.
+   - Render sanitized HTML in an isolated message-body region and render plain text
+     with preserved whitespace. Attachments remain excluded from this increment.
+   - Replace every image with an explicit placeholder. Only load/reveal that image
+     after the reader clicks it; never automatically fetch remote images or other
+     remote content. Make the privacy consequence clear at the point of interaction.
+   - Add adversarial sanitizer tests and component tests proving that active content
+     cannot execute and images do not load before a click. Retain the existing source
+     size, timeout, ownership, and cleanup limits.
+
+### Following validation
+
+After the three UI increments, complete the credential-key browser smoke test and
+TiDB-specific parity proof. Then finish two-user isolation, backup/restore, health
+checks, resource limits, and one-replica K3s deployment alongside Casdoor.
 
 ### Single next increment
 
-Real IMAP/SMTP authentication, folder listing, message pages, bounded plain-text
-reading, and sending have passed with trusted TLS. Account management and the
-three-pane mailbox now use the real session-owned APIs through TanStack Query, while
-pure views remain isolated in Storybook. The next increment is a complete Casdoor
-login/callback browser proof with valid local OIDC configuration, followed by focused
-responsive and deployment hardening. TiDB itself still needs a live parity proof.
+Simplify the front page to **OpenID login**, add the authenticated mailbox redirect,
+and remove unnecessary page copy without changing mailbox APIs. Review that focused
+diff before beginning the full-width mailbox redesign.
 
-Each step should produce a focused diff for review before commit. Do not combine
-protocol, persistence, identity, and frontend implementation into one large
+Each step should produce a focused diff for review before commit. Do not combine the
+front-page cleanup, mailbox layout redesign, and HTML rendering into one large
 increment.
 
 ## Deferred features
@@ -219,8 +253,9 @@ increment.
   servers. The first edition requires certificates already trusted by Bun. Do not
   add custom keystore workflows or disable certificate/hostname verification merely
   to make the GreenMail proof pass.
-- HTML message rendering, attachments, background synchronization, and offline
-  indexes remain outside the first edition.
+- Attachments, background synchronization, and offline indexes remain outside the
+  first edition. Safe HTML/plain-text rendering and explicit click-to-load images
+  are included only in the focused webmail phase above.
 
 ## References
 
