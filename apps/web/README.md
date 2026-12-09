@@ -23,6 +23,11 @@ Bun server modules and must never enter browser bundles.
 callback cookie creation, and logout deletion/clearing. The handlers are tested with
 a fake identity service; environment/database wiring and route files are separate.
 
+`createMailHandlers()` provides a session-required folder-listing boundary around
+`AccountMailService`. Missing or inactive sessions return 401, inaccessible accounts
+return 404, and successful folder responses use `Cache-Control: no-store`.
+Operational errors are not disguised as missing accounts. Route wiring is separate.
+
 `getAuthHandlers()` lazily wires those handlers to the generic OIDC provider and
 selected persistence. `getAccountMailService()` shares the same lazy database
 instance for account/connection repositories and reads the operator-managed
