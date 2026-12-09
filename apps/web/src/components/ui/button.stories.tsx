@@ -1,6 +1,6 @@
 import { LogIn } from "lucide-react";
 import { fn } from "storybook/test";
-import preview from "../../../.storybook/preview";
+import preview from "#storybook/preview";
 import { Button } from "./button";
 
 const meta = preview.meta({

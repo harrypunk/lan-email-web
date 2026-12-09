@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "imports": {
-    "#/*": "./src/*"
+    "#/*": "./src/*",
+    "#storybook/preview": "./.storybook/preview.tsx"
   },
   "scripts": {
     "dev": "bun node_modules/@rsbuild/core/bin/rsbuild.js dev --port 3000",

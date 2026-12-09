@@ -1,4 +1,4 @@
-import preview from "../../.storybook/preview";
+import preview from "#storybook/preview";
 import { HomeHeroView } from "./HomeHeroView";
 
 const meta = preview.meta({
