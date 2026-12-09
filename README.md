@@ -60,12 +60,16 @@ applied by React after startup without an inline bootstrap script.
 ## Develop
 
 ```bash
+cp .env.example .env.local
+# Edit .env.local locally, then run Bun commands from the repository root.
 bun install
 bun run dev
 ```
 
 The web app runs at <http://localhost:3000>. The root `dev` script selects only
-`@lan-mail/web`, so the TUI placeholder is not started.
+`@lan-mail/web`, so the TUI placeholder is not started. Bun loads the root
+`.env.local`; that file and other local env variants are ignored by Git. The committed
+`.env.example` contains placeholders only.
 
 ## Verify and build
 

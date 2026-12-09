@@ -180,19 +180,15 @@ native Promise rejection with sanitized `MailAccountRepositoryError` values.
 
 ## Real-server smoke test
 
-Point the proof script at a test IMAP/SMTP account. It runs both verifications in
-parallel, prints only `OK` or a safe error code, and exits nonzero on failure:
+Point the proof script at a test IMAP/SMTP account by setting `MAIL_*`, `IMAP_*`, and
+`SMTP_*` in the ignored root `.env.local` (see `.env.example`). It runs both
+verifications in parallel, prints only `OK` or a safe error code, and exits nonzero on
+failure. Ports default to 993/465; set `IMAP_SECURE=false` or `SMTP_SECURE=false` to
+require STARTTLS on port 143/587.
 
 ```bash
-export MAIL_USERNAME="<test-username>"
-export MAIL_PASSWORD="<from-your-secret-store>"
-export IMAP_HOST="imap.example.test"
-export SMTP_HOST="smtp.example.test"
-# Optional: IMAP_PORT/SMTP_PORT default to 993/465.
-# Set IMAP_SECURE=false or SMTP_SECURE=false to require STARTTLS on port 143/587.
-
+# From the repository root after editing .env.local:
 bun --filter @lan-mail/email-core proof:mail-auth
-# Or: bun ./packages/email-core/scripts/mail-auth-proof.ts
 ```
 
 Nothing is persisted, and credentials or provider responses are never printed.
