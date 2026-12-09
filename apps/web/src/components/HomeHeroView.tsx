@@ -3,10 +3,11 @@ import { LogIn, ShieldCheck } from "lucide-react";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 
-export type HomeHeroViewProps =
+export type HomeHeroViewProps = { onExplore: () => void } & (
 	| { status: "loading" | "unavailable" }
-	| { status: "signed-out" }
-	| { status: "signed-in"; user: LocalUser };
+	| { status: "signed-out"; onLogin: () => void }
+	| { status: "signed-in"; user: LocalUser }
+);
 
 export function HomeHeroView(props: HomeHeroViewProps) {
 	return (
@@ -23,15 +24,13 @@ export function HomeHeroView(props: HomeHeroViewProps) {
 				a heavyweight mail server.
 			</p>
 			<div className="flex flex-wrap gap-3">
-				<Button asChild variant="outline">
-					<a href="/about">Explore the architecture</a>
+				<Button type="button" variant="outline" onClick={props.onExplore}>
+					Explore the architecture
 				</Button>
 				{props.status === "signed-out" && (
-					<Button asChild>
-						<a href="/auth/login">
-							<LogIn className="h-4 w-4" aria-hidden="true" />
-							Sign in with SSO
-						</a>
+					<Button type="button" onClick={props.onLogin}>
+						<LogIn className="h-4 w-4" aria-hidden="true" />
+						Sign in with SSO
 					</Button>
 				)}
 				{props.status === "signed-in" && (

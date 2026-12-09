@@ -7,7 +7,7 @@ import { Spinner } from "./ui/spinner";
 export type SessionControlsViewProps =
 	| { state: "loading" }
 	| { state: "error"; onRetry: () => void }
-	| { state: "signed-out"; loginHref?: string }
+	| { state: "signed-out"; onLogin: () => void }
 	| {
 			state: "signed-in";
 			user: LocalUser;
@@ -31,11 +31,9 @@ export function SessionControlsView(props: SessionControlsViewProps) {
 
 	if (props.state === "signed-out") {
 		return (
-			<Button asChild size="sm">
-				<a href={props.loginHref ?? "/auth/login"}>
-					<LogIn className="h-4 w-4" aria-hidden="true" />
-					Sign in
-				</a>
+			<Button type="button" size="sm" onClick={props.onLogin}>
+				<LogIn className="h-4 w-4" aria-hidden="true" />
+				Sign in
 			</Button>
 		);
 	}
