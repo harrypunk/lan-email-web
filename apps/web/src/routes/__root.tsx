@@ -5,6 +5,7 @@ import {
 	HeadContent,
 	Outlet,
 	Scripts,
+	useRouterState,
 } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { useState } from "react";
@@ -41,12 +42,15 @@ export const Route = createRootRoute({
 
 function RootComponent() {
 	const [queryClient] = useState(() => new QueryClient());
+	const isHome = useRouterState({
+		select: (state) => state.location.pathname === "/",
+	});
 
 	return (
 		<QueryClientProvider client={queryClient}>
-			<Header />
+			{!isHome && <Header />}
 			<Outlet />
-			<Footer />
+			{!isHome && <Footer />}
 			<TanStackDevtools
 				config={{
 					position: "bottom-right",
