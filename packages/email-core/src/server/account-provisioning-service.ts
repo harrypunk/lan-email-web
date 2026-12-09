@@ -1,12 +1,8 @@
-import type { MailAccount } from "../accounts";
+import type { MailAccount, ProvisionMailAccountInput } from "../accounts";
 import { encryptCredential } from "./credential-cipher";
-import type { MailAccountConnectionInput } from "./persistence/mail-account-connections";
 import type { MailAccountRepository } from "./persistence/mail-accounts";
 
-export type ProvisionMailAccountInput = {
-	email: string;
-	password: string;
-} & Omit<MailAccountConnectionInput, "accountId" | "credential">;
+export type { ProvisionMailAccountInput } from "../accounts";
 
 export interface AccountProvisioningServiceOptions {
 	accounts: MailAccountRepository;

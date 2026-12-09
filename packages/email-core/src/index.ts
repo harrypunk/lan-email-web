@@ -1,4 +1,4 @@
-export type { MailAccount } from "./accounts";
+export type { MailAccount, ProvisionMailAccountInput } from "./accounts";
 export type { MailFolder } from "./folders";
 export type {
 	MailAddress,
