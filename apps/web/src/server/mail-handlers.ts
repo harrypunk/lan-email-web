@@ -6,6 +6,7 @@ import type {
 import type {
 	ImapMessagePageQuery,
 	ImapReadQuery,
+	MailComposition,
 	SessionReader,
 } from "@lan-mail/email-core/server";
 import { currentSession } from "@lan-mail/email-core/server";
@@ -26,6 +27,11 @@ export interface MailHandlerService {
 		userId: string,
 		query: ImapReadQuery,
 	): Promise<MailMessageDetail | null>;
+	sendMessage(
+		accountId: string,
+		userId: string,
+		composition: MailComposition,
+	): Promise<void>;
 }
 
 export function createMailHandlers(
@@ -34,31 +40,19 @@ export function createMailHandlers(
 ) {
 	return {
 		listFolders(request: Request, accountId: string): Promise<Response> {
-			return withHttpErrorBoundary(async () => {
-				const session = await currentSession(request, sessions);
-				if (session === null) {
-					return new Response(null, { status: 401 });
-				}
-				const folders = await service.listFolders(accountId, session.userId);
+			return withSession(request, sessions, async (userId) => {
+				const folders = await service.listFolders(accountId, userId);
 				return noStoreJson({ folders });
 			});
 		},
 
 		listMessages(request: Request, accountId: string): Promise<Response> {
-			return withHttpErrorBoundary(async () => {
-				const session = await currentSession(request, sessions);
-				if (session === null) {
-					return new Response(null, { status: 401 });
-				}
+			return withSession(request, sessions, async (userId) => {
 				const query = readPageQuery(request);
 				if (query === null) {
 					return new Response(null, { status: 400 });
 				}
-				const page = await service.listMessages(
-					accountId,
-					session.userId,
-					query,
-				);
+				const page = await service.listMessages(accountId, userId, query);
 				return noStoreJson(page);
 			});
 		},
@@ -68,16 +62,12 @@ export function createMailHandlers(
 			accountId: string,
 			uid: string,
 		): Promise<Response> {
-			return withHttpErrorBoundary(async () => {
-				const session = await currentSession(request, sessions);
-				if (session === null) {
-					return new Response(null, { status: 401 });
-				}
+			return withSession(request, sessions, async (userId) => {
 				const folder = readFolder(request);
 				if (folder === null) {
 					return new Response(null, { status: 400 });
 				}
-				const message = await service.readMessage(accountId, session.userId, {
+				const message = await service.readMessage(accountId, userId, {
 					folder,
 					uid: Number(uid),
 				});
@@ -86,7 +76,34 @@ export function createMailHandlers(
 					: noStoreJson(message);
 			});
 		},
+
+		sendMessage(request: Request, accountId: string): Promise<Response> {
+			return withSession(request, sessions, async (userId) => {
+				const composition = await readComposition(request);
+				if (composition === null) {
+					return new Response(null, { status: 400 });
+				}
+				await service.sendMessage(accountId, userId, composition);
+				return new Response(null, {
+					status: 204,
+					headers: { "cache-control": "no-store" },
+				});
+			});
+		},
 	};
+}
+
+function withSession(
+	request: Request,
+	sessions: SessionReader,
+	operation: (userId: string) => Promise<Response>,
+): Promise<Response> {
+	return withHttpErrorBoundary(async () => {
+		const session = await currentSession(request, sessions);
+		return session === null
+			? new Response(null, { status: 401 })
+			: operation(session.userId);
+	});
 }
 
 function readPageQuery(request: Request): ImapMessagePageQuery | null {
@@ -111,6 +128,33 @@ function numberParameter(value: string | null): number | undefined {
 		return undefined;
 	}
 	return value.trim().length === 0 ? Number.NaN : Number(value);
+}
+
+async function readComposition(
+	request: Request,
+): Promise<MailComposition | null> {
+	const value: unknown = await request.json().catch(() => null);
+	if (!isComposition(value)) {
+		return null;
+	}
+	return {
+		to: [...value.to],
+		subject: value.subject,
+		text: value.text,
+	};
+}
+
+function isComposition(value: unknown): value is MailComposition {
+	if (typeof value !== "object" || value === null) {
+		return false;
+	}
+	const candidate = value as Record<string, unknown>;
+	return (
+		Array.isArray(candidate.to) &&
+		candidate.to.every((recipient) => typeof recipient === "string") &&
+		typeof candidate.subject === "string" &&
+		typeof candidate.text === "string"
+	);
 }
 
 function noStoreJson(value: unknown): Response {

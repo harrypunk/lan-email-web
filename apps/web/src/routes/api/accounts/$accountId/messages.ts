@@ -6,6 +6,8 @@ export const Route = createFileRoute("/api/accounts/$accountId/messages")({
 		handlers: {
 			GET: async ({ request, params }) =>
 				getMailHandlers().listMessages(request, params.accountId),
+			POST: async ({ request, params }) =>
+				getMailHandlers().sendMessage(request, params.accountId),
 		},
 	},
 });

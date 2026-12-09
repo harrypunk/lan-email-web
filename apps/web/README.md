@@ -28,7 +28,9 @@ plain-text read boundaries around `AccountMailService`. Missing or inactive sess
 return 401, inaccessible accounts or absent messages return 404, and invalid queries
 return 400. Message pages accept `folder`, optional `offset`, and optional `limit`;
 individual reads require `folder` and a numeric UID in the path. Bounded-read overflow
-returns 422. Successful responses use `Cache-Control: no-store`.
+returns 422. Plain-text sending accepts JSON `to`/`subject`/`text`, returns 204 on
+success, and maps rejected SMTP sends to 502. Successful responses use
+`Cache-Control: no-store`.
 `withHttpErrorBoundary()` is the single web-level rejection-to-response translation;
 other operational failures rethrow unchanged rather than becoming a misleading 404.
 Core services remain HTTP-agnostic.
@@ -64,5 +66,6 @@ GET  /auth/oidc/callback
 POST /auth/logout
 GET  /api/accounts/:accountId/folders
 GET  /api/accounts/:accountId/messages?folder=INBOX&offset=0&limit=50
+POST /api/accounts/:accountId/messages
 GET  /api/accounts/:accountId/messages/:uid?folder=INBOX
 ```

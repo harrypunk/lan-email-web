@@ -3,6 +3,8 @@ import {
 	AccountOperationErrorCode,
 	MailReadError,
 	MailReadErrorCode,
+	MailSendError,
+	MailSendErrorCode,
 } from "@lan-mail/email-core/server";
 
 const httpErrorRules = [
@@ -20,6 +22,16 @@ const httpErrorRules = [
 		errorType: MailReadError,
 		code: MailReadErrorCode.MessageTooLarge,
 		status: 422,
+	},
+	{
+		errorType: MailSendError,
+		code: MailSendErrorCode.InvalidInput,
+		status: 400,
+	},
+	{
+		errorType: MailSendError,
+		code: MailSendErrorCode.SendFailed,
+		status: 502,
 	},
 ] as const;
 

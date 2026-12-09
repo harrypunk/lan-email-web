@@ -5,6 +5,8 @@ import {
 	AccountOperationErrorCode,
 	MailReadError,
 	MailReadErrorCode,
+	MailSendError,
+	MailSendErrorCode,
 } from "@lan-mail/email-core/server";
 import type { MailHandlerService } from "#/server/mail-handlers";
 import { createMailHandlers } from "#/server/mail-handlers";
@@ -38,6 +40,11 @@ const detail = {
 	size: 128,
 	text: "Hello",
 };
+const composition = {
+	to: ["recipient@example.test"],
+	subject: "Proof",
+	text: "Hello",
+};
 
 function service(
 	overrides: Partial<MailHandlerService> = {},
@@ -46,6 +53,7 @@ function service(
 		listFolders: () => Promise.resolve([folder]),
 		listMessages: () => Promise.resolve(page),
 		readMessage: () => Promise.resolve(detail),
+		sendMessage: () => Promise.resolve(),
 		...overrides,
 	};
 }
@@ -61,6 +69,17 @@ function authenticatedRequest(
 ): Request {
 	return new Request(`https://mail.test${path}`, {
 		headers: { cookie: `__Host-lan_mail_session=${"a".repeat(43)}` },
+	});
+}
+
+function sendRequest(body: string): Request {
+	return new Request("https://mail.test/api/accounts/account-1/messages", {
+		method: "POST",
+		headers: {
+			cookie: `__Host-lan_mail_session=${"a".repeat(43)}`,
+			"content-type": "application/json",
+		},
+		body,
 	});
 }
 
@@ -342,6 +361,121 @@ describe("mail handlers", () => {
 		);
 		expect(response.status).toBe(401);
 		expect(messageAccess).toBe(false);
+	});
+
+	test("sends plain text for the session user", async () => {
+		let received: unknown;
+		const handlers = createMailHandlers(
+			service({
+				sendMessage: (accountId, userId, input) => {
+					received = { accountId, userId, input };
+					return Promise.resolve();
+				},
+			}),
+			sessions(),
+		);
+
+		const response = await handlers.sendMessage(
+			sendRequest(JSON.stringify(composition)),
+			"account-1",
+		);
+		expect(received).toEqual({
+			accountId: "account-1",
+			userId: "user-1",
+			input: composition,
+		});
+		expect(response.status).toBe(204);
+		expect(response.headers.get("cache-control")).toBe("no-store");
+		expect(await response.text()).toBe("");
+	});
+
+	test("rejects malformed JSON before sending", async () => {
+		let senderCalled = false;
+		const handlers = createMailHandlers(
+			service({
+				sendMessage: () => {
+					senderCalled = true;
+					return Promise.resolve();
+				},
+			}),
+			sessions(),
+		);
+
+		const response = await handlers.sendMessage(sendRequest("{"), "account-1");
+		expect(response.status).toBe(400);
+		expect(senderCalled).toBe(false);
+	});
+
+	test("rejects invalid composition shapes before sending", async () => {
+		let senderCalled = false;
+		const handlers = createMailHandlers(
+			service({
+				sendMessage: () => {
+					senderCalled = true;
+					return Promise.resolve();
+				},
+			}),
+			sessions(),
+		);
+
+		const response = await handlers.sendMessage(
+			sendRequest(JSON.stringify({ to: "recipient@example.test", subject: 1 })),
+			"account-1",
+		);
+		expect(response.status).toBe(400);
+		expect(senderCalled).toBe(false);
+	});
+
+	test("maps invalid send input to 400", async () => {
+		const handlers = createMailHandlers(
+			service({
+				sendMessage: () =>
+					Promise.reject(new MailSendError(MailSendErrorCode.InvalidInput)),
+			}),
+			sessions(),
+		);
+
+		const response = await handlers.sendMessage(
+			sendRequest(JSON.stringify(composition)),
+			"account-1",
+		);
+		expect(response.status).toBe(400);
+	});
+
+	test("maps SMTP send failures to 502", async () => {
+		const handlers = createMailHandlers(
+			service({
+				sendMessage: () =>
+					Promise.reject(new MailSendError(MailSendErrorCode.SendFailed)),
+			}),
+			sessions(),
+		);
+
+		const response = await handlers.sendMessage(
+			sendRequest(JSON.stringify(composition)),
+			"account-1",
+		);
+		expect(response.status).toBe(502);
+	});
+
+	test("rejects an inactive session before sending", async () => {
+		let senderCalled = false;
+		const handlers = createMailHandlers(
+			service({
+				sendMessage: () => {
+					senderCalled = true;
+					return Promise.resolve();
+				},
+			}),
+			sessions(null),
+		);
+
+		const response = await handlers.sendMessage(
+			sendRequest(JSON.stringify(composition)),
+			"account-1",
+		);
+		expect(response.status).toBe(401);
+		expect(senderCalled).toBe(false);
 	});
 
 	test("maps an inaccessible account to 404", async () => {
