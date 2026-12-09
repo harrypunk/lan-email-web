@@ -24,8 +24,10 @@ callback cookie creation, and logout deletion/clearing. The handlers are tested 
 a fake identity service; environment/database wiring and route files are separate.
 
 `getAuthHandlers()` lazily wires those handlers to the generic OIDC provider and
-selected user/session persistence. SQLite is the default; setting a non-empty
-`LAN_MAIL_MYSQL_URL` selects the MySQL/TiDB-compatible asynchronous network path.
+selected persistence. `getAccountMailService()` shares the same lazy database
+instance for account/connection repositories and reads the operator-managed
+credential key. SQLite is the default; setting a non-empty `LAN_MAIL_MYSQL_URL`
+selects the MySQL/TiDB-compatible asynchronous network path.
 Configuration uses Bun environment variables:
 
 ```text
@@ -36,6 +38,7 @@ OIDC_REDIRECT_URI
 LAN_MAIL_SQLITE_PATH      # defaults to ./lan-mail.db
 LAN_MAIL_MYSQL_URL        # optional; selects MySQL/TiDB when non-empty
 LAN_MAIL_MYSQL_TLS        # set to true for verified TLS
+LAN_MAIL_CREDENTIAL_KEY   # Base64-encoded 32-byte account credential key
 ```
 
 SQLite uses synchronous `bun:sqlite` calls and is intended for lightweight embedded

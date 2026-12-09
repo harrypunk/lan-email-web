@@ -5,7 +5,7 @@ import {
 	SessionService,
 } from "@lan-mail/email-core/server";
 import { createAuthHandlers } from "#/server/auth-handlers";
-import { createAuthPersistence } from "#/server/auth-persistence";
+import { getPersistence } from "#/server/persistence";
 
 let handlersPromise: Promise<ReturnType<typeof createAuthHandlers>> | undefined;
 
@@ -26,7 +26,7 @@ async function createHandlers() {
 		clientSecret: Bun.env.OIDC_CLIENT_SECRET,
 		redirectUri: Bun.env.OIDC_REDIRECT_URI ?? "",
 	});
-	const persistence = createAuthPersistence();
+	const persistence = getPersistence();
 	const sessions = new SessionService({ repository: persistence.sessions });
 	const identitySessions = new IdentitySessionService({
 		identityProvider,
