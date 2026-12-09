@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, test, vi } from "vitest";
-import { ComposeFormView } from "#/components/mailbox/ComposeFormView";
+import { ComposeFormView } from "#/components/webmail/ComposeFormView";
 
 describe("ComposeFormView", () => {
 	test("emits recipients, subject, and plain text without sending", async () => {

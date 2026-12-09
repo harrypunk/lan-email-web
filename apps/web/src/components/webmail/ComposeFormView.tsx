@@ -3,6 +3,7 @@ import { Send, X } from "lucide-react";
 import type { SubmitEvent } from "react";
 import { Button } from "#/components/ui/button";
 import { Spinner } from "#/components/ui/spinner";
+import { cn } from "#/lib/utils";
 
 export type ComposeStatus = "ready" | "sending" | "error";
 
@@ -10,6 +11,7 @@ export interface ComposeFormViewProps {
 	status: ComposeStatus;
 	onSubmit: (composition: MailComposition) => void;
 	onCancel: () => void;
+	className?: string;
 }
 
 const fieldClassName =
@@ -33,7 +35,7 @@ export function ComposeFormView(props: ComposeFormViewProps) {
 
 	return (
 		<form
-			className="island-shell space-y-4 rounded-2xl p-4"
+			className={cn("island-shell space-y-4 rounded-2xl p-4", props.className)}
 			onSubmit={handleSubmit}
 			aria-labelledby="compose-title"
 			aria-busy={isSending}

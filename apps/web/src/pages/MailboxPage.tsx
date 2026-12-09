@@ -6,11 +6,12 @@ import type {
 } from "@lan-mail/email-core";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { ComposeFormView } from "#/components/mailbox/ComposeFormView";
-import type { FolderActionHandler } from "#/components/mailbox/FolderListView";
-import { MailboxView } from "#/components/mailbox/MailboxView";
-import type { MessageActionHandler } from "#/components/mailbox/MessageListView";
 import { Spinner } from "#/components/ui/spinner";
+import { WebmailView } from "#/components/webmail/WebmailView";
+import type {
+	FolderActionHandler,
+	MessageActionHandler,
+} from "#/components/webmail/webmail-model";
 import { accountsQueryOptions } from "#/lib/accounts";
 import {
 	foldersQueryOptions,
@@ -65,8 +66,8 @@ export function MailboxPage({ accountId }: { accountId: string }) {
 	}
 
 	return (
-		<main className="page-wrap space-y-4 px-4 py-8">
-			<MailboxView
+		<main className="h-full min-h-0">
+			<WebmailView
 				accountEmail={account.email}
 				folders={folderProps(folders, {
 					activeFolder: folder,
@@ -93,14 +94,20 @@ export function MailboxPage({ accountId }: { accountId: string }) {
 					onRetry: () => void message.refetch(),
 				})}
 				onCompose={() => setShowCompose(true)}
+				compose={
+					showCompose
+						? {
+								status: send.isPending
+									? "sending"
+									: send.isError
+										? "error"
+										: "ready",
+								onSubmit: (input) => send.mutate(input),
+								onCancel: () => setShowCompose(false),
+							}
+						: undefined
+				}
 			/>
-			{showCompose && (
-				<ComposeFormView
-					status={send.isPending ? "sending" : send.isError ? "error" : "ready"}
-					onSubmit={(input) => send.mutate(input)}
-					onCancel={() => setShowCompose(false)}
-				/>
-			)}
 		</main>
 	);
 }

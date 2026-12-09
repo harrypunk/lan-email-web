@@ -1,10 +1,10 @@
 import { Archive, Folder, Inbox, Send, SquarePen, Trash2 } from "lucide-react";
-import type { FolderListViewProps } from "#/components/mailbox/FolderListView";
 import { Button } from "#/components/ui/button";
 import { RefreshButton } from "#/components/ui/refresh-button";
 import { RetryButton } from "#/components/ui/retry-button";
 import { Spinner } from "#/components/ui/spinner";
 import { cn } from "#/lib/utils";
+import type { FolderListViewProps } from "./webmail-model";
 
 export interface FolderRailViewProps {
 	accountEmail: string;

@@ -9,9 +9,9 @@ describe("HeaderView", () => {
 	test("renders semantic links and independent session/theme state", async () => {
 		const onThemeToggle = vi.fn();
 		render(
-			<MemoryRouter currentPath="/about">
+			<MemoryRouter currentPath="/accounts">
 				<HeaderView
-					currentPath="/about"
+					currentPath="/accounts"
 					session={{ state: "signed-out" }}
 					themeMode="auto"
 					onThemeToggle={onThemeToggle}
@@ -27,13 +27,12 @@ describe("HeaderView", () => {
 			"href",
 			"/accounts",
 		);
-		expect(screen.getByRole("link", { name: "Overview" })).not.toHaveAttribute(
-			"aria-current",
-		);
-		expect(screen.getByRole("link", { name: "Architecture" })).toHaveAttribute(
+		expect(screen.getByRole("link", { name: "Accounts" })).toHaveAttribute(
 			"aria-current",
 			"page",
 		);
+		expect(screen.queryByRole("link", { name: "Overview" })).toBeNull();
+		expect(screen.queryByRole("link", { name: "Architecture" })).toBeNull();
 		expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute(
 			"href",
 			"/auth/login",
@@ -60,8 +59,10 @@ describe("HeaderView", () => {
 			</RouterContextProvider>,
 		);
 
-		await userEvent.click(screen.getByRole("link", { name: "Architecture" }));
-		await waitFor(() => expect(router.state.location.pathname).toBe("/about"));
+		await userEvent.click(screen.getByRole("link", { name: "Accounts" }));
+		await waitFor(() =>
+			expect(router.state.location.pathname).toBe("/accounts"),
+		);
 		expect(window.location.pathname).toBe("/");
 	});
 });

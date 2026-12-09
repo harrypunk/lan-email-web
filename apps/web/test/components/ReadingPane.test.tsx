@@ -1,7 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, test, vi } from "vitest";
-import { MessageReaderView } from "#/components/mailbox/MessageReaderView";
+import { ReadingPane } from "#/components/webmail/ReadingPane";
+import type { MessageReaderViewProps } from "#/components/webmail/webmail-model";
 
 const message = {
 	uid: 42,
@@ -13,33 +14,36 @@ const message = {
 	text: "<strong>This remains text, not HTML.</strong>",
 };
 
-describe("MessageReaderView", () => {
+function renderReader(reader: MessageReaderViewProps) {
+	return render(
+		<ReadingPane
+			reader={reader}
+			readerOpen={reader.status !== "ready" || reader.message !== null}
+		/>,
+	);
+}
+
+describe("ReadingPane", () => {
 	test("announces loading", () => {
-		render(<MessageReaderView status="loading" onClose={() => {}} />);
+		renderReader({ status: "loading", onClose: () => {} });
 		expect(screen.getByRole("status")).toHaveTextContent("Loading message");
 	});
 
 	test("invokes retry after a read error", async () => {
 		const onRetry = vi.fn();
-		render(
-			<MessageReaderView status="error" onClose={() => {}} onRetry={onRetry} />,
-		);
+		renderReader({ status: "error", onClose: () => {}, onRetry });
 		await userEvent.click(screen.getByRole("button", { name: "Retry" }));
 		expect(onRetry).toHaveBeenCalledTimes(1);
 	});
 
 	test("shows an empty reader when no message is selected", () => {
-		render(
-			<MessageReaderView status="ready" message={null} onClose={() => {}} />,
-		);
-		expect(screen.getByText(/Select a message to read/)).toBeInTheDocument();
+		renderReader({ status: "ready", message: null, onClose: () => {} });
+		expect(screen.getByText("Select a message to read.")).toBeInTheDocument();
 	});
 
 	test("renders text without creating HTML and invokes close", async () => {
 		const onClose = vi.fn();
-		const { container } = render(
-			<MessageReaderView status="ready" message={message} onClose={onClose} />,
-		);
+		const { container } = renderReader({ status: "ready", message, onClose });
 
 		expect(screen.getByText(message.text)).toBeInTheDocument();
 		expect(container.querySelector("strong")).toBeNull();

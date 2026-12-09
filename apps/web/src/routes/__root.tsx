@@ -42,26 +42,32 @@ export const Route = createRootRoute({
 
 function RootComponent() {
 	const [queryClient] = useState(() => new QueryClient());
-	const isHome = useRouterState({
-		select: (state) => state.location.pathname === "/",
+	const currentPath = useRouterState({
+		select: (state) => state.location.pathname,
 	});
+	const isHome = currentPath === "/";
+	const isMailbox = currentPath.startsWith("/mailbox/");
 
 	return (
 		<QueryClientProvider client={queryClient}>
-			{!isHome && <Header />}
-			<Outlet />
-			{!isHome && <Footer />}
-			<TanStackDevtools
-				config={{
-					position: "bottom-right",
-				}}
-				plugins={[
-					{
-						name: "Tanstack Router",
-						render: <TanStackRouterDevtoolsPanel />,
-					},
-				]}
-			/>
+			<div className={isMailbox ? "flex h-dvh min-h-0 flex-col" : undefined}>
+				{!isHome && <Header />}
+				<div className={isMailbox ? "min-h-0 flex-1" : "contents"}>
+					<Outlet />
+				</div>
+				{!isHome && !isMailbox && <Footer />}
+				<TanStackDevtools
+					config={{
+						position: "bottom-right",
+					}}
+					plugins={[
+						{
+							name: "Tanstack Router",
+							render: <TanStackRouterDevtoolsPanel />,
+						},
+					]}
+				/>
+			</div>
 		</QueryClientProvider>
 	);
 }

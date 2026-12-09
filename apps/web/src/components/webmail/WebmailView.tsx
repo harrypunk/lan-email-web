@@ -1,9 +1,13 @@
-import type { FolderListViewProps } from "#/components/mailbox/FolderListView";
-import type { MessageListViewProps } from "#/components/mailbox/MessageListView";
-import type { MessageReaderViewProps } from "#/components/mailbox/MessageReaderView";
+import type { ComposeFormViewProps } from "./ComposeFormView";
+import { ComposeFormView } from "./ComposeFormView";
 import { FolderRailView } from "./FolderRailView";
 import { MessageListPane } from "./MessageListPane";
 import { ReadingPane } from "./ReadingPane";
+import type {
+	FolderListViewProps,
+	MessageListViewProps,
+	MessageReaderViewProps,
+} from "./webmail-model";
 
 export interface WebmailViewProps {
 	accountEmail: string;
@@ -11,6 +15,7 @@ export interface WebmailViewProps {
 	messages: MessageListViewProps;
 	reader: MessageReaderViewProps;
 	onCompose: () => void;
+	compose?: ComposeFormViewProps;
 }
 
 export function WebmailView({
@@ -19,12 +24,16 @@ export function WebmailView({
 	messages,
 	reader,
 	onCompose,
+	compose,
 }: WebmailViewProps) {
-	const readerOpen = reader.status !== "ready" || reader.message !== null;
+	const readerOpen =
+		compose !== undefined ||
+		reader.status !== "ready" ||
+		reader.message !== null;
 	return (
 		<section
 			aria-label={`Webmail for ${accountEmail}`}
-			className="flex h-dvh w-full min-w-0 flex-col overflow-hidden"
+			className="flex h-full w-full min-w-0 flex-col overflow-hidden"
 		>
 			<div className="flex min-h-0 min-w-0 flex-1 flex-col lg:flex-row">
 				<FolderRailView
@@ -38,7 +47,19 @@ export function WebmailView({
 					folderName={folderName(folders, messages)}
 					readerOpen={readerOpen}
 				/>
-				<ReadingPane reader={reader} readerOpen={readerOpen} />
+				{compose === undefined ? (
+					<ReadingPane reader={reader} readerOpen={readerOpen} />
+				) : (
+					<section
+						aria-label="Compose message"
+						className="min-h-0 min-w-0 flex-1 overflow-y-auto bg-[var(--bg-base)]"
+					>
+						<ComposeFormView
+							{...compose}
+							className="min-h-full rounded-none border-0 bg-none shadow-none backdrop-blur-none sm:p-6"
+						/>
+					</section>
+				)}
 			</div>
 		</section>
 	);

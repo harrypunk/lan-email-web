@@ -62,6 +62,13 @@ const message = {
 const meta = preview.type<{ args: WebmailViewProps }>().meta({
 	title: "Webmail/Workspace",
 	parameters: { layout: "fullscreen" },
+	decorators: [
+		(Story) => (
+			<div className="h-dvh">
+				<Story />
+			</div>
+		),
+	],
 	render: (args) => <WebmailView {...args} />,
 	args: {
 		accountEmail: "person@example.test",
@@ -91,6 +98,12 @@ const meta = preview.type<{ args: WebmailViewProps }>().meta({
 });
 
 export const Reading = meta.story({});
+
+export const Compose = meta.story({
+	args: {
+		compose: { status: "ready", onSubmit: fn(), onCancel: fn() },
+	},
+});
 
 export const Empty = meta.story({
 	args: {

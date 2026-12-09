@@ -1,8 +1,11 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, test, vi } from "vitest";
-import type { MessageActionHandler } from "#/components/mailbox/MessageListView";
-import { MessageListView } from "#/components/mailbox/MessageListView";
+import { MessageListPane } from "#/components/webmail/MessageListPane";
+import type {
+	MessageActionHandler,
+	MessageListViewProps,
+} from "#/components/webmail/webmail-model";
 
 const page = {
 	folder: "INBOX",
@@ -30,31 +33,39 @@ const page = {
 	],
 };
 
-describe("MessageListView", () => {
+function renderMessages(messages: MessageListViewProps) {
+	return render(
+		<MessageListPane
+			messages={messages}
+			folderName="Inbox"
+			readerOpen={false}
+		/>,
+	);
+}
+
+describe("MessageListPane", () => {
 	test("announces loading", () => {
-		render(<MessageListView status="loading" onRefresh={() => {}} />);
+		renderMessages({ status: "loading", onRefresh: () => {} });
 		expect(screen.getByRole("status")).toHaveTextContent("Loading messages");
 	});
 
 	test("invokes refresh after an error", async () => {
 		const onRefresh = vi.fn();
-		render(<MessageListView status="error" onRefresh={onRefresh} />);
+		renderMessages({ status: "error", onRefresh });
 		await userEvent.click(screen.getByRole("button", { name: "Try again" }));
 		expect(onRefresh).toHaveBeenCalledTimes(1);
 	});
 
 	test("renders an empty page with pagination disabled", () => {
-		render(
-			<MessageListView
-				status="ready"
-				page={{ ...page, total: 0, hasMore: false, messages: [] }}
-				selectedUid={null}
-				onRefresh={() => {}}
-				onSelect={() => {}}
-				onPage={() => {}}
-			/>,
-		);
-		expect(screen.getByText("No messages on this page.")).toBeInTheDocument();
+		renderMessages({
+			status: "ready",
+			page: { ...page, total: 0, hasMore: false, messages: [] },
+			selectedUid: null,
+			onRefresh: () => {},
+			onSelect: () => {},
+			onPage: () => {},
+		});
+		expect(screen.getByText("No messages.")).toBeInTheDocument();
 		expect(
 			screen.getByRole("button", { name: "Previous messages" }),
 		).toBeDisabled();
@@ -73,16 +84,14 @@ describe("MessageListView", () => {
 			offsets.push(event.currentTarget.value);
 		};
 		const onRefresh = vi.fn();
-		render(
-			<MessageListView
-				status="ready"
-				page={page}
-				selectedUid={42}
-				onRefresh={onRefresh}
-				onSelect={onSelect}
-				onPage={onPage}
-			/>,
-		);
+		renderMessages({
+			status: "ready",
+			page,
+			selectedUid: 42,
+			onRefresh,
+			onSelect,
+			onPage,
+		});
 
 		expect(
 			screen.getByRole("button", { name: /Welcome to LAN Mail/ }),

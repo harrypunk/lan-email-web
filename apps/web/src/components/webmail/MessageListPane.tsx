@@ -1,12 +1,12 @@
 import type { MailMessageSummary } from "@lan-mail/email-core";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
-import type { MessageListViewProps } from "#/components/mailbox/MessageListView";
 import { Button } from "#/components/ui/button";
 import { RefreshButton } from "#/components/ui/refresh-button";
 import { RetryButton } from "#/components/ui/retry-button";
 import { Spinner } from "#/components/ui/spinner";
 import { cn } from "#/lib/utils";
+import type { MessageListViewProps } from "./webmail-model";
 
 export interface MessageListPaneProps {
 	messages: MessageListViewProps;

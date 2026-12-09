@@ -5,7 +5,7 @@ import { headerNavigation } from "./header-model";
 
 export function HeaderNavigation({ currentPath }: { currentPath: string }) {
 	return (
-		<div className="order-3 flex w-full flex-wrap items-center gap-x-4 gap-y-1 pb-1 text-sm font-semibold sm:order-none sm:w-auto sm:flex-nowrap sm:pb-0">
+		<div className="flex items-center gap-4 text-sm font-semibold">
 			{headerNavigation.map((link) => (
 				<HeaderNavigationLink
 					key={link.path}

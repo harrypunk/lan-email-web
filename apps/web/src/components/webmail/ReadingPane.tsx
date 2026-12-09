@@ -1,10 +1,10 @@
 import type { MailMessageDetail } from "@lan-mail/email-core";
 import { Mail, X } from "lucide-react";
-import type { MessageReaderViewProps } from "#/components/mailbox/MessageReaderView";
 import { Button } from "#/components/ui/button";
 import { RetryButton } from "#/components/ui/retry-button";
 import { Spinner } from "#/components/ui/spinner";
 import { cn } from "#/lib/utils";
+import type { MessageReaderViewProps } from "./webmail-model";
 
 export interface ReadingPaneProps {
 	reader: MessageReaderViewProps;

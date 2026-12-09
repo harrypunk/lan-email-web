@@ -3,7 +3,7 @@ import preview from "#storybook/preview";
 import { ComposeFormView } from "./ComposeFormView";
 
 const meta = preview.meta({
-	title: "Mailbox/ComposeForm",
+	title: "Webmail/ComposeForm",
 	component: ComposeFormView,
 	parameters: { layout: "fullscreen" },
 	args: {

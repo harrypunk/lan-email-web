@@ -63,7 +63,7 @@ describe("WebmailView", () => {
 
 		expect(
 			screen.getByRole("region", { name: "Webmail for person@example.test" }),
-		).toHaveClass("flex", "h-dvh", "w-full", "overflow-hidden");
+		).toHaveClass("flex", "h-full", "w-full", "overflow-hidden");
 		expect(
 			screen.getByRole("complementary", {
 				name: "Account person@example.test",
@@ -160,6 +160,33 @@ describe("WebmailView", () => {
 			screen.getByRole("button", { name: "Close message" }),
 		);
 		expect(onClose).toHaveBeenCalledTimes(1);
+	});
+
+	test("presents compose in the reading pane without losing its callbacks", async () => {
+		const onCancel = vi.fn();
+		render(
+			<WebmailView
+				{...createProps({
+					compose: { status: "ready", onSubmit: () => {}, onCancel },
+				})}
+			/>,
+		);
+
+		expect(
+			screen.getByRole("region", { name: "Compose message" }),
+		).toBeInTheDocument();
+		expect(
+			screen.getByRole("form", { name: "New message" }),
+		).toBeInTheDocument();
+		expect(screen.getByRole("region", { name: "Message list" })).toHaveClass(
+			"hidden",
+			"lg:flex",
+		);
+
+		await userEvent.click(
+			screen.getByRole("button", { name: "Cancel compose" }),
+		);
+		expect(onCancel).toHaveBeenCalledTimes(1);
 	});
 
 	test("keeps retry actions available for pane failures", async () => {

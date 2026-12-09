@@ -1,8 +1,11 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, test, vi } from "vitest";
-import type { FolderActionHandler } from "#/components/mailbox/FolderListView";
-import { FolderListView } from "#/components/mailbox/FolderListView";
+import { FolderRailView } from "#/components/webmail/FolderRailView";
+import type {
+	FolderActionHandler,
+	FolderListViewProps,
+} from "#/components/webmail/webmail-model";
 
 const folders = [
 	{
@@ -21,31 +24,40 @@ const folders = [
 	},
 ];
 
-describe("FolderListView", () => {
+function renderFolders(props: FolderListViewProps) {
+	return render(
+		<FolderRailView
+			accountEmail="person@example.test"
+			folders={props}
+			onCompose={() => {}}
+			readerOpen={false}
+		/>,
+	);
+}
+
+describe("FolderRailView", () => {
 	test("announces loading", () => {
-		render(<FolderListView status="loading" onRefresh={() => {}} />);
+		renderFolders({ status: "loading", onRefresh: () => {} });
 		expect(screen.getByRole("status")).toHaveTextContent("Loading folders");
 	});
 
 	test("invokes refresh after an error", async () => {
 		const onRefresh = vi.fn();
-		render(<FolderListView status="error" onRefresh={onRefresh} />);
+		renderFolders({ status: "error", onRefresh });
 
 		await userEvent.click(screen.getByRole("button", { name: "Try again" }));
 		expect(onRefresh).toHaveBeenCalledTimes(1);
 	});
 
 	test("renders an empty folder state", () => {
-		render(
-			<FolderListView
-				status="ready"
-				folders={[]}
-				activeFolder={null}
-				onRefresh={() => {}}
-				onSelect={() => {}}
-			/>,
-		);
-		expect(screen.getByText(/No folders are available/)).toBeInTheDocument();
+		renderFolders({
+			status: "ready",
+			folders: [],
+			activeFolder: null,
+			onRefresh: () => {},
+			onSelect: () => {},
+		});
+		expect(screen.getByText("No folders.")).toBeInTheDocument();
 	});
 
 	test("emits folder selection and refresh actions", async () => {
@@ -54,15 +66,13 @@ describe("FolderListView", () => {
 			selected.push(event.currentTarget.value);
 		};
 		const onRefresh = vi.fn();
-		render(
-			<FolderListView
-				status="ready"
-				folders={folders}
-				activeFolder="INBOX"
-				onRefresh={onRefresh}
-				onSelect={onSelect}
-			/>,
-		);
+		renderFolders({
+			status: "ready",
+			folders,
+			activeFolder: "INBOX",
+			onRefresh,
+			onSelect,
+		});
 
 		expect(screen.getByRole("button", { name: "Inbox" })).toHaveAttribute(
 			"aria-pressed",
