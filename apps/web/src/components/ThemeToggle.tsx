@@ -1,18 +1,6 @@
 import { useEffect, useState } from "react";
-import { Button } from "./ui/button";
-
-type ThemeMode = "light" | "dark" | "auto";
-
-const nextModes: Record<ThemeMode, ThemeMode> = {
-	light: "dark",
-	dark: "auto",
-	auto: "light",
-};
-const modeLabels: Record<ThemeMode, string> = {
-	light: "Light",
-	dark: "Dark",
-	auto: "Auto",
-};
+import type { ThemeMode } from "./ThemeToggleView";
+import { nextThemeModes, ThemeToggleView } from "./ThemeToggleView";
 
 function getInitialMode(): ThemeMode {
 	if (typeof window === "undefined") {
@@ -67,24 +55,11 @@ export default function ThemeToggle() {
 	}, [mode]);
 
 	function toggleMode() {
-		const nextMode = nextModes[mode];
+		const nextMode = nextThemeModes[mode];
 		setMode(nextMode);
 		applyThemeMode(nextMode);
 		window.localStorage.setItem("theme", nextMode);
 	}
 
-	const label = `Theme mode: ${mode}. Click to switch to ${nextModes[mode]} mode.`;
-
-	return (
-		<Button
-			type="button"
-			variant="outline"
-			size="sm"
-			onClick={toggleMode}
-			aria-label={label}
-			title={label}
-		>
-			{modeLabels[mode]}
-		</Button>
-	);
+	return <ThemeToggleView mode={mode} onToggle={toggleMode} />;
 }
