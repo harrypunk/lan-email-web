@@ -16,6 +16,7 @@ import { Route as AuthLogoutRouteImport } from './routes/auth/logout'
 import { Route as AuthOidcCallbackRouteImport } from './routes/auth/oidc/callback'
 import { Route as ApiAccountsAccountIdFoldersRouteImport } from './routes/api/accounts/$accountId/folders'
 import { Route as ApiAccountsAccountIdMessagesRouteImport } from './routes/api/accounts/$accountId/messages'
+import { Route as ApiAccountsAccountIdMessagesUidRouteImport } from './routes/api/accounts/$accountId/messages.$uid'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -54,6 +55,12 @@ const ApiAccountsAccountIdMessagesRoute =
     path: '/api/accounts/$accountId/messages',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiAccountsAccountIdMessagesUidRoute =
+  ApiAccountsAccountIdMessagesUidRouteImport.update({
+    id: '/$uid',
+    path: '/$uid',
+    getParentRoute: () => ApiAccountsAccountIdMessagesRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -62,7 +69,8 @@ export interface FileRoutesByFullPath {
   '/auth/logout': typeof AuthLogoutRoute
   '/auth/oidc/callback': typeof AuthOidcCallbackRoute
   '/api/accounts/$accountId/folders': typeof ApiAccountsAccountIdFoldersRoute
-  '/api/accounts/$accountId/messages': typeof ApiAccountsAccountIdMessagesRoute
+  '/api/accounts/$accountId/messages': typeof ApiAccountsAccountIdMessagesRouteWithChildren
+  '/api/accounts/$accountId/messages/$uid': typeof ApiAccountsAccountIdMessagesUidRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -71,7 +79,8 @@ export interface FileRoutesByTo {
   '/auth/logout': typeof AuthLogoutRoute
   '/auth/oidc/callback': typeof AuthOidcCallbackRoute
   '/api/accounts/$accountId/folders': typeof ApiAccountsAccountIdFoldersRoute
-  '/api/accounts/$accountId/messages': typeof ApiAccountsAccountIdMessagesRoute
+  '/api/accounts/$accountId/messages': typeof ApiAccountsAccountIdMessagesRouteWithChildren
+  '/api/accounts/$accountId/messages/$uid': typeof ApiAccountsAccountIdMessagesUidRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -81,7 +90,8 @@ export interface FileRoutesById {
   '/auth/logout': typeof AuthLogoutRoute
   '/auth/oidc/callback': typeof AuthOidcCallbackRoute
   '/api/accounts/$accountId/folders': typeof ApiAccountsAccountIdFoldersRoute
-  '/api/accounts/$accountId/messages': typeof ApiAccountsAccountIdMessagesRoute
+  '/api/accounts/$accountId/messages': typeof ApiAccountsAccountIdMessagesRouteWithChildren
+  '/api/accounts/$accountId/messages/$uid': typeof ApiAccountsAccountIdMessagesUidRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -93,6 +103,7 @@ export interface FileRouteTypes {
     | '/auth/oidc/callback'
     | '/api/accounts/$accountId/folders'
     | '/api/accounts/$accountId/messages'
+    | '/api/accounts/$accountId/messages/$uid'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -102,6 +113,7 @@ export interface FileRouteTypes {
     | '/auth/oidc/callback'
     | '/api/accounts/$accountId/folders'
     | '/api/accounts/$accountId/messages'
+    | '/api/accounts/$accountId/messages/$uid'
   id:
     | '__root__'
     | '/'
@@ -111,6 +123,7 @@ export interface FileRouteTypes {
     | '/auth/oidc/callback'
     | '/api/accounts/$accountId/folders'
     | '/api/accounts/$accountId/messages'
+    | '/api/accounts/$accountId/messages/$uid'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -120,7 +133,7 @@ export interface RootRouteChildren {
   AuthLogoutRoute: typeof AuthLogoutRoute
   AuthOidcCallbackRoute: typeof AuthOidcCallbackRoute
   ApiAccountsAccountIdFoldersRoute: typeof ApiAccountsAccountIdFoldersRoute
-  ApiAccountsAccountIdMessagesRoute: typeof ApiAccountsAccountIdMessagesRoute
+  ApiAccountsAccountIdMessagesRoute: typeof ApiAccountsAccountIdMessagesRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -174,8 +187,29 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAccountsAccountIdMessagesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/accounts/$accountId/messages/$uid': {
+      id: '/api/accounts/$accountId/messages/$uid'
+      path: '/$uid'
+      fullPath: '/api/accounts/$accountId/messages/$uid'
+      preLoaderRoute: typeof ApiAccountsAccountIdMessagesUidRouteImport
+      parentRoute: typeof ApiAccountsAccountIdMessagesRoute
+    }
   }
 }
+
+interface ApiAccountsAccountIdMessagesRouteChildren {
+  ApiAccountsAccountIdMessagesUidRoute: typeof ApiAccountsAccountIdMessagesUidRoute
+}
+
+const ApiAccountsAccountIdMessagesRouteChildren: ApiAccountsAccountIdMessagesRouteChildren =
+  {
+    ApiAccountsAccountIdMessagesUidRoute: ApiAccountsAccountIdMessagesUidRoute,
+  }
+
+const ApiAccountsAccountIdMessagesRouteWithChildren =
+  ApiAccountsAccountIdMessagesRoute._addFileChildren(
+    ApiAccountsAccountIdMessagesRouteChildren,
+  )
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -184,7 +218,8 @@ const rootRouteChildren: RootRouteChildren = {
   AuthLogoutRoute: AuthLogoutRoute,
   AuthOidcCallbackRoute: AuthOidcCallbackRoute,
   ApiAccountsAccountIdFoldersRoute: ApiAccountsAccountIdFoldersRoute,
-  ApiAccountsAccountIdMessagesRoute: ApiAccountsAccountIdMessagesRoute,
+  ApiAccountsAccountIdMessagesRoute:
+    ApiAccountsAccountIdMessagesRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -16,6 +16,11 @@ const httpErrorRules = [
 		code: MailReadErrorCode.InvalidInput,
 		status: 400,
 	},
+	{
+		errorType: MailReadError,
+		code: MailReadErrorCode.MessageTooLarge,
+		status: 422,
+	},
 ] as const;
 
 export async function withHttpErrorBoundary(

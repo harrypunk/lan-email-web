@@ -1,6 +1,11 @@
-import type { MailFolder, MailMessagePage } from "@lan-mail/email-core";
+import type {
+	MailFolder,
+	MailMessageDetail,
+	MailMessagePage,
+} from "@lan-mail/email-core";
 import type {
 	ImapMessagePageQuery,
+	ImapReadQuery,
 	SessionReader,
 } from "@lan-mail/email-core/server";
 import { currentSession } from "@lan-mail/email-core/server";
@@ -16,6 +21,11 @@ export interface MailHandlerService {
 		userId: string,
 		query: ImapMessagePageQuery,
 	): Promise<MailMessagePage>;
+	readMessage(
+		accountId: string,
+		userId: string,
+		query: ImapReadQuery,
+	): Promise<MailMessageDetail | null>;
 }
 
 export function createMailHandlers(
@@ -52,12 +62,36 @@ export function createMailHandlers(
 				return noStoreJson(page);
 			});
 		},
+
+		readMessage(
+			request: Request,
+			accountId: string,
+			uid: string,
+		): Promise<Response> {
+			return withHttpErrorBoundary(async () => {
+				const session = await currentSession(request, sessions);
+				if (session === null) {
+					return new Response(null, { status: 401 });
+				}
+				const folder = readFolder(request);
+				if (folder === null) {
+					return new Response(null, { status: 400 });
+				}
+				const message = await service.readMessage(accountId, session.userId, {
+					folder,
+					uid: Number(uid),
+				});
+				return message === null
+					? new Response(null, { status: 404 })
+					: noStoreJson(message);
+			});
+		},
 	};
 }
 
 function readPageQuery(request: Request): ImapMessagePageQuery | null {
 	const parameters = new URL(request.url).searchParams;
-	const folder = parameters.get("folder");
+	const folder = readFolder(request);
 	if (folder === null) {
 		return null;
 	}
@@ -66,6 +100,10 @@ function readPageQuery(request: Request): ImapMessagePageQuery | null {
 		offset: numberParameter(parameters.get("offset")),
 		limit: numberParameter(parameters.get("limit")),
 	};
+}
+
+function readFolder(request: Request): string | null {
+	return new URL(request.url).searchParams.get("folder");
 }
 
 function numberParameter(value: string | null): number | undefined {

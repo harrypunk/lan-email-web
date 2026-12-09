@@ -29,6 +29,15 @@ const page = {
 	hasMore: false,
 	messages: [],
 };
+const detail = {
+	uid: 42,
+	subject: "Plain text",
+	from: [],
+	receivedAt: null,
+	flags: [],
+	size: 128,
+	text: "Hello",
+};
 
 function service(
 	overrides: Partial<MailHandlerService> = {},
@@ -36,6 +45,7 @@ function service(
 	return {
 		listFolders: () => Promise.resolve([folder]),
 		listMessages: () => Promise.resolve(page),
+		readMessage: () => Promise.resolve(detail),
 		...overrides,
 	};
 }
@@ -204,6 +214,131 @@ describe("mail handlers", () => {
 		const response = await handlers.listMessages(
 			authenticatedRequest("/api/accounts/account-1/messages?folder=INBOX"),
 			"account-1",
+		);
+		expect(response.status).toBe(401);
+		expect(messageAccess).toBe(false);
+	});
+
+	test("reads a plain-text message for the session user", async () => {
+		let received: unknown;
+		const handlers = createMailHandlers(
+			service({
+				readMessage: (accountId, userId, query) => {
+					received = { accountId, userId, query };
+					return Promise.resolve(detail);
+				},
+			}),
+			sessions(),
+		);
+
+		const response = await handlers.readMessage(
+			authenticatedRequest("/api/accounts/account-1/messages/42?folder=INBOX"),
+			"account-1",
+			"42",
+		);
+		expect(received).toEqual({
+			accountId: "account-1",
+			userId: "user-1",
+			query: { folder: "INBOX", uid: 42 },
+		});
+		expect(response.status).toBe(200);
+		expect(response.headers.get("cache-control")).toBe("no-store");
+		expect(await response.json()).toEqual(detail);
+	});
+
+	test("rejects message reads without a folder before mail access", async () => {
+		let messageAccess = false;
+		const handlers = createMailHandlers(
+			service({
+				readMessage: () => {
+					messageAccess = true;
+					return Promise.resolve(detail);
+				},
+			}),
+			sessions(),
+		);
+
+		const response = await handlers.readMessage(
+			authenticatedRequest("/api/accounts/account-1/messages/42"),
+			"account-1",
+			"42",
+		);
+		expect(response.status).toBe(400);
+		expect(messageAccess).toBe(false);
+	});
+
+	test("maps invalid message UIDs to 400", async () => {
+		let receivedUid = 0;
+		const handlers = createMailHandlers(
+			service({
+				readMessage: (_accountId, _userId, query) => {
+					receivedUid = query.uid;
+					return Promise.reject(
+						new MailReadError(MailReadErrorCode.InvalidInput),
+					);
+				},
+			}),
+			sessions(),
+		);
+
+		const response = await handlers.readMessage(
+			authenticatedRequest(
+				"/api/accounts/account-1/messages/invalid?folder=INBOX",
+			),
+			"account-1",
+			"invalid",
+		);
+		expect(Number.isNaN(receivedUid)).toBe(true);
+		expect(response.status).toBe(400);
+	});
+
+	test("returns 404 when the requested message is absent", async () => {
+		const handlers = createMailHandlers(
+			service({ readMessage: () => Promise.resolve(null) }),
+			sessions(),
+		);
+
+		const response = await handlers.readMessage(
+			authenticatedRequest("/api/accounts/account-1/messages/42?folder=INBOX"),
+			"account-1",
+			"42",
+		);
+		expect(response.status).toBe(404);
+	});
+
+	test("maps bounded-read overflow to 422", async () => {
+		const handlers = createMailHandlers(
+			service({
+				readMessage: () =>
+					Promise.reject(new MailReadError(MailReadErrorCode.MessageTooLarge)),
+			}),
+			sessions(),
+		);
+
+		const response = await handlers.readMessage(
+			authenticatedRequest("/api/accounts/account-1/messages/42?folder=INBOX"),
+			"account-1",
+			"42",
+		);
+		expect(response.status).toBe(422);
+	});
+
+	test("rejects an inactive session before reading a message", async () => {
+		let messageAccess = false;
+		const handlers = createMailHandlers(
+			service({
+				readMessage: () => {
+					messageAccess = true;
+					return Promise.resolve(detail);
+				},
+			}),
+			sessions(null),
+		);
+
+		const response = await handlers.readMessage(
+			authenticatedRequest("/api/accounts/account-1/messages/42?folder=INBOX"),
+			"account-1",
+			"42",
 		);
 		expect(response.status).toBe(401);
 		expect(messageAccess).toBe(false);
