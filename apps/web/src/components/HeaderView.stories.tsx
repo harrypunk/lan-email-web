@@ -1,8 +1,7 @@
 import { fn } from "storybook/test";
 import preview from "../../.storybook/preview";
 import { HeaderView } from "./HeaderView";
-import { SessionControlsView } from "./SessionControlsView";
-import { ThemeToggleView } from "./ThemeToggleView";
+import { themeModes } from "./ThemeToggleView";
 
 const meta = preview.meta({
 	title: "Layout/Header",
@@ -10,11 +9,13 @@ const meta = preview.meta({
 	parameters: { layout: "fullscreen" },
 	args: {
 		currentPath: "/",
-		sessionControls: <SessionControlsView state="signed-out" />,
-		themeToggle: <ThemeToggleView mode="auto" onToggle={fn()} />,
+		session: { state: "signed-out" },
+		themeMode: "auto",
+		onThemeToggle: fn(),
 	},
 	argTypes: {
 		currentPath: { control: "radio", options: ["/", "/about"] },
+		themeMode: { control: "radio", options: themeModes },
 	},
 });
 

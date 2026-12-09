@@ -1,18 +1,20 @@
 import { RouterContextProvider } from "@tanstack/react-router";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { HeaderView } from "../../src/components/HeaderView";
 import { createStoryRouter, MemoryRouter } from "../router";
 
 describe("HeaderView", () => {
-	test("renders semantic links, active route, and independent control slots", () => {
+	test("renders semantic links and independent session/theme state", async () => {
+		const onThemeToggle = vi.fn();
 		render(
 			<MemoryRouter currentPath="/about">
 				<HeaderView
 					currentPath="/about"
-					sessionControls={<span>Mock session controls</span>}
-					themeToggle={<span>Mock theme controls</span>}
+					session={{ state: "signed-out" }}
+					themeMode="auto"
+					onThemeToggle={onThemeToggle}
 				/>
 			</MemoryRouter>,
 		);
@@ -28,15 +30,29 @@ describe("HeaderView", () => {
 			"aria-current",
 			"page",
 		);
-		expect(screen.getByText("Mock session controls")).toBeInTheDocument();
-		expect(screen.getByText("Mock theme controls")).toBeInTheDocument();
+		expect(screen.getByRole("link", { name: "Sign in" })).toHaveAttribute(
+			"href",
+			"/auth/login",
+		);
+
+		await userEvent.click(
+			screen.getByRole("button", {
+				name: "Theme mode: auto. Click to switch to light mode.",
+			}),
+		);
+		expect(onThemeToggle).toHaveBeenCalledTimes(1);
 	});
 
 	test("navigates with memory history without changing the browser URL", async () => {
 		const router = createStoryRouter();
 		render(
 			<RouterContextProvider router={router}>
-				<HeaderView currentPath="/" sessionControls={null} themeToggle={null} />
+				<HeaderView
+					currentPath="/"
+					session={{ state: "signed-out" }}
+					themeMode="auto"
+					onThemeToggle={() => {}}
+				/>
 			</RouterContextProvider>,
 		);
 

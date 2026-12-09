@@ -31,7 +31,7 @@ function applyThemeMode(mode: ThemeMode) {
 	document.documentElement.style.colorScheme = resolved;
 }
 
-export default function ThemeToggle() {
+export function useThemeToggleProps() {
 	const [mode, setMode] = useState<ThemeMode>("auto");
 
 	useEffect(() => {
@@ -61,5 +61,10 @@ export default function ThemeToggle() {
 		window.localStorage.setItem("theme", nextMode);
 	}
 
-	return <ThemeToggleView mode={mode} onToggle={toggleMode} />;
+	return { mode, onToggle: toggleMode };
+}
+
+export default function ThemeToggle() {
+	const props = useThemeToggleProps();
+	return <ThemeToggleView mode={props.mode} onToggle={props.onToggle} />;
 }

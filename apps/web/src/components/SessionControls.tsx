@@ -2,9 +2,10 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { HttpRequestError } from "../lib/http";
 import { SESSION_QUERY_KEY, useSession } from "../lib/session";
+import type { SessionControlsViewProps } from "./SessionControlsView";
 import { SessionControlsView } from "./SessionControlsView";
 
-export default function SessionControls() {
+export function useSessionControlsProps(): SessionControlsViewProps {
 	const session = useSession();
 	const queryClient = useQueryClient();
 	const navigate = useNavigate();
@@ -26,26 +27,26 @@ export default function SessionControls() {
 	});
 
 	if (session.isPending) {
-		return <SessionControlsView state="loading" />;
+		return { state: "loading" };
 	}
 	if (session.isError) {
-		return (
-			<SessionControlsView
-				state="error"
-				onRetry={() => void session.refetch()}
-			/>
-		);
+		return {
+			state: "error",
+			onRetry: () => void session.refetch(),
+		};
 	}
 	if (session.data === null) {
-		return <SessionControlsView state="signed-out" />;
+		return { state: "signed-out" };
 	}
-	return (
-		<SessionControlsView
-			state="signed-in"
-			user={session.data}
-			isLoggingOut={logout.isPending}
-			hasLogoutError={logout.isError}
-			onLogout={() => logout.mutate()}
-		/>
-	);
+	return {
+		state: "signed-in",
+		user: session.data,
+		isLoggingOut: logout.isPending,
+		hasLogoutError: logout.isError,
+		onLogout: () => logout.mutate(),
+	};
+}
+
+export default function SessionControls() {
+	return <SessionControlsView {...useSessionControlsProps()} />;
 }
