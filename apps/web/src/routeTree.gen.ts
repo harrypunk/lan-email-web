@@ -15,6 +15,7 @@ import { Route as AuthLoginRouteImport } from './routes/auth/login'
 import { Route as AuthLogoutRouteImport } from './routes/auth/logout'
 import { Route as AuthOidcCallbackRouteImport } from './routes/auth/oidc/callback'
 import { Route as ApiAccountsAccountIdFoldersRouteImport } from './routes/api/accounts/$accountId/folders'
+import { Route as ApiAccountsAccountIdMessagesRouteImport } from './routes/api/accounts/$accountId/messages'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -47,6 +48,12 @@ const ApiAccountsAccountIdFoldersRoute =
     path: '/api/accounts/$accountId/folders',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiAccountsAccountIdMessagesRoute =
+  ApiAccountsAccountIdMessagesRouteImport.update({
+    id: '/api/accounts/$accountId/messages',
+    path: '/api/accounts/$accountId/messages',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -55,6 +62,7 @@ export interface FileRoutesByFullPath {
   '/auth/logout': typeof AuthLogoutRoute
   '/auth/oidc/callback': typeof AuthOidcCallbackRoute
   '/api/accounts/$accountId/folders': typeof ApiAccountsAccountIdFoldersRoute
+  '/api/accounts/$accountId/messages': typeof ApiAccountsAccountIdMessagesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -63,6 +71,7 @@ export interface FileRoutesByTo {
   '/auth/logout': typeof AuthLogoutRoute
   '/auth/oidc/callback': typeof AuthOidcCallbackRoute
   '/api/accounts/$accountId/folders': typeof ApiAccountsAccountIdFoldersRoute
+  '/api/accounts/$accountId/messages': typeof ApiAccountsAccountIdMessagesRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -72,6 +81,7 @@ export interface FileRoutesById {
   '/auth/logout': typeof AuthLogoutRoute
   '/auth/oidc/callback': typeof AuthOidcCallbackRoute
   '/api/accounts/$accountId/folders': typeof ApiAccountsAccountIdFoldersRoute
+  '/api/accounts/$accountId/messages': typeof ApiAccountsAccountIdMessagesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -82,6 +92,7 @@ export interface FileRouteTypes {
     | '/auth/logout'
     | '/auth/oidc/callback'
     | '/api/accounts/$accountId/folders'
+    | '/api/accounts/$accountId/messages'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -90,6 +101,7 @@ export interface FileRouteTypes {
     | '/auth/logout'
     | '/auth/oidc/callback'
     | '/api/accounts/$accountId/folders'
+    | '/api/accounts/$accountId/messages'
   id:
     | '__root__'
     | '/'
@@ -98,6 +110,7 @@ export interface FileRouteTypes {
     | '/auth/logout'
     | '/auth/oidc/callback'
     | '/api/accounts/$accountId/folders'
+    | '/api/accounts/$accountId/messages'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -107,6 +120,7 @@ export interface RootRouteChildren {
   AuthLogoutRoute: typeof AuthLogoutRoute
   AuthOidcCallbackRoute: typeof AuthOidcCallbackRoute
   ApiAccountsAccountIdFoldersRoute: typeof ApiAccountsAccountIdFoldersRoute
+  ApiAccountsAccountIdMessagesRoute: typeof ApiAccountsAccountIdMessagesRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -153,6 +167,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAccountsAccountIdFoldersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/accounts/$accountId/messages': {
+      id: '/api/accounts/$accountId/messages'
+      path: '/api/accounts/$accountId/messages'
+      fullPath: '/api/accounts/$accountId/messages'
+      preLoaderRoute: typeof ApiAccountsAccountIdMessagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -163,6 +184,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthLogoutRoute: AuthLogoutRoute,
   AuthOidcCallbackRoute: AuthOidcCallbackRoute,
   ApiAccountsAccountIdFoldersRoute: ApiAccountsAccountIdFoldersRoute,
+  ApiAccountsAccountIdMessagesRoute: ApiAccountsAccountIdMessagesRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

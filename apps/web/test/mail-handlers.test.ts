@@ -3,6 +3,8 @@ import type { SessionReader, StoredSession } from "@lan-mail/email-core/server";
 import {
 	AccountOperationError,
 	AccountOperationErrorCode,
+	MailReadError,
+	MailReadErrorCode,
 } from "@lan-mail/email-core/server";
 import type { MailHandlerService } from "#/server/mail-handlers";
 import { createMailHandlers } from "#/server/mail-handlers";
@@ -19,12 +21,21 @@ const folder = {
 	delimiter: "/",
 	subscribed: true,
 };
+const page = {
+	folder: "INBOX",
+	total: 0,
+	offset: 0,
+	limit: 50,
+	hasMore: false,
+	messages: [],
+};
 
 function service(
 	overrides: Partial<MailHandlerService> = {},
 ): MailHandlerService {
 	return {
 		listFolders: () => Promise.resolve([folder]),
+		listMessages: () => Promise.resolve(page),
 		...overrides,
 	};
 }
@@ -35,8 +46,10 @@ function sessions(
 	return { findActive: () => Promise.resolve(session) };
 }
 
-function authenticatedRequest(): Request {
-	return new Request("https://mail.test/api/accounts/account-1/folders", {
+function authenticatedRequest(
+	path = "/api/accounts/account-1/folders",
+): Request {
+	return new Request(`https://mail.test${path}`, {
 		headers: { cookie: `__Host-lan_mail_session=${"a".repeat(43)}` },
 	});
 }
@@ -102,6 +115,98 @@ describe("mail handlers", () => {
 		expect(response.status).toBe(200);
 		expect(response.headers.get("cache-control")).toBe("no-store");
 		expect(await response.json()).toEqual({ folders: [folder] });
+	});
+
+	test("returns a message page for the session user", async () => {
+		let received: unknown;
+		const handlers = createMailHandlers(
+			service({
+				listMessages: (accountId, userId, query) => {
+					received = { accountId, userId, query };
+					return Promise.resolve(page);
+				},
+			}),
+			sessions(),
+		);
+
+		const response = await handlers.listMessages(
+			authenticatedRequest(
+				"/api/accounts/account-1/messages?folder=INBOX&offset=10&limit=25",
+			),
+			"account-1",
+		);
+		expect(received).toEqual({
+			accountId: "account-1",
+			userId: "user-1",
+			query: { folder: "INBOX", offset: 10, limit: 25 },
+		});
+		expect(response.status).toBe(200);
+		expect(response.headers.get("cache-control")).toBe("no-store");
+		expect(await response.json()).toEqual(page);
+	});
+
+	test("rejects a message query without a folder before mail access", async () => {
+		let messageAccess = false;
+		const handlers = createMailHandlers(
+			service({
+				listMessages: () => {
+					messageAccess = true;
+					return Promise.resolve(page);
+				},
+			}),
+			sessions(),
+		);
+
+		const response = await handlers.listMessages(
+			authenticatedRequest("/api/accounts/account-1/messages"),
+			"account-1",
+		);
+		expect(response.status).toBe(400);
+		expect(messageAccess).toBe(false);
+	});
+
+	test("maps invalid message pagination to 400", async () => {
+		let receivedLimit: number | undefined;
+		const handlers = createMailHandlers(
+			service({
+				listMessages: (_accountId, _userId, query) => {
+					receivedLimit = query.limit;
+					return Promise.reject(
+						new MailReadError(MailReadErrorCode.InvalidInput),
+					);
+				},
+			}),
+			sessions(),
+		);
+
+		const response = await handlers.listMessages(
+			authenticatedRequest(
+				"/api/accounts/account-1/messages?folder=INBOX&limit=invalid",
+			),
+			"account-1",
+		);
+		expect(Number.isNaN(receivedLimit)).toBe(true);
+		expect(response.status).toBe(400);
+	});
+
+	test("rejects an inactive session before message access", async () => {
+		let messageAccess = false;
+		const handlers = createMailHandlers(
+			service({
+				listMessages: () => {
+					messageAccess = true;
+					return Promise.resolve(page);
+				},
+			}),
+			sessions(null),
+		);
+
+		const response = await handlers.listMessages(
+			authenticatedRequest("/api/accounts/account-1/messages?folder=INBOX"),
+			"account-1",
+		);
+		expect(response.status).toBe(401);
+		expect(messageAccess).toBe(false);
 	});
 
 	test("maps an inaccessible account to 404", async () => {

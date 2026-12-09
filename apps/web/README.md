@@ -23,9 +23,11 @@ Bun server modules and must never enter browser bundles.
 callback cookie creation, and logout deletion/clearing. The handlers are tested with
 a fake identity service; environment/database wiring and route files are separate.
 
-`createMailHandlers()` provides a session-required folder-listing boundary around
-`AccountMailService`. Missing or inactive sessions return 401, inaccessible accounts
-return 404, and successful folder responses use `Cache-Control: no-store`.
+`createMailHandlers()` provides session-required folder and message-page boundaries
+around `AccountMailService`. Missing or inactive sessions return 401, inaccessible
+accounts return 404, and invalid message queries return 400. Message pages accept
+`folder`, optional `offset`, and optional `limit`. Successful responses use
+`Cache-Control: no-store`.
 `withHttpErrorBoundary()` is the single web-level rejection-to-response translation;
 other operational failures rethrow unchanged rather than becoming a misleading 404.
 Core services remain HTTP-agnostic.
@@ -60,4 +62,5 @@ GET  /auth/login
 GET  /auth/oidc/callback
 POST /auth/logout
 GET  /api/accounts/:accountId/folders
+GET  /api/accounts/:accountId/messages?folder=INBOX&offset=0&limit=50
 ```

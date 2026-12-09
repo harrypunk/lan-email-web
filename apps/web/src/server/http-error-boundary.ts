@@ -1,6 +1,8 @@
 import {
 	AccountOperationError,
 	AccountOperationErrorCode,
+	MailReadError,
+	MailReadErrorCode,
 } from "@lan-mail/email-core/server";
 
 export async function withHttpErrorBoundary(
@@ -14,6 +16,12 @@ export async function withHttpErrorBoundary(
 			error.code === AccountOperationErrorCode.AccountNotOwned
 		) {
 			return new Response(null, { status: 404 });
+		}
+		if (
+			error instanceof MailReadError &&
+			error.code === MailReadErrorCode.InvalidInput
+		) {
+			return new Response(null, { status: 400 });
 		}
 		throw error;
 	}
