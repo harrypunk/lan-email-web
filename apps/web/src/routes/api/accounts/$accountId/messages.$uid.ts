@@ -1,11 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { getMailHandlers } from "#/server/mail-services";
+import { requireApplication } from "#/server/application-context";
 
 export const Route = createFileRoute("/api/accounts/$accountId/messages/$uid")({
 	server: {
 		handlers: {
-			GET: async ({ request, params }) =>
-				getMailHandlers().readMessage(request, params.accountId, params.uid),
+			GET: ({ context, request, params }) =>
+				requireApplication(context).mail.readMessage(
+					request,
+					params.accountId,
+					params.uid,
+				),
 		},
 	},
 });

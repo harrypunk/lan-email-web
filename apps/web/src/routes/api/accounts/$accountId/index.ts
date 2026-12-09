@@ -1,11 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { getAccountHandlers } from "#/server/account-services";
+import { requireApplication } from "#/server/application-context";
 
 export const Route = createFileRoute("/api/accounts/$accountId/")({
 	server: {
 		handlers: {
-			DELETE: async ({ request, params }) =>
-				getAccountHandlers().deleteAccount(request, params.accountId),
+			DELETE: ({ context, request, params }) =>
+				requireApplication(context).accounts.deleteAccount(
+					request,
+					params.accountId,
+				),
 		},
 	},
 });

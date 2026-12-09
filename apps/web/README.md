@@ -23,9 +23,11 @@ Bun server modules and must never enter browser bundles.
 callback cookie creation, and logout deletion/clearing. The handlers are tested with
 a fake identity service; environment/database wiring and route files are separate.
 
-`createAccountHandlers()` lists only the session user's public account metadata and
-deletes through the owned repository operation. Listing uses no-store JSON; deletion
-returns 204 and remains idempotent for unknown or non-owned accounts.
+`createAccountHandlers()` provisions, lists, and removes accounts using the session
+user's local ID. Creation accepts exact JSON connection fields, encrypts the password
+through `AccountProvisioningService`, and returns 201 with only public metadata.
+Listing uses no-store JSON; deletion returns 204 and remains idempotent for unknown
+or non-owned accounts.
 
 `createMailHandlers()` provides session-required folder, message-page, and bounded
 plain-text read boundaries around `AccountMailService`. Missing or inactive sessions
@@ -40,11 +42,12 @@ Successful responses use `Cache-Control: no-store`.
 other operational failures rethrow unchanged rather than becoming a misleading 404.
 Core services remain HTTP-agnostic.
 
-`getAuthHandlers()` lazily wires those handlers to the generic OIDC provider and
-selected persistence. `getAccountMailService()` shares the same lazy database
-instance for account/connection repositories and reads the operator-managed
-credential key. SQLite is the default; setting a non-empty `LAN_MAIL_MYSQL_URL`
-selects the MySQL/TiDB-compatible asynchronous network path.
+`createApplication()` explicitly wires isolated services and persistence without
+mutable per-service globals. `start.ts` performs OIDC discovery once at the application
+entry and request middleware exposes the resulting instance as `context.application`.
+Each instance has `dispose()` for its owned database resources. SQLite is the default;
+setting a non-empty `LAN_MAIL_MYSQL_URL` selects the MySQL/TiDB-compatible asynchronous
+network path.
 Configuration uses Bun environment variables:
 
 ```text
@@ -61,15 +64,17 @@ LAN_MAIL_CREDENTIAL_KEY   # Base64-encoded 32-byte account credential key
 SQLite uses synchronous `bun:sqlite` calls and is intended for lightweight embedded
 use. MySQL TLS keeps certificate verification enabled and does not enable public-key
 retrieval or custom trust stores. Apply the appropriate generated migrations before
-starting against a new database; the factory never applies migrations automatically.
+starting against a new database; application creation never applies migrations
+automatically.
 
-Server routes delegate to those handlers without containing protocol logic:
+Server routes use `context.application` and contain no protocol logic:
 
 ```text
 GET  /auth/login
 GET  /auth/oidc/callback
 POST /auth/logout
 GET  /api/accounts
+POST /api/accounts
 DELETE /api/accounts/:accountId
 POST /api/accounts/:accountId/verify
 GET  /api/accounts/:accountId/folders

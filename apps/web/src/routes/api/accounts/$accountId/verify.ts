@@ -1,11 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { getMailHandlers } from "#/server/mail-services";
+import { requireApplication } from "#/server/application-context";
 
 export const Route = createFileRoute("/api/accounts/$accountId/verify")({
 	server: {
 		handlers: {
-			POST: async ({ request, params }) =>
-				getMailHandlers().verifyImap(request, params.accountId),
+			POST: ({ context, request, params }) =>
+				requireApplication(context).mail.verifyImap(request, params.accountId),
 		},
 	},
 });

@@ -1,10 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { getAuthHandlers } from "#/server/auth-services";
+import { requireApplication } from "#/server/application-context";
 
 export const Route = createFileRoute("/auth/oidc/callback")({
 	server: {
 		handlers: {
-			GET: async ({ request }) => (await getAuthHandlers()).callback(request),
+			GET: ({ context, request }) =>
+				requireApplication(context).auth.callback(request),
 		},
 	},
 });

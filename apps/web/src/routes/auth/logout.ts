@@ -1,10 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { getAuthHandlers } from "#/server/auth-services";
+import { requireApplication } from "#/server/application-context";
 
 export const Route = createFileRoute("/auth/logout")({
 	server: {
 		handlers: {
-			POST: async ({ request }) => (await getAuthHandlers()).logout(request),
+			POST: ({ context, request }) =>
+				requireApplication(context).auth.logout(request),
 		},
 	},
 });

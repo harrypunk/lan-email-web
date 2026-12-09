@@ -4,7 +4,10 @@ import {
 	MailAccountRepositoryError,
 	MailAccountRepositoryErrorCode,
 } from "@lan-mail/email-core/server";
-import type { AccountHandlerRepository } from "#/server/account-handlers";
+import type {
+	AccountHandlerProvisioning,
+	AccountHandlerRepository,
+} from "#/server/account-handlers";
 import { createAccountHandlers } from "#/server/account-handlers";
 
 const activeSession = {
@@ -18,6 +21,17 @@ const account = {
 	userId: "user-1",
 	email: "owner@example.test",
 };
+const provisioningInput = {
+	email: "owner@example.test",
+	imapHost: "imap.example.test",
+	imapPort: 993,
+	imapSecure: true,
+	smtpHost: "smtp.example.test",
+	smtpPort: 465,
+	smtpSecure: true,
+	username: "user@example.test",
+	password: "test-password",
+};
 
 function repository(
 	overrides: Partial<AccountHandlerRepository> = {},
@@ -25,6 +39,15 @@ function repository(
 	return {
 		listForUser: () => Promise.resolve([account]),
 		deleteOwned: () => Promise.resolve(),
+		...overrides,
+	};
+}
+
+function provisioning(
+	overrides: Partial<AccountHandlerProvisioning> = {},
+): AccountHandlerProvisioning {
+	return {
+		provision: () => Promise.resolve(account),
 		...overrides,
 	};
 }
@@ -41,7 +64,102 @@ function request(): Request {
 	});
 }
 
+function createRequest(body: string): Request {
+	return new Request("https://mail.test/api/accounts", {
+		method: "POST",
+		headers: {
+			cookie: `__Host-lan_mail_session=${"a".repeat(43)}`,
+			"content-type": "application/json",
+		},
+		body,
+	});
+}
+
 describe("account handlers", () => {
+	test("provisions an account for the session user", async () => {
+		let received: unknown;
+		const handlers = createAccountHandlers(
+			repository(),
+			sessions(),
+			provisioning({
+				provision: (userId, input) => {
+					received = { userId, input };
+					return Promise.resolve(account);
+				},
+			}),
+		);
+
+		const response = await handlers.createAccount(
+			createRequest(JSON.stringify(provisioningInput)),
+		);
+		expect(received).toEqual({
+			userId: "user-1",
+			input: provisioningInput,
+		});
+		expect(response.status).toBe(201);
+		expect(response.headers.get("cache-control")).toBe("no-store");
+		expect(response.headers.get("location")).toBe("/api/accounts/account-1");
+		expect(await response.json()).toEqual({ account });
+	});
+
+	test("rejects malformed account JSON before provisioning", async () => {
+		let provisioningCalled = false;
+		const handlers = createAccountHandlers(
+			repository(),
+			sessions(),
+			provisioning({
+				provision: () => {
+					provisioningCalled = true;
+					return Promise.resolve(account);
+				},
+			}),
+		);
+
+		const response = await handlers.createAccount(createRequest("{"));
+		expect(response.status).toBe(400);
+		expect(provisioningCalled).toBe(false);
+	});
+
+	test("rejects invalid provisioning shapes before encryption", async () => {
+		let provisioningCalled = false;
+		const handlers = createAccountHandlers(
+			repository(),
+			sessions(),
+			provisioning({
+				provision: () => {
+					provisioningCalled = true;
+					return Promise.resolve(account);
+				},
+			}),
+		);
+
+		const response = await handlers.createAccount(
+			createRequest(JSON.stringify({ ...provisioningInput, imapPort: "993" })),
+		);
+		expect(response.status).toBe(400);
+		expect(provisioningCalled).toBe(false);
+	});
+
+	test("rejects inactive sessions before account provisioning", async () => {
+		let provisioningCalled = false;
+		const handlers = createAccountHandlers(
+			repository(),
+			sessions(null),
+			provisioning({
+				provision: () => {
+					provisioningCalled = true;
+					return Promise.resolve(account);
+				},
+			}),
+		);
+
+		const response = await handlers.createAccount(
+			createRequest(JSON.stringify(provisioningInput)),
+		);
+		expect(response.status).toBe(401);
+		expect(provisioningCalled).toBe(false);
+	});
+
 	test("lists accounts for the session user without caching", async () => {
 		let receivedUserId = "";
 		const handlers = createAccountHandlers(
@@ -52,6 +170,7 @@ describe("account handlers", () => {
 				},
 			}),
 			sessions(),
+			provisioning(),
 		);
 
 		const response = await handlers.listAccounts(request());
@@ -71,6 +190,7 @@ describe("account handlers", () => {
 				},
 			}),
 			sessions(null),
+			provisioning(),
 		);
 
 		const response = await handlers.listAccounts(request());
@@ -88,6 +208,7 @@ describe("account handlers", () => {
 				},
 			}),
 			sessions(),
+			provisioning(),
 		);
 
 		const response = await handlers.deleteAccount(request(), "account-1");
@@ -106,6 +227,7 @@ describe("account handlers", () => {
 				},
 			}),
 			sessions(null),
+			provisioning(),
 		);
 
 		const response = await handlers.deleteAccount(request(), "account-1");
@@ -124,6 +246,7 @@ describe("account handlers", () => {
 					),
 			}),
 			sessions(),
+			provisioning(),
 		);
 
 		const response = await handlers.deleteAccount(request(), "");
