@@ -13,7 +13,8 @@ validates public user metadata. Header controls provide SSO login, retry, and lo
 logout clears all cached private data before navigating home. Valibot validates API
 payloads. Shared shadcn-style Button, Badge, and Spinner primitives use CVA, Radix
 Slot, and `cn()` rather than repeating Tailwind variant lists. Icons come from Lucide.
-Storybook uses `storybook-react-rsbuild` with a Storybook-only Rsbuild config. Pure
+Storybook uses CSF 4 (`defineMain` → `definePreview` → `preview.meta` →
+`meta.story`) with `storybook-react-rsbuild` and a Storybook-only Rsbuild config. Pure
 component stories live beside components as `*.stories.tsx`; page composition and
 side effects remain separate. Automated component interactions use Vitest, happy-dom,
 and Testing Library in `test/components`, with mock view state and callbacks. The root

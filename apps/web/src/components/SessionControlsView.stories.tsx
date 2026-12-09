@@ -1,5 +1,5 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import { fn } from "storybook/test";
+import preview from "../../.storybook/preview";
 import { SessionControlsView } from "./SessionControlsView";
 
 const mockUser = {
@@ -8,44 +8,41 @@ const mockUser = {
 	displayName: "Example Person",
 };
 
-const meta = {
+const meta = preview.meta({
 	title: "Session/SessionControls",
 	component: SessionControlsView,
-} satisfies Meta<typeof SessionControlsView>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Loading: Story = {
+export const Loading = meta.story({
 	args: { state: "loading" },
-};
+});
 
-export const SessionError: Story = {
+export const SessionError = meta.story({
 	args: { state: "error", onRetry: fn() },
-};
+});
 
-export const SignedOut: Story = {
+export const SignedOut = meta.story({
 	args: { state: "signed-out" },
-};
+});
 
-export const SignedIn: Story = {
+export const SignedIn = meta.story({
 	args: { state: "signed-in", user: mockUser, onLogout: fn() },
-};
+});
 
-export const SigningOut: Story = {
+export const SigningOut = meta.story({
 	args: {
 		state: "signed-in",
 		user: mockUser,
 		isLoggingOut: true,
 		onLogout: fn(),
 	},
-};
+});
 
-export const LogoutError: Story = {
+export const LogoutError = meta.story({
 	args: {
 		state: "signed-in",
 		user: mockUser,
 		hasLogoutError: true,
 		onLogout: fn(),
 	},
-};
+});

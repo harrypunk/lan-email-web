@@ -1,9 +1,9 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import { LogIn } from "lucide-react";
 import { fn } from "storybook/test";
+import preview from "../../../.storybook/preview";
 import { Button } from "./button";
 
-const meta = {
+const meta = preview.meta({
 	title: "UI/Button",
 	component: Button,
 	args: {
@@ -12,18 +12,15 @@ const meta = {
 		size: "default",
 		onClick: fn(),
 	},
-} satisfies Meta<typeof Button>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
+export const Primary = meta.story();
 
-export const Primary: Story = {};
-
-export const Outline: Story = {
+export const Outline = meta.story({
 	args: { variant: "outline" },
-};
+});
 
-export const WithIcon: Story = {
+export const WithIcon = meta.story({
 	args: {
 		children: (
 			<>
@@ -32,8 +29,8 @@ export const WithIcon: Story = {
 			</>
 		),
 	},
-};
+});
 
-export const Disabled: Story = {
+export const Disabled = meta.story({
 	args: { disabled: true, children: "Unavailable" },
-};
+});

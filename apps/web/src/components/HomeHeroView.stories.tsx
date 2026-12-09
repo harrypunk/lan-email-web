@@ -1,28 +1,25 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import preview from "../../.storybook/preview";
 import { HomeHeroView } from "./HomeHeroView";
 
-const meta = {
+const meta = preview.meta({
 	title: "Home/HomeHero",
 	component: HomeHeroView,
 	parameters: { layout: "fullscreen" },
-} satisfies Meta<typeof HomeHeroView>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Loading: Story = {
+export const Loading = meta.story({
 	args: { status: "loading" },
-};
+});
 
-export const Unavailable: Story = {
+export const Unavailable = meta.story({
 	args: { status: "unavailable" },
-};
+});
 
-export const SignedOut: Story = {
+export const SignedOut = meta.story({
 	args: { status: "signed-out" },
-};
+});
 
-export const SignedIn: Story = {
+export const SignedIn = meta.story({
 	args: {
 		status: "signed-in",
 		user: {
@@ -31,4 +28,4 @@ export const SignedIn: Story = {
 			displayName: "Example Person",
 		},
 	},
-};
+});

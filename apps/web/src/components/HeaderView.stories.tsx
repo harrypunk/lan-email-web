@@ -1,10 +1,10 @@
-import type { Meta, StoryObj } from "@storybook/react";
 import { fn } from "storybook/test";
+import preview from "../../.storybook/preview";
 import { HeaderView } from "./HeaderView";
 import { SessionControlsView } from "./SessionControlsView";
 import { ThemeToggleView } from "./ThemeToggleView";
 
-const meta = {
+const meta = preview.meta({
 	title: "Layout/Header",
 	component: HeaderView,
 	parameters: { layout: "fullscreen" },
@@ -16,9 +16,6 @@ const meta = {
 	argTypes: {
 		currentPath: { control: "radio", options: ["/", "/about"] },
 	},
-} satisfies Meta<typeof HeaderView>;
+});
 
-export default meta;
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+export const Default = meta.story();

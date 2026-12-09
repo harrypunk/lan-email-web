@@ -1,6 +1,6 @@
-import type { Preview } from "@storybook/react";
 import type { MouseEvent } from "react";
 import { action } from "storybook/actions";
+import { definePreview } from "storybook-react-rsbuild";
 import { MemoryRouter } from "../test/router";
 import "../src/styles.css";
 
@@ -15,7 +15,8 @@ function preventSsoNavigation(event: MouseEvent<HTMLElement>) {
 	}
 }
 
-const preview: Preview = {
+export default definePreview({
+	addons: [],
 	parameters: { layout: "centered" },
 	decorators: [
 		(Story, { args }) => (
@@ -30,6 +31,4 @@ const preview: Preview = {
 			</div>
 		),
 	],
-};
-
-export default preview;
+});
