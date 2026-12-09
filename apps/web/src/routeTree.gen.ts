@@ -15,6 +15,7 @@ import { Route as AccountsRouteImport } from './routes/accounts'
 import { Route as AuthLoginRouteImport } from './routes/auth/login'
 import { Route as AuthLogoutRouteImport } from './routes/auth/logout'
 import { Route as AuthSessionRouteImport } from './routes/auth/session'
+import { Route as MailboxAccountIdRouteImport } from './routes/mailbox.$accountId'
 import { Route as ApiAccountsIndexRouteImport } from './routes/api/accounts/index'
 import { Route as AuthOidcCallbackRouteImport } from './routes/auth/oidc/callback'
 import { Route as ApiAccountsAccountIdIndexRouteImport } from './routes/api/accounts/$accountId/index'
@@ -51,6 +52,11 @@ const AuthLogoutRoute = AuthLogoutRouteImport.update({
 const AuthSessionRoute = AuthSessionRouteImport.update({
   id: '/auth/session',
   path: '/auth/session',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MailboxAccountIdRoute = MailboxAccountIdRouteImport.update({
+  id: '/mailbox/$accountId',
+  path: '/mailbox/$accountId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAccountsIndexRoute = ApiAccountsIndexRouteImport.update({
@@ -101,6 +107,7 @@ export interface FileRoutesByFullPath {
   '/auth/login': typeof AuthLoginRoute
   '/auth/logout': typeof AuthLogoutRoute
   '/auth/session': typeof AuthSessionRoute
+  '/mailbox/$accountId': typeof MailboxAccountIdRoute
   '/auth/oidc/callback': typeof AuthOidcCallbackRoute
   '/api/accounts/': typeof ApiAccountsIndexRoute
   '/api/accounts/$accountId/folders': typeof ApiAccountsAccountIdFoldersRoute
@@ -116,6 +123,7 @@ export interface FileRoutesByTo {
   '/auth/login': typeof AuthLoginRoute
   '/auth/logout': typeof AuthLogoutRoute
   '/auth/session': typeof AuthSessionRoute
+  '/mailbox/$accountId': typeof MailboxAccountIdRoute
   '/auth/oidc/callback': typeof AuthOidcCallbackRoute
   '/api/accounts': typeof ApiAccountsIndexRoute
   '/api/accounts/$accountId/folders': typeof ApiAccountsAccountIdFoldersRoute
@@ -132,6 +140,7 @@ export interface FileRoutesById {
   '/auth/login': typeof AuthLoginRoute
   '/auth/logout': typeof AuthLogoutRoute
   '/auth/session': typeof AuthSessionRoute
+  '/mailbox/$accountId': typeof MailboxAccountIdRoute
   '/auth/oidc/callback': typeof AuthOidcCallbackRoute
   '/api/accounts/': typeof ApiAccountsIndexRoute
   '/api/accounts/$accountId/folders': typeof ApiAccountsAccountIdFoldersRoute
@@ -149,6 +158,7 @@ export interface FileRouteTypes {
     | '/auth/login'
     | '/auth/logout'
     | '/auth/session'
+    | '/mailbox/$accountId'
     | '/auth/oidc/callback'
     | '/api/accounts/'
     | '/api/accounts/$accountId/folders'
@@ -164,6 +174,7 @@ export interface FileRouteTypes {
     | '/auth/login'
     | '/auth/logout'
     | '/auth/session'
+    | '/mailbox/$accountId'
     | '/auth/oidc/callback'
     | '/api/accounts'
     | '/api/accounts/$accountId/folders'
@@ -179,6 +190,7 @@ export interface FileRouteTypes {
     | '/auth/login'
     | '/auth/logout'
     | '/auth/session'
+    | '/mailbox/$accountId'
     | '/auth/oidc/callback'
     | '/api/accounts/'
     | '/api/accounts/$accountId/folders'
@@ -195,6 +207,7 @@ export interface RootRouteChildren {
   AuthLoginRoute: typeof AuthLoginRoute
   AuthLogoutRoute: typeof AuthLogoutRoute
   AuthSessionRoute: typeof AuthSessionRoute
+  MailboxAccountIdRoute: typeof MailboxAccountIdRoute
   AuthOidcCallbackRoute: typeof AuthOidcCallbackRoute
   ApiAccountsIndexRoute: typeof ApiAccountsIndexRoute
   ApiAccountsAccountIdFoldersRoute: typeof ApiAccountsAccountIdFoldersRoute
@@ -245,6 +258,13 @@ declare module '@tanstack/react-router' {
       path: '/auth/session'
       fullPath: '/auth/session'
       preLoaderRoute: typeof AuthSessionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mailbox/$accountId': {
+      id: '/mailbox/$accountId'
+      path: '/mailbox/$accountId'
+      fullPath: '/mailbox/$accountId'
+      preLoaderRoute: typeof MailboxAccountIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/accounts/': {
@@ -320,6 +340,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthLoginRoute: AuthLoginRoute,
   AuthLogoutRoute: AuthLogoutRoute,
   AuthSessionRoute: AuthSessionRoute,
+  MailboxAccountIdRoute: MailboxAccountIdRoute,
   AuthOidcCallbackRoute: AuthOidcCallbackRoute,
   ApiAccountsIndexRoute: ApiAccountsIndexRoute,
   ApiAccountsAccountIdFoldersRoute: ApiAccountsAccountIdFoldersRoute,

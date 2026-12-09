@@ -24,7 +24,13 @@ and Testing Library in `test/components`, with mock view state and callbacks. Th
 `/accounts` uses the real account API through TanStack Query. The page owns form
 visibility, selection, confirmation, and create/delete mutations; the pure account
 views contain no side effects. A mocked-fetch integration test covers account creation,
-list invalidation, and form closing.
+list invalidation, and form closing. Account mailboxes use semantic typed links.
+
+`/mailbox/:accountId` enables mailbox queries only after the account appears in the
+session-owned account list. The route owns folder, pagination, reader, and compose
+state; successful sends invalidate message pages and close compose. Pure mailbox views
+remain side-effect free. Mocked-fetch integration tests cover opening and reading a
+message plus sending and closing compose without contacting a real provider.
 
 Run from the repository root with `bun run dev`, or target this package directly:
 
@@ -36,7 +42,7 @@ bun --filter @lan-mail/web storybook
 bun --filter @lan-mail/web build:storybook
 ```
 
-Shared browser-safe account contracts come from `@lan-mail/email-core`. Future
+Shared browser-safe account and mail contracts come from `@lan-mail/email-core`. Future
 IMAP/SMTP clients, credential storage, and Drizzle repositories must run only in
 Bun server modules and must never enter browser bundles.
 

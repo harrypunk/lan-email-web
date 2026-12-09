@@ -5,11 +5,12 @@ import type {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import type { AccountFormStatus } from "#/components/accounts/AccountFormView";
+
 import { AccountFormView } from "#/components/accounts/AccountFormView";
 import type {
 	AccountActionHandler,
 	AccountListViewProps,
+	AccountSelectHandler,
 } from "#/components/accounts/AccountListView";
 import { AccountListView } from "#/components/accounts/AccountListView";
 import {
@@ -48,7 +49,7 @@ export function AccountsPage() {
 		selectedId,
 		onAdd,
 		onRetry: () => void accounts.refetch(),
-		onSelect: (event) => setSelectedId(event.currentTarget.value),
+		onSelect: setSelectedId,
 		onDelete: (event) => {
 			const accountId = event.currentTarget.value;
 			if (window.confirm("Delete this account and its stored connection?")) {
@@ -67,7 +68,9 @@ export function AccountsPage() {
 			)}
 			{showForm && (
 				<AccountFormView
-					status={formStatus(create.status)}
+					status={
+						create.isPending ? "saving" : create.isError ? "error" : "ready"
+					}
 					onSubmit={(input) => create.mutate(input)}
 					onCancel={() => setShowForm(false)}
 				/>
@@ -86,7 +89,7 @@ function accountListProps(
 		selectedId?: string;
 		onAdd: AccountActionHandler;
 		onRetry: AccountActionHandler;
-		onSelect: AccountActionHandler;
+		onSelect: AccountSelectHandler;
 		onDelete: AccountActionHandler;
 	},
 ): AccountListViewProps {
@@ -108,16 +111,4 @@ function accountListProps(
 		onSelect: actions.onSelect,
 		onDelete: actions.onDelete,
 	};
-}
-
-function formStatus(
-	status: "pending" | "error" | "success" | "idle",
-): AccountFormStatus {
-	if (status === "pending") {
-		return "saving";
-	}
-	if (status === "error") {
-		return "error";
-	}
-	return "ready";
 }

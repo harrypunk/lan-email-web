@@ -9,10 +9,13 @@ export default function Header() {
 	});
 	const session = useSessionControlsProps();
 	const theme = useThemeToggleProps();
+	const activePath = currentPath.startsWith("/mailbox/")
+		? "/accounts"
+		: currentPath;
 
 	return (
 		<HeaderView
-			currentPath={currentPath}
+			currentPath={activePath}
 			session={session}
 			themeMode={theme.mode}
 			onThemeToggle={theme.onToggle}

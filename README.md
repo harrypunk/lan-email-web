@@ -7,8 +7,9 @@ reserved for later.
 > **Current status:** core IMAP/SMTP, encrypted persistence, local identity, and web
 > server APIs are implemented. Real authentication, folder, message-page, bounded-read,
 > and send proofs have passed with trusted TLS. The browser UI includes the
-> session-aware shell and real account management; mailbox page wiring remains next.
-> See [`PLAN.md`](./PLAN.md) for the incremental plan.
+> session-aware shell, real account management, and an on-demand three-pane mailbox
+> with bounded plain-text reading and compose. Full Casdoor browser login remains
+> unproven. See [`PLAN.md`](./PLAN.md) for the incremental plan.
 
 ## Direction
 
@@ -98,7 +99,7 @@ bun --filter @lan-mail/web dev
 
 ## Next implementation area
 
-After reviewing the provider removal, implement generic IMAP/SMTP behavior and
-Drizzle persistence in separate increments: connection contracts, SQLite
-repository, IMAP reading, SMTP sending, then MySQL/TiDB parity. Keep frontend
-integration out of the protocol proof. See `PLAN.md` for the full sequence.
+Complete the Casdoor login/callback browser proof with valid local OIDC
+configuration, then review responsive mailbox behavior and deployment hardening.
+Live MySQL-compatible repository behavior is proven; TiDB itself remains untested.
+See `PLAN.md` for the full sequence.

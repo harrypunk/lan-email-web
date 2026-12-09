@@ -5,6 +5,7 @@ import type { AccountListViewProps } from "./account-list-model";
 export type {
 	AccountActionHandler,
 	AccountListViewProps,
+	AccountSelectHandler,
 } from "./account-list-model";
 
 export function AccountListView(props: AccountListViewProps) {

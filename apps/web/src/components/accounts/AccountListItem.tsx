@@ -1,8 +1,12 @@
 import type { MailAccount } from "@lan-mail/email-core";
+import { Link } from "@tanstack/react-router";
 import { Mail, Trash2 } from "lucide-react";
 import { Button } from "#/components/ui/button";
 import { cn } from "#/lib/utils";
-import type { AccountActionHandler } from "./account-list-model";
+import type {
+	AccountActionHandler,
+	AccountSelectHandler,
+} from "./account-list-model";
 
 export function AccountListItem({
 	account,
@@ -12,26 +16,29 @@ export function AccountListItem({
 }: {
 	account: MailAccount;
 	isSelected: boolean;
-	onSelect: AccountActionHandler;
+	onSelect: AccountSelectHandler;
 	onDelete: AccountActionHandler;
 }) {
 	return (
 		<li className="flex items-center gap-2 py-2">
 			<Button
-				type="button"
-				name="accountId"
-				value={account.id}
+				asChild
 				variant="ghost"
 				size="sm"
-				onClick={onSelect}
-				aria-pressed={isSelected}
 				className={cn(
 					"min-w-0 flex-1 justify-start",
 					isSelected && "bg-[var(--link-bg-hover)]",
 				)}
 			>
-				<Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
-				<span className="truncate">{account.email}</span>
+				<Link
+					to="/mailbox/$accountId"
+					params={{ accountId: account.id }}
+					onClick={() => onSelect(account.id)}
+					aria-current={isSelected ? "page" : undefined}
+				>
+					<Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
+					<span className="truncate">{account.email}</span>
+				</Link>
 			</Button>
 			<Button
 				type="button"

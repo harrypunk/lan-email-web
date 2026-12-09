@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, test, vi } from "vitest";
 import type { AccountActionHandler } from "#/components/accounts/AccountListView";
 import { AccountListView } from "#/components/accounts/AccountListView";
+import { MemoryRouter } from "../router";
 
 const accounts = [
 	{ id: "account-1", userId: "user-1", email: "person@example.test" },
@@ -45,27 +46,30 @@ describe("AccountListView", () => {
 	test("emits account IDs for selection and deletion", async () => {
 		const selected: string[] = [];
 		const deleted: string[] = [];
-		const onSelect: AccountActionHandler = (event) => {
-			selected.push(event.currentTarget.value);
+		const onSelect = (accountId: string) => {
+			selected.push(accountId);
 		};
 		const onDelete: AccountActionHandler = (event) => {
 			deleted.push(event.currentTarget.value);
 		};
 		render(
-			<AccountListView
-				status="ready"
-				accounts={accounts}
-				selectedId="account-1"
-				onAdd={() => {}}
-				onSelect={onSelect}
-				onDelete={onDelete}
-			/>,
+			<MemoryRouter>
+				<AccountListView
+					status="ready"
+					accounts={accounts}
+					selectedId="account-1"
+					onAdd={() => {}}
+					onSelect={onSelect}
+					onDelete={onDelete}
+				/>
+			</MemoryRouter>,
 		);
 
-		const selectedAccount = screen.getByRole("button", {
+		const selectedAccount = screen.getByRole("link", {
 			name: "person@example.test",
 		});
-		expect(selectedAccount).toHaveAttribute("aria-pressed", "true");
+		expect(selectedAccount).toHaveAttribute("href", "/mailbox/account-1");
+		expect(selectedAccount).toHaveAttribute("aria-current", "page");
 		await userEvent.click(selectedAccount);
 		await userEvent.click(
 			screen.getByRole("button", { name: "Delete work@example.test" }),

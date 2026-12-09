@@ -1,7 +1,7 @@
 # LAN Mail: lightweight modern webmail plan
 
-**Status: core IMAP/SMTP foundations, SQLite account persistence, and initial MySQL/TiDB migration generation are implemented. Real server interoperability, credential storage, local authentication, application workflows, and mailbox UI remain incomplete.**
-**Date: 2026-12-08**
+**Status: core IMAP/SMTP, encrypted account persistence, local identity/session APIs, account management, and real mailbox page composition are implemented. Trusted-TLS protocol proofs and live MySQL-compatible repository behavior pass; full Casdoor browser login and TiDB itself remain unproven.**
+**Date: 2026-12-09**
 
 ## Goal
 
@@ -202,15 +202,12 @@ fields needed by the UI.
 
 ### Single next increment
 
-Real IMAP and SMTP authentication have passed against a test account whose
-certificate is already trusted by Bun. The IMAP attempt exposed an invalid implicit-TLS
-+ mandatory-STARTTLS option combination. The final transport policy supports implicit
-TLS or explicitly selected plaintext without STARTTLS; certificate verification stays
-enabled for TLS. Live folder listing, message-page retrieval, bounded plain-text
-reading, and sending to an explicitly configured test recipient have all passed
-without exposing credentials or message content. The next increment is a focused
-frontend foundation using established UI components and templates where appropriate,
-kept separate from protocol changes.
+Real IMAP/SMTP authentication, folder listing, message pages, bounded plain-text
+reading, and sending have passed with trusted TLS. Account management and the
+three-pane mailbox now use the real session-owned APIs through TanStack Query, while
+pure views remain isolated in Storybook. The next increment is a complete Casdoor
+login/callback browser proof with valid local OIDC configuration, followed by focused
+responsive and deployment hardening. TiDB itself still needs a live parity proof.
 
 Each step should produce a focused diff for review before commit. Do not combine
 protocol, persistence, identity, and frontend implementation into one large

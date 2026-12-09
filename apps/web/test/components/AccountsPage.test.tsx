@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import type { FetchImplementation } from "#/lib/http";
 import { AccountsPage } from "#/routes/accounts";
+import { MemoryRouter } from "../router";
 
 const fields = [
 	["Email", "person@example.test"],
@@ -39,9 +40,11 @@ describe("AccountsPage", () => {
 		vi.stubGlobal("fetch", requestFetch);
 		const queryClient = new QueryClient();
 		render(
-			<QueryClientProvider client={queryClient}>
-				<AccountsPage />
-			</QueryClientProvider>,
+			<MemoryRouter>
+				<QueryClientProvider client={queryClient}>
+					<AccountsPage />
+				</QueryClientProvider>
+			</MemoryRouter>,
 		);
 
 		await userEvent.click(screen.getByRole("button", { name: "Add account" }));
