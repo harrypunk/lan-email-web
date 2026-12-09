@@ -4,8 +4,8 @@ import {
 	OidcIdentityProvider,
 	SessionService,
 } from "@lan-mail/email-core/server";
-import { createAuthHandlers } from "#/server/auth-handlers";
-import { getPersistence } from "#/server/persistence";
+import { createAuthHandlers } from "./auth-handlers";
+import { getPersistence } from "./persistence";
 
 let handlersPromise: Promise<ReturnType<typeof createAuthHandlers>> | undefined;
 let sessionService: SessionService | undefined;

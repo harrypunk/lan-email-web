@@ -1,16 +1,3 @@
-import type { MailMessageDetail } from "@email-core/messages";
-import type { ServerAuthenticationInput } from "@email-core/server/authentication";
-import {
-	DEFAULT_AUTHENTICATION_TIMEOUT_MS,
-	isValidServerAuthentication,
-} from "@email-core/server/authentication";
-import { toImapClientOptions } from "@email-core/server/imap-auth";
-import {
-	MailReadError,
-	MailReadErrorCode,
-	toMailMessageSummary,
-} from "@email-core/server/imap-messages";
-import { hasNonBlankText } from "@email-core/server/validation";
 import type {
 	FetchMessageObject,
 	ImapFlowOptions,
@@ -18,6 +5,19 @@ import type {
 } from "imapflow";
 import { ImapFlow } from "imapflow";
 import { simpleParser } from "mailparser";
+import type { MailMessageDetail } from "../messages";
+import type { ServerAuthenticationInput } from "./authentication";
+import {
+	DEFAULT_AUTHENTICATION_TIMEOUT_MS,
+	isValidServerAuthentication,
+} from "./authentication";
+import { toImapClientOptions } from "./imap-auth";
+import {
+	MailReadError,
+	MailReadErrorCode,
+	toMailMessageSummary,
+} from "./imap-messages";
+import { hasNonBlankText } from "./validation";
 
 const MAX_MESSAGE_SOURCE_BYTES = 1_000_000;
 

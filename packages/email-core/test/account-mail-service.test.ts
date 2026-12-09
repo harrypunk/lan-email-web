@@ -1,12 +1,14 @@
 import { Database } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
+import { drizzle } from "drizzle-orm/bun-sqlite";
+import { migrate } from "drizzle-orm/bun-sqlite/migrator";
 import type {
 	ImapFolderLister,
 	ImapMessageLister,
 	ImapMessageReader,
 	PlainTextMailSender,
 	ServerAuthenticationInput,
-} from "@email-core/server";
+} from "../src/server";
 import {
 	AccountMailService,
 	AccountOperationError,
@@ -14,9 +16,7 @@ import {
 	encryptCredential,
 	SqliteMailAccountConnectionRepository,
 	SqliteMailAccountRepository,
-} from "@email-core/server";
-import { drizzle } from "drizzle-orm/bun-sqlite";
-import { migrate } from "drizzle-orm/bun-sqlite/migrator";
+} from "../src/server";
 
 const credentialKey = Buffer.alloc(32, 9).toString("base64");
 

@@ -38,6 +38,10 @@ TanStack Start, OpenTUI, or app-specific HTTP/session code. Browser-safe account
 contracts use the root core export. Future credentials, database repositories,
 and IMAP/SMTP code must remain behind explicit server-only boundaries.
 
+Nearby modules use simple relative imports. Web uses `#/*` for cross-folder app
+imports, and every app uses `@lan-mail/email-core` or its explicit `/server` export
+across the workspace boundary. Core does not need a package-internal path alias.
+
 Bun is the only application runtime. Container images will use Bun directly;
 Node compatibility is out of scope.
 

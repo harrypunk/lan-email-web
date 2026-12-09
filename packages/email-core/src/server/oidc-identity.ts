@@ -1,4 +1,3 @@
-import { hasNonBlankText } from "@email-core/server/validation";
 import type { Configuration, IDToken } from "openid-client";
 import {
 	authorizationCodeGrant,
@@ -10,6 +9,7 @@ import {
 	randomPKCECodeVerifier,
 	randomState,
 } from "openid-client";
+import { hasNonBlankText } from "./validation";
 
 const LOGIN_TTL_MS = 10 * 60 * 1000;
 

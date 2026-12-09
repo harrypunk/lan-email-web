@@ -11,7 +11,7 @@ import {
 	AuthenticationError,
 	verifyImapAuthentication,
 	verifySmtpAuthentication,
-} from "@email-core/server";
+} from "../src/server";
 
 const credentials = {
 	username: Bun.env.MAIL_USERNAME ?? "",

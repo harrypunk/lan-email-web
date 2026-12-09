@@ -1,4 +1,4 @@
-import { hasNonBlankText, isTcpPort } from "@email-core/server/validation";
+import { hasNonBlankText, isTcpPort } from "./validation";
 
 export const DEFAULT_AUTHENTICATION_TIMEOUT_MS = 15_000;
 

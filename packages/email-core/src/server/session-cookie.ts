@@ -1,4 +1,4 @@
-import type { IssuedSession } from "@email-core/server/session-service";
+import type { IssuedSession } from "./session-service";
 
 export const SESSION_COOKIE_NAME = "__Host-lan_mail_session";
 

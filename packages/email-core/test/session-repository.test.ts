@@ -1,13 +1,13 @@
 import { Database } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
-import type { CreateSessionRecord } from "@email-core/server";
+import { drizzle } from "drizzle-orm/bun-sqlite";
+import { migrate } from "drizzle-orm/bun-sqlite/migrator";
+import type { CreateSessionRecord } from "../src/server";
 import {
 	SessionRepositoryError,
 	SessionRepositoryErrorCode,
 	SqliteSessionRepository,
-} from "@email-core/server";
-import { drizzle } from "drizzle-orm/bun-sqlite";
-import { migrate } from "drizzle-orm/bun-sqlite/migrator";
+} from "../src/server";
 
 const tokenHash = "a".repeat(64);
 const record: CreateSessionRecord = {

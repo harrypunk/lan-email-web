@@ -1,11 +1,11 @@
 import { describe, expect, test } from "bun:test";
-import type { PlainTextMessage } from "@email-core/server";
+import type SMTPTransport from "nodemailer/lib/smtp-transport";
+import type { PlainTextMessage } from "../src/server";
 import {
 	MailSendError,
 	MailSendErrorCode,
 	sendPlainTextEmail,
-} from "@email-core/server";
-import type SMTPTransport from "nodemailer/lib/smtp-transport";
+} from "../src/server";
 
 const authentication = {
 	host: "smtp.example.test",

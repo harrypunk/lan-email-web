@@ -1,9 +1,9 @@
-export type { MailAccount } from "@email-core/accounts";
-export type { MailFolder } from "@email-core/folders";
+export type { MailAccount } from "./accounts";
+export type { MailFolder } from "./folders";
 export type {
 	MailAddress,
 	MailMessageDetail,
 	MailMessagePage,
 	MailMessageSummary,
-} from "@email-core/messages";
-export type { LocalUser } from "@email-core/users";
+} from "./messages";
+export type { LocalUser } from "./users";

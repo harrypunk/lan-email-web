@@ -1,8 +1,8 @@
 import type {
 	SessionRepository,
 	StoredSession,
-} from "@email-core/server/persistence/session-repository";
-import { hasNonBlankText } from "@email-core/server/validation";
+} from "./persistence/session-repository";
+import { hasNonBlankText } from "./validation";
 
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const TOKEN_BYTES = 32;

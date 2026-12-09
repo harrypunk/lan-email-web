@@ -1,17 +1,14 @@
-import { mysqlUsers } from "@email-core/server/persistence/schema.mysql";
-import type {
-	IdentityUserInput,
-	UserRepository,
-} from "@email-core/server/persistence/user-repository";
+import { and, eq } from "drizzle-orm";
+import type { MySql2Database } from "drizzle-orm/mysql2";
+import type { LocalUser } from "../../users";
+import { hasNonBlankText } from "../validation";
+import { mysqlUsers } from "./schema.mysql";
+import type { IdentityUserInput, UserRepository } from "./user-repository";
 import {
 	isValidIdentityInput,
 	rejectUser,
 	UserRepositoryErrorCode,
-} from "@email-core/server/persistence/user-repository";
-import { hasNonBlankText } from "@email-core/server/validation";
-import type { LocalUser } from "@email-core/users";
-import { and, eq } from "drizzle-orm";
-import type { MySql2Database } from "drizzle-orm/mysql2";
+} from "./user-repository";
 
 export class MysqlUserRepository implements UserRepository {
 	constructor(private readonly database: MySql2Database) {}

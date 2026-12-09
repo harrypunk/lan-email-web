@@ -3,9 +3,6 @@
   "include": ["src/**/*.ts", "test/**/*.ts", "scripts/**/*.ts"],
   "compilerOptions": {
     "lib": ["ES2022"],
-    "types": ["bun"],
-    "paths": {
-      "@email-core/*": ["./src/*"]
-    }
+    "types": ["bun"]
   }
 }

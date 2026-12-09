@@ -1,4 +1,4 @@
-import type { LoginTransaction } from "@email-core/server/oidc-identity";
+import type { LoginTransaction } from "./oidc-identity";
 
 export type PendingLoginTransaction = Omit<LoginTransaction, "state">;
 

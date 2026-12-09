@@ -1,7 +1,7 @@
 import type { MailFolder } from "@lan-mail/email-core";
 import type { SessionReader } from "@lan-mail/email-core/server";
 import { currentSession } from "@lan-mail/email-core/server";
-import { withHttpErrorBoundary } from "#/server/http-error-boundary";
+import { withHttpErrorBoundary } from "./http-error-boundary";
 
 export interface MailHandlerService {
 	listFolders(

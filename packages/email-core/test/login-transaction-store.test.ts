@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import type { LoginTransaction } from "@email-core/server";
-import { InMemoryLoginTransactionStore } from "@email-core/server";
+import type { LoginTransaction } from "../src/server";
+import { InMemoryLoginTransactionStore } from "../src/server";
 
 const transaction: LoginTransaction = {
 	state: "raw-state",

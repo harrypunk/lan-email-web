@@ -1,9 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import {
-	AuthenticationError,
-	verifySmtpAuthentication,
-} from "@email-core/server";
 import type SMTPTransport from "nodemailer/lib/smtp-transport";
+import { AuthenticationError, verifySmtpAuthentication } from "../src/server";
 
 const validInput = {
 	host: "smtp.example.test",

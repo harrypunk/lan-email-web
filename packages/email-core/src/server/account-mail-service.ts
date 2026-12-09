@@ -1,30 +1,24 @@
-import type { MailFolder } from "@email-core/folders";
-import type { MailMessageDetail, MailMessagePage } from "@email-core/messages";
-import type { ServerAuthenticationInput } from "@email-core/server/authentication";
-import { decryptCredential } from "@email-core/server/credential-cipher";
-import { verifyImapAuthentication } from "@email-core/server/imap-auth";
-import { listImapFolders } from "@email-core/server/imap-folders";
+import type { MailFolder } from "../folders";
+import type { MailMessageDetail, MailMessagePage } from "../messages";
+import type { ServerAuthenticationInput } from "./authentication";
+import { decryptCredential } from "./credential-cipher";
+import { verifyImapAuthentication } from "./imap-auth";
+import { listImapFolders } from "./imap-folders";
 import type {
 	ImapMessagePageInput,
 	ImapMessagePageQuery,
-} from "@email-core/server/imap-messages";
-import { listImapMessages } from "@email-core/server/imap-messages";
-import type {
-	ImapReadInput,
-	ImapReadQuery,
-} from "@email-core/server/imap-read";
-import { readImapMessage } from "@email-core/server/imap-read";
-import type {
-	MailComposition,
-	PlainTextMessage,
-} from "@email-core/server/mail-send";
-import { sendPlainTextEmail } from "@email-core/server/mail-send";
+} from "./imap-messages";
+import { listImapMessages } from "./imap-messages";
+import type { ImapReadInput, ImapReadQuery } from "./imap-read";
+import { readImapMessage } from "./imap-read";
+import type { MailComposition, PlainTextMessage } from "./mail-send";
+import { sendPlainTextEmail } from "./mail-send";
 import type {
 	MailAccountConnectionRepository,
 	StoredMailAccountConnection,
-} from "@email-core/server/persistence/mail-account-connections";
-import type { MailAccountRepository } from "@email-core/server/persistence/mail-accounts";
-import { hasNonBlankText } from "@email-core/server/validation";
+} from "./persistence/mail-account-connections";
+import type { MailAccountRepository } from "./persistence/mail-accounts";
+import { hasNonBlankText } from "./validation";
 
 export type MailProtocol = "imap" | "smtp";
 

@@ -1,12 +1,9 @@
-import type { LoginTransactionStore } from "@email-core/server/login-transaction-store";
-import type {
-	IdentityProvider,
-	LoginTransaction,
-} from "@email-core/server/oidc-identity";
-import type { StoredSession } from "@email-core/server/persistence/session-repository";
-import type { UserRepository } from "@email-core/server/persistence/user-repository";
-import type { SessionService } from "@email-core/server/session-service";
-import type { LocalUser } from "@email-core/users";
+import type { LocalUser } from "../users";
+import type { LoginTransactionStore } from "./login-transaction-store";
+import type { IdentityProvider, LoginTransaction } from "./oidc-identity";
+import type { StoredSession } from "./persistence/session-repository";
+import type { UserRepository } from "./persistence/user-repository";
+import type { SessionService } from "./session-service";
 
 export interface AuthenticatedSession {
 	user: LocalUser;

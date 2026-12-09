@@ -1,12 +1,12 @@
 import { describe, expect, test } from "bun:test";
-import type { LoginTransaction } from "@email-core/server";
+import { exportJWK, generateKeyPair, SignJWT } from "jose";
+import { calculatePKCECodeChallenge } from "openid-client";
+import type { LoginTransaction } from "../src/server";
 import {
 	IdentityProviderError,
 	IdentityProviderErrorCode,
 	OidcIdentityProvider,
-} from "@email-core/server";
-import { exportJWK, generateKeyPair, SignJWT } from "jose";
-import { calculatePKCECodeChallenge } from "openid-client";
+} from "../src/server";
 
 const config = {
 	issuer: "https://identity.example.test",

@@ -1,9 +1,9 @@
-import type { StoredSession } from "@email-core/server/persistence/session-repository";
-import { SESSION_COOKIE_NAME } from "@email-core/server/session-cookie";
+import type { StoredSession } from "./persistence/session-repository";
+import { SESSION_COOKIE_NAME } from "./session-cookie";
 import {
 	SessionServiceError,
 	SessionServiceErrorCode,
-} from "@email-core/server/session-service";
+} from "./session-service";
 
 export interface SessionReader {
 	findActive(token: string): Promise<StoredSession | null>;

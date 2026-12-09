@@ -1,8 +1,8 @@
-import { users } from "@email-core/server/persistence/schema";
-import { hasNonBlankText, isEmailAddress } from "@email-core/server/validation";
-import type { LocalUser } from "@email-core/users";
 import { eq } from "drizzle-orm";
 import type { BunSQLiteDatabase } from "drizzle-orm/bun-sqlite";
+import type { LocalUser } from "../../users";
+import { hasNonBlankText, isEmailAddress } from "../validation";
+import { users } from "./schema";
 
 export interface IdentityUserInput {
 	identityIssuer: string;

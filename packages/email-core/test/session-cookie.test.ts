@@ -1,10 +1,10 @@
 import { describe, expect, test } from "bun:test";
-import type { IssuedSession } from "@email-core/server";
+import type { IssuedSession } from "../src/server";
 import {
 	clearSessionCookie,
 	createSessionCookie,
 	SESSION_COOKIE_NAME,
-} from "@email-core/server";
+} from "../src/server";
 
 const issued: IssuedSession = {
 	token: "opaque-token",

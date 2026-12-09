@@ -1,17 +1,14 @@
-import type { MailFolder } from "@email-core/folders";
-import type { ServerAuthenticationInput } from "@email-core/server/authentication";
+import type { ImapFlowOptions, ListResponse } from "imapflow";
+import { ImapFlow } from "imapflow";
+import type { MailFolder } from "../folders";
+import type { ServerAuthenticationInput } from "./authentication";
 import {
 	DEFAULT_AUTHENTICATION_TIMEOUT_MS,
 	isValidServerAuthentication,
 	rejectAuthentication,
-} from "@email-core/server/authentication";
-import type { ImapVerificationClient } from "@email-core/server/imap-auth";
-import {
-	closeImapAfterFailure,
-	toImapClientOptions,
-} from "@email-core/server/imap-auth";
-import type { ImapFlowOptions, ListResponse } from "imapflow";
-import { ImapFlow } from "imapflow";
+} from "./authentication";
+import type { ImapVerificationClient } from "./imap-auth";
+import { closeImapAfterFailure, toImapClientOptions } from "./imap-auth";
 
 export type ImapFolderInput = ServerAuthenticationInput;
 

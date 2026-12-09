@@ -1,8 +1,8 @@
-import type { MailAccount } from "@email-core/accounts";
-import { mailAccounts } from "@email-core/server/persistence/schema";
-import { hasNonBlankText, isEmailAddress } from "@email-core/server/validation";
 import { and, asc, eq } from "drizzle-orm";
 import type { BunSQLiteDatabase } from "drizzle-orm/bun-sqlite";
+import type { MailAccount } from "../../accounts";
+import { hasNonBlankText, isEmailAddress } from "../validation";
+import { mailAccounts } from "./schema";
 
 export interface CreateMailAccountInput {
 	userId: string;

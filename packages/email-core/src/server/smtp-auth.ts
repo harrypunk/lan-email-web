@@ -1,14 +1,14 @@
+import { createTransport } from "nodemailer";
+import type SMTPTransport from "nodemailer/lib/smtp-transport";
 import type {
 	AuthenticationError,
 	ServerAuthenticationInput,
-} from "@email-core/server/authentication";
+} from "./authentication";
 import {
 	DEFAULT_AUTHENTICATION_TIMEOUT_MS,
 	isValidServerAuthentication,
 	rejectAuthentication,
-} from "@email-core/server/authentication";
-import { createTransport } from "nodemailer";
-import type SMTPTransport from "nodemailer/lib/smtp-transport";
+} from "./authentication";
 
 export type SmtpAuthenticationInput = ServerAuthenticationInput;
 export type SmtpAuthenticationError = AuthenticationError;

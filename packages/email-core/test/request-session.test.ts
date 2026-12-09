@@ -1,11 +1,11 @@
 import { describe, expect, test } from "bun:test";
-import type { SessionReader, StoredSession } from "@email-core/server";
+import type { SessionReader, StoredSession } from "../src/server";
 import {
 	currentSession,
 	readSessionCookie,
 	SessionServiceError,
 	SessionServiceErrorCode,
-} from "@email-core/server";
+} from "../src/server";
 
 const session: StoredSession = {
 	id: "session-1",

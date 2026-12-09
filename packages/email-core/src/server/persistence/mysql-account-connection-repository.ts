@@ -1,22 +1,19 @@
+import { and, eq, getTableColumns } from "drizzle-orm";
+import type { MySql2Database } from "drizzle-orm/mysql2";
+import { hasNonBlankText } from "../validation";
 import type {
 	MailAccountConnectionInput,
 	MailAccountConnectionRepository,
 	StoredMailAccountConnection,
-} from "@email-core/server/persistence/mail-account-connections";
+} from "./mail-account-connections";
 import {
 	AccountConnectionErrorCode,
 	isValidMailAccountConnectionInput,
 	mapAccountConnectionError,
 	rejectAccountConnection,
 	toStoredAccountConnection,
-} from "@email-core/server/persistence/mail-account-connections";
-import {
-	mysqlMailAccountConnections,
-	mysqlMailAccounts,
-} from "@email-core/server/persistence/schema.mysql";
-import { hasNonBlankText } from "@email-core/server/validation";
-import { and, eq, getTableColumns } from "drizzle-orm";
-import type { MySql2Database } from "drizzle-orm/mysql2";
+} from "./mail-account-connections";
+import { mysqlMailAccountConnections, mysqlMailAccounts } from "./schema.mysql";
 
 export class MysqlMailAccountConnectionRepository
 	implements MailAccountConnectionRepository

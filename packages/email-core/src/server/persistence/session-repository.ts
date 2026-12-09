@@ -1,7 +1,7 @@
-import { sessions } from "@email-core/server/persistence/schema";
-import { hasNonBlankText } from "@email-core/server/validation";
 import { and, eq, gt } from "drizzle-orm";
 import type { BunSQLiteDatabase } from "drizzle-orm/bun-sqlite";
+import { hasNonBlankText } from "../validation";
+import { sessions } from "./schema";
 
 export interface StoredSession {
 	id: string;

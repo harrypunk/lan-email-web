@@ -1,12 +1,12 @@
 import { Database } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
+import { drizzle } from "drizzle-orm/bun-sqlite";
+import { migrate } from "drizzle-orm/bun-sqlite/migrator";
 import {
 	SqliteUserRepository,
 	UserRepositoryError,
 	UserRepositoryErrorCode,
-} from "@email-core/server";
-import { drizzle } from "drizzle-orm/bun-sqlite";
-import { migrate } from "drizzle-orm/bun-sqlite/migrator";
+} from "../src/server";
 
 const identity = {
 	identityIssuer: "https://identity.example.test",

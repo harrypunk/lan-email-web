@@ -1,6 +1,8 @@
 import { Database } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
-import type { IdentityProvider, LoginTransaction } from "@email-core/server";
+import { drizzle } from "drizzle-orm/bun-sqlite";
+import { migrate } from "drizzle-orm/bun-sqlite/migrator";
+import type { IdentityProvider, LoginTransaction } from "../src/server";
 import {
 	IdentitySessionError,
 	IdentitySessionErrorCode,
@@ -9,9 +11,7 @@ import {
 	SessionService,
 	SqliteSessionRepository,
 	SqliteUserRepository,
-} from "@email-core/server";
-import { drizzle } from "drizzle-orm/bun-sqlite";
-import { migrate } from "drizzle-orm/bun-sqlite/migrator";
+} from "../src/server";
 
 const transaction: LoginTransaction = {
 	state: "state",

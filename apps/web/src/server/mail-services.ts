@@ -1,7 +1,7 @@
 import { AccountMailService } from "@lan-mail/email-core/server";
-import { getSessionService } from "#/server/auth-services";
-import { createMailHandlers } from "#/server/mail-handlers";
-import { getPersistence } from "#/server/persistence";
+import { getSessionService } from "./auth-services";
+import { createMailHandlers } from "./mail-handlers";
+import { getPersistence } from "./persistence";
 
 let service: AccountMailService | undefined;
 let handlers: ReturnType<typeof createMailHandlers> | undefined;

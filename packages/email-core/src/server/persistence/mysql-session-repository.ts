@@ -1,9 +1,11 @@
-import { mysqlSessions } from "@email-core/server/persistence/schema.mysql";
+import { and, eq, getTableColumns, gt } from "drizzle-orm";
+import type { MySql2Database } from "drizzle-orm/mysql2";
+import { mysqlSessions } from "./schema.mysql";
 import type {
 	CreateSessionRecord,
 	SessionRepository,
 	StoredSession,
-} from "@email-core/server/persistence/session-repository";
+} from "./session-repository";
 import {
 	isValidSessionDate,
 	isValidSessionHash,
@@ -11,9 +13,7 @@ import {
 	rejectSession,
 	SessionRepositoryErrorCode,
 	toStoredSession,
-} from "@email-core/server/persistence/session-repository";
-import { and, eq, getTableColumns, gt } from "drizzle-orm";
-import type { MySql2Database } from "drizzle-orm/mysql2";
+} from "./session-repository";
 
 export class MysqlSessionRepository implements SessionRepository {
 	constructor(private readonly database: MySql2Database) {}

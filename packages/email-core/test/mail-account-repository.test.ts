@@ -1,12 +1,12 @@
 import { Database } from "bun:sqlite";
 import { describe, expect, test } from "bun:test";
+import { drizzle } from "drizzle-orm/bun-sqlite";
+import { migrate } from "drizzle-orm/bun-sqlite/migrator";
 import {
 	MailAccountRepositoryError,
 	MailAccountRepositoryErrorCode,
 	SqliteMailAccountRepository,
-} from "@email-core/server";
-import { drizzle } from "drizzle-orm/bun-sqlite";
-import { migrate } from "drizzle-orm/bun-sqlite/migrator";
+} from "../src/server";
 
 function createRepository() {
 	const client = new Database(":memory:");

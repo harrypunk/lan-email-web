@@ -1,9 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import {
-	AuthenticationError,
-	verifyImapAuthentication,
-} from "@email-core/server";
 import type { ImapFlowOptions } from "imapflow";
+import { AuthenticationError, verifyImapAuthentication } from "../src/server";
 
 const validInput = {
 	host: "imap.example.test",

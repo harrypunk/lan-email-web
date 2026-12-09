@@ -5,7 +5,7 @@
  * credentials, redeem a callback, or require a client secret. Never print the
  * authorization URL because it contains state and nonce values.
  */
-import { OidcIdentityProvider } from "@email-core/server";
+import { OidcIdentityProvider } from "../src/server";
 
 const provider = await OidcIdentityProvider.discover({
 	issuer: Bun.env.OIDC_ISSUER ?? "",

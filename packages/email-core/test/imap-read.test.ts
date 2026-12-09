@@ -1,10 +1,10 @@
 import { describe, expect, test } from "bun:test";
+import type { FetchMessageObject, MailboxObject } from "imapflow";
 import {
 	MailReadError,
 	MailReadErrorCode,
 	readImapMessage,
-} from "@email-core/server";
-import type { FetchMessageObject, MailboxObject } from "imapflow";
+} from "../src/server";
 
 const input = {
 	host: "imap.example.test",

@@ -1,17 +1,17 @@
-import type { MailAccount } from "@email-core/accounts";
+import { and, asc, eq } from "drizzle-orm";
+import type { MySql2Database } from "drizzle-orm/mysql2";
+import type { MailAccount } from "../../accounts";
+import { hasNonBlankText } from "../validation";
 import type {
 	CreateMailAccountInput,
 	MailAccountRepository,
-} from "@email-core/server/persistence/mail-accounts";
+} from "./mail-accounts";
 import {
 	isValidCreateMailAccountInput,
 	MailAccountRepositoryErrorCode,
 	rejectMailAccountRepository,
-} from "@email-core/server/persistence/mail-accounts";
-import { mysqlMailAccounts } from "@email-core/server/persistence/schema.mysql";
-import { hasNonBlankText } from "@email-core/server/validation";
-import { and, asc, eq } from "drizzle-orm";
-import type { MySql2Database } from "drizzle-orm/mysql2";
+} from "./mail-accounts";
+import { mysqlMailAccounts } from "./schema.mysql";
 
 export class MysqlMailAccountRepository implements MailAccountRepository {
 	constructor(private readonly database: MySql2Database) {}

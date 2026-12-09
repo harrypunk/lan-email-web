@@ -1,12 +1,9 @@
-import type { EncryptedCredential } from "@email-core/server/credential-cipher";
-import { isValidCredentialEnvelope } from "@email-core/server/credential-cipher";
-import {
-	mailAccountConnections,
-	mailAccounts,
-} from "@email-core/server/persistence/schema";
-import { hasNonBlankText, isTcpPort } from "@email-core/server/validation";
 import { and, eq, getTableColumns } from "drizzle-orm";
 import type { BunSQLiteDatabase } from "drizzle-orm/bun-sqlite";
+import type { EncryptedCredential } from "../credential-cipher";
+import { isValidCredentialEnvelope } from "../credential-cipher";
+import { hasNonBlankText, isTcpPort } from "../validation";
+import { mailAccountConnections, mailAccounts } from "./schema";
 
 export interface MailAccountConnectionInput {
 	accountId: string;

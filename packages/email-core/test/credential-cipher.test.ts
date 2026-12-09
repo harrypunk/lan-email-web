@@ -4,7 +4,7 @@ import {
 	CredentialCipherErrorCode,
 	decryptCredential,
 	encryptCredential,
-} from "@email-core/server";
+} from "../src/server";
 
 const encodedKey = Buffer.alloc(32, 7).toString("base64");
 const input = { accountId: "account-1", value: "secret-password" };

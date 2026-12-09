@@ -1,4 +1,4 @@
-import { hasNonBlankText } from "@email-core/server/validation";
+import { hasNonBlankText } from "./validation";
 
 const KEY_BYTES = 32;
 const IV_BYTES = 12;

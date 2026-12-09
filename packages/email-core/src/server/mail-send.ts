@@ -1,12 +1,12 @@
-import type { ServerAuthenticationInput } from "@email-core/server/authentication";
+import { createTransport } from "nodemailer";
+import type SMTPTransport from "nodemailer/lib/smtp-transport";
+import type { ServerAuthenticationInput } from "./authentication";
 import {
 	DEFAULT_AUTHENTICATION_TIMEOUT_MS,
 	isValidServerAuthentication,
-} from "@email-core/server/authentication";
-import { toSmtpTransportOptions } from "@email-core/server/smtp-auth";
-import { hasNonBlankText, isEmailAddress } from "@email-core/server/validation";
-import { createTransport } from "nodemailer";
-import type SMTPTransport from "nodemailer/lib/smtp-transport";
+} from "./authentication";
+import { toSmtpTransportOptions } from "./smtp-auth";
+import { hasNonBlankText, isEmailAddress } from "./validation";
 
 export interface PlainTextMessage {
 	from: string;

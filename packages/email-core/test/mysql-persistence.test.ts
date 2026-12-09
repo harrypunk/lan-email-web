@@ -1,14 +1,14 @@
 import { describe, expect, test } from "bun:test";
+import { drizzle } from "drizzle-orm/mysql2";
+import { migrate } from "drizzle-orm/mysql2/migrator";
+import { createPool } from "mysql2/promise";
 import {
 	AccountConnectionErrorCode,
 	MysqlMailAccountConnectionRepository,
 	MysqlMailAccountRepository,
 	MysqlSessionRepository,
 	MysqlUserRepository,
-} from "@email-core/server";
-import { drizzle } from "drizzle-orm/mysql2";
-import { migrate } from "drizzle-orm/mysql2/migrator";
-import { createPool } from "mysql2/promise";
+} from "../src/server";
 
 const mysqlUrl = Bun.env.MYSQL_TEST_URL ?? "";
 

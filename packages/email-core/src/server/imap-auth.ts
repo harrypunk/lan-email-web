@@ -1,14 +1,14 @@
+import type { ImapFlowOptions } from "imapflow";
+import { ImapFlow } from "imapflow";
 import type {
 	AuthenticationError,
 	ServerAuthenticationInput,
-} from "@email-core/server/authentication";
+} from "./authentication";
 import {
 	DEFAULT_AUTHENTICATION_TIMEOUT_MS,
 	isValidServerAuthentication,
 	rejectAuthentication,
-} from "@email-core/server/authentication";
-import type { ImapFlowOptions } from "imapflow";
-import { ImapFlow } from "imapflow";
+} from "./authentication";
 
 export type ImapAuthenticationInput = ServerAuthenticationInput;
 
