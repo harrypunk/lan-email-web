@@ -180,16 +180,18 @@ native Promise rejection with sanitized `MailAccountRepositoryError` values.
 
 ## Real-server smoke test
 
-Point the proof script at a test IMAP/SMTP account by setting `MAIL_*`, `IMAP_*`, and
-`SMTP_*` in the ignored root `.env.local` (see `.env.example`). It runs both
-verifications in parallel, prints only `OK` or a safe error code, and exits nonzero on
-failure. Ports default to 993/465. Set `IMAP_SECURE=false` or `SMTP_SECURE=false` only
-for explicit plaintext on a trusted isolated network (commonly ports 143/25); no
-STARTTLS upgrade is attempted.
+Point the proof script at a disposable IMAP/SMTP account by copying the root
+`.env.proof.example` to `.env.proof.local` and setting `MAIL_*`, `IMAP_*`, and `SMTP_*`
+there. This separate ignored file keeps live-proof credentials out of normal
+application configuration. Standard application use and automated tests need none of
+these variables. The proof runs both verifications in parallel, prints only `OK` or a
+safe error code, and exits nonzero on failure. Ports default to 993/465. Set
+`IMAP_SECURE=false` or `SMTP_SECURE=false` only for explicit plaintext on a trusted
+isolated network (commonly ports 143/25); no STARTTLS upgrade is attempted.
 
 ```bash
-# From the repository root after editing .env.local:
-bun --env-file=.env.local --filter @lan-mail/email-core proof:mail-auth
+# From the repository root after editing .env.proof.local:
+bun --env-file=.env.proof.local --filter @lan-mail/email-core proof:mail-auth
 ```
 
 Nothing is persisted, and credentials or provider responses are never printed. Real
@@ -202,7 +204,7 @@ After authentication, run the non-mutating folder/page/read proof from the repos
 root:
 
 ```bash
-bun --env-file=.env.local --filter @lan-mail/email-core proof:mail-operations
+bun --env-file=.env.proof.local --filter @lan-mail/email-core proof:mail-operations
 ```
 
 It prints only operation status and counts, never message metadata values or content.
@@ -213,7 +215,7 @@ The separate send proof requires an explicit `MAIL_TEST_RECIPIENT` and optionall
 `MAIL_TEST_SENDER` (defaulting to `MAIL_USERNAME`):
 
 ```bash
-bun --env-file=.env.local --filter @lan-mail/email-core proof:mail-send
+bun --env-file=.env.proof.local --filter @lan-mail/email-core proof:mail-send
 ```
 
 It sends a static plain-text interoperability message and prints only `SMTP send: OK`

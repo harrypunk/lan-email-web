@@ -78,6 +78,10 @@ and matching redirect URI before making application requests; the server intenti
 rejects incomplete identity configuration. Rsbuild and srvx are invoked directly with
 Bun in both development and production scripts, without Node compatibility flags.
 
+Normal application use and automated tests need no live-mail settings. Optional
+IMAP/SMTP interoperability proofs use `.env.proof.local`, copied from
+`.env.proof.example`; see the [`email-core` proof documentation](./packages/email-core/README.md#real-server-smoke-test).
+
 ## Verify and build
 
 ```bash
