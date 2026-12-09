@@ -31,8 +31,8 @@ console.log(`Message page: OK (${page.messages.length} returned)`);
 
 const latest = page.messages[0];
 if (latest === undefined) {
-	console.log("Plain-text read: SKIPPED (folder empty)");
+	console.log("Bounded read: SKIPPED (folder empty)");
 } else {
 	await readImapMessage({ ...authentication, folder, uid: latest.uid });
-	console.log("Plain-text read: OK");
+	console.log("Bounded HTML/plain-text read: OK");
 }

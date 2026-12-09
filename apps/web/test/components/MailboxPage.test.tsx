@@ -28,6 +28,10 @@ const summary = {
 function createFetch(
 	sent: unknown[],
 	messagePageRequests: string[] = [],
+	messageBody: { text: string; html: string | null } = {
+		text: "Plain text body",
+		html: null,
+	},
 ): FetchImplementation {
 	return async (input, init) => {
 		const url = new URL(String(input), "https://mail.test");
@@ -49,7 +53,7 @@ function createFetch(
 			});
 		}
 		if (url.pathname === "/api/accounts/account-1/messages/42") {
-			return Response.json({ ...summary, text: "Plain text body" });
+			return Response.json({ ...summary, ...messageBody });
 		}
 		if (
 			url.pathname === "/api/accounts/account-1/messages" &&
@@ -93,6 +97,31 @@ describe("MailboxPage", () => {
 		});
 		await userEvent.click(message);
 		expect(await screen.findByText("Plain text body")).toBeInTheDocument();
+	});
+
+	test("renders HTML and loads its remote image only after approval", async () => {
+		vi.stubGlobal(
+			"fetch",
+			createFetch([], [], {
+				text: "HTML fallback",
+				html: `<p><strong>Formatted body</strong></p><img src="https://example.test/tracker.png" alt="Tracking pixel">`,
+			}),
+		);
+		renderPage();
+
+		await userEvent.click(
+			await screen.findByRole("button", { name: /Welcome to LAN Mail/ }),
+		);
+		expect((await screen.findByText("Formatted body")).tagName).toBe("STRONG");
+		expect(screen.queryByRole("img", { name: "Tracking pixel" })).toBeNull();
+
+		await userEvent.click(
+			screen.getByRole("button", { name: "Load image: Tracking pixel" }),
+		);
+		expect(screen.getByRole("img", { name: "Tracking pixel" })).toHaveAttribute(
+			"src",
+			"https://example.test/tracker.png",
+		);
 	});
 
 	test("sends and closes compose through the real mutation wiring", async () => {

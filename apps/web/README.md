@@ -28,9 +28,11 @@ list invalidation, and form closing. Account mailboxes use semantic typed links.
 
 `/mailbox/:accountId` enables mailbox queries only after the account appears in the
 session-owned account list. The route owns folder, pagination, reader, and compose
-state; successful sends invalidate message pages and close compose. Pure mailbox views
-remain side-effect free. Mocked-fetch integration tests cover opening and reading a
-message plus sending and closing compose without contacting a real provider.
+state; successful sends invalidate message pages and close compose. Pure webmail views
+remain side-effect free. Message bodies prefer allowlist-sanitized HTML with preserved
+plain-text fallback; remote images are represented by inert buttons until individually
+approved. Mocked-fetch integration tests cover reading text/HTML, click-to-load images,
+and sending/closing compose without contacting a real provider.
 
 Run from the repository root with `bun run dev`, or target this package directly:
 
@@ -59,7 +61,7 @@ Listing uses no-store JSON; deletion returns 204 and remains idempotent for unkn
 or non-owned accounts.
 
 `createMailHandlers()` provides session-required folder, message-page, and bounded
-plain-text read boundaries around `AccountMailService`. Missing or inactive sessions
+HTML/plain-text read boundaries around `AccountMailService`. Missing or inactive sessions
 return 401, inaccessible accounts or absent messages return 404, and invalid queries
 return 400. Message pages accept `folder`, optional `offset`, and optional `limit`;
 individual reads require `folder` and a numeric UID in the path. Bounded-read overflow

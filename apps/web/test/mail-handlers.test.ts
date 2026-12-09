@@ -40,6 +40,7 @@ const detail = {
 	flags: [],
 	size: 128,
 	text: "Hello",
+	html: "<p>Hello</p>",
 };
 const composition = {
 	to: ["recipient@example.test"],

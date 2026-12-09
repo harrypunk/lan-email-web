@@ -4,6 +4,7 @@ import { Button } from "#/components/ui/button";
 import { RetryButton } from "#/components/ui/retry-button";
 import { Spinner } from "#/components/ui/spinner";
 import { cn } from "#/lib/utils";
+import { MessageBodyView } from "./MessageBodyView";
 import type { MessageReaderViewProps } from "./webmail-model";
 
 export interface ReadingPaneProps {
@@ -97,9 +98,11 @@ function ReaderContent({ reader }: { reader: MessageReaderViewProps }) {
 		return null;
 	}
 	return (
-		<div className="w-full whitespace-pre-wrap break-words px-4 py-5 font-sans text-sm leading-7 text-[var(--sea-ink)] sm:px-6 sm:py-6">
-			{reader.message.text}
-		</div>
+		<MessageBodyView
+			messageKey={reader.message.uid}
+			text={reader.message.text}
+			html={reader.message.html}
+		/>
 	);
 }
 

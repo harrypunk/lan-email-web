@@ -26,6 +26,7 @@ export interface MailMessageQuery {
 
 export interface MailMessageDetail extends MailMessageSummary {
 	text: string;
+	html: string | null;
 }
 
 export interface MailMessagePage {

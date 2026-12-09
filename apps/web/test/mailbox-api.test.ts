@@ -69,8 +69,12 @@ describe("mailbox API client", () => {
 		).toBeNull();
 	});
 
-	test("reads and validates bounded plain-text message metadata", async () => {
-		const detail = { ...summary, text: "Plain text" };
+	test("reads and validates bounded plain-text and HTML message metadata", async () => {
+		const detail = {
+			...summary,
+			text: "Plain text",
+			html: "<p>Plain text</p>",
+		};
 		const requestFetch: FetchImplementation = async () => Response.json(detail);
 		expect(await readMessage("account-1", 42, "INBOX", requestFetch)).toEqual(
 			detail,

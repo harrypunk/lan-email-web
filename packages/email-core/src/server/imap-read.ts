@@ -111,9 +111,10 @@ function parseSource(
 ): Promise<MailMessageDetail> {
 	return (message.size ?? source.length) > MAX_MESSAGE_SOURCE_BYTES
 		? rejectRead(MailReadErrorCode.MessageTooLarge)
-		: simpleParser(source, { skipHtmlToText: true }).then((parsed) => ({
+		: simpleParser(source, { skipHtmlToText: false }).then((parsed) => ({
 				...toMailMessageSummary(message),
 				text: parsed.text ?? "",
+				html: typeof parsed.html === "string" ? parsed.html : null,
 			}));
 }
 

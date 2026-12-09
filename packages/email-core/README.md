@@ -81,7 +81,7 @@ passwords publicly. `listFolders()` uses the same private `usingAuthentication()
 path, so ID validation, ownership, and decryption are shared rather than copied
 into each mail operation. `listMessages()` accepts only folder/page query data and
 merges it with the internally loaded IMAP connection before calling the adapter.
-`readMessage()` similarly accepts only folder/UID data for bounded plain-text reads.
+`readMessage()` similarly accepts only folder/UID data for bounded HTML/plain-text reads.
 `sendMessage()` accepts recipients, subject, and text, then uses the owned account's
 stored email as sender and its SMTP settings through the same ownership boundary.
 Tests cover multiple accounts per user, two users, cross-user protocol denial, and
@@ -247,6 +247,9 @@ metadata, newest first. It defaults to 50 entries, caps pages at 100, skips empt
 fetches, and always logs out/closes. Message bodies and raw headers are excluded.
 
 `readImapMessage()` opens a folder read-only and fetches one UID with a 1 MB source
-limit. Mailparser returns only actual plain-text content (HTML-to-text generation is
-disabled); no attachments or HTML are returned. Missing messages return `null`,
-and oversized sources use `MailReadErrorCode.MessageTooLarge`.
+limit. It returns plain text plus an optional HTML alternative. Multipart alternatives
+are preserved, and Mailparser generates a plain-text fallback for HTML-only messages.
+Attachments and raw MIME source are not returned. HTML remains untrusted data and must
+be allowlist-sanitized before rendering; remote images require an explicit user action.
+Missing messages return `null`, and oversized sources use
+`MailReadErrorCode.MessageTooLarge`.

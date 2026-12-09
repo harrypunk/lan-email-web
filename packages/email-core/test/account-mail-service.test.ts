@@ -245,6 +245,7 @@ describe("AccountMailService", () => {
 			flags: [],
 			size: 128,
 			text: "Hello",
+			html: null,
 		};
 		const { account, client, service } = await createService(
 			async () => {},

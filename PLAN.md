@@ -1,6 +1,6 @@
 # LAN Mail: lightweight modern webmail plan
 
-**Status: core IMAP/SMTP, encrypted account persistence, Casdoor login, account management, and working mailbox workflows are implemented. Trusted-TLS protocol proofs, real Casdoor browser login, and live MySQL-compatible repository behavior pass. The next phase is a simpler, full-width webmail experience with safe HTML/text reading and click-to-load images; TiDB itself remains unproven.**
+**Status: core IMAP/SMTP, encrypted account persistence, Casdoor login, account management, and working mailbox workflows are implemented. The focused webmail phase is complete: simplified login, full-width responsive panes, sanitized HTML/plain-text reading, and click-to-load images. Trusted-TLS protocol proofs, real Casdoor browser login, and live MySQL-compatible repository behavior pass; final browser mail smoke testing and TiDB itself remain unproven.**
 **Date: 2026-12-09**
 
 ## Goal
@@ -161,8 +161,11 @@ fields needed by the UI.
   logout, and a successful real browser login/callback proof.
 - Real account list/create/delete workflows with confirmation, selection, and cache
   invalidation.
-- A working three-pane mailbox with folders, pagination, bounded plain-text reading,
-  compose/send, loading/error states, and query invalidation.
+- A full-width, responsive three-pane webmail UI with folders, pagination, compose in
+  the reading pane, loading/error states, and query invalidation.
+- Bounded message reads return plain text and an optional HTML alternative. The pure
+  body renderer applies a strict allowlist, secures links, and keeps remote images
+  out of the DOM until each is explicitly approved.
 - Storybook component coverage, mocked-fetch page integration tests, core protocol
   and repository tests, and verified production builds.
 
@@ -172,17 +175,17 @@ fields needed by the UI.
   test using a valid Base64-encoded 32-byte `LAN_MAIL_CREDENTIAL_KEY`.
 - TiDB itself still needs a live parity proof; the MySQL-compatible proof does not
   establish every TiDB behavior.
-- HTML extraction/sanitization and click-to-load images are not implemented.
+- The existing live read proof predates HTML alternatives; rerun it with a real HTML
+  message to prove provider/mailparser interoperability without printing content.
 - Attachments, offline behavior, background synchronization, and custom CA trust are
   outside this phase.
 - Two-user isolation, backup/restore, health checks, resource limits, and the K3s
   deployment still need their final proofs.
 
-## Next phase: focused webmail experience
+## Completed phase: focused webmail experience
 
-Complete these as three separate, reviewed increments. Preserve the working APIs,
-ownership checks, account workflows, and query/mutation behavior while improving the
-interface.
+These three reviewed increments are implemented. They preserve the working APIs,
+ownership checks, account workflows, and query/mutation behavior.
 
 1. **Simplify the front page and navigation.**
    - Show only one **OpenID login** button on the logged-out front page. Remove all
@@ -233,19 +236,16 @@ interface.
 
 ### Following validation
 
-After the three UI increments, complete the credential-key browser smoke test and
-TiDB-specific parity proof. Then finish two-user isolation, backup/restore, health
-checks, resource limits, and one-replica K3s deployment alongside Casdoor.
+Complete the credential-key browser smoke test, including HTML reading and image
+blocking, and rerun the live read proof with an HTML message. Then complete the
+TiDB-specific parity proof, two-user isolation, backup/restore, health checks,
+resource limits, and one-replica K3s deployment alongside Casdoor.
 
 ### Single next increment
 
-Simplify the front page to **OpenID login**, add the authenticated mailbox redirect,
-and remove unnecessary page copy without changing mailbox APIs. Review that focused
-diff before beginning the full-width mailbox redesign.
-
-Each step should produce a focused diff for review before commit. Do not combine the
-front-page cleanup, mailbox layout redesign, and HTML rendering into one large
-increment.
+Configure a valid local credential key and smoke-test account creation plus real
+mailbox workflows in the browser. Do not print credentials or message content. Review
+any focused fix separately before proceeding to TiDB and deployment hardening.
 
 ## Deferred features
 

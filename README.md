@@ -6,10 +6,10 @@ reserved for later.
 
 > **Current status:** core IMAP/SMTP, encrypted persistence, local identity, and web
 > server APIs are implemented. Real authentication, folder, message-page, bounded-read,
-> and send proofs have passed with trusted TLS. The browser UI includes the
-> session-aware shell, real account management, and an on-demand three-pane mailbox
-> with bounded plain-text reading and compose. Full Casdoor browser login remains
-> unproven. See [`PLAN.md`](./PLAN.md) for the incremental plan.
+> send, and Casdoor browser-login proofs have passed. The browser UI includes focused
+> OpenID login, real account management, and a responsive full-width mailbox with
+> sanitized HTML/plain-text reading, click-to-load images, and compose. Final browser
+> mail smoke testing and TiDB-specific parity remain. See [`PLAN.md`](./PLAN.md).
 
 ## Direction
 

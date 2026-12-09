@@ -12,6 +12,7 @@ const message = {
 	flags: [],
 	size: 512,
 	text: "<strong>This remains text, not HTML.</strong>",
+	html: null,
 };
 
 function renderReader(reader: MessageReaderViewProps) {

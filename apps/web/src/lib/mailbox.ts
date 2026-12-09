@@ -41,6 +41,7 @@ const pageSchema = v.object({
 const detailSchema = v.object({
 	...summarySchema.entries,
 	text: v.string(),
+	html: v.nullable(v.string()),
 });
 const foldersResponseSchema = v.object({ folders: v.array(folderSchema) });
 

@@ -33,6 +33,31 @@ const message: FetchMessageObject = {
 	},
 };
 
+function messageWithSource(source: Buffer): FetchMessageObject {
+	return { ...message, source, size: source.length };
+}
+
+const alternativeMessage = messageWithSource(
+	Buffer.from(
+		[
+			"From: Alice <alice@example.test>",
+			"Subject: Alternative proof",
+			"MIME-Version: 1.0",
+			'Content-Type: multipart/alternative; boundary="alternative"',
+			"",
+			"--alternative",
+			"Content-Type: text/plain; charset=utf-8",
+			"",
+			"Plain fallback",
+			"--alternative",
+			"Content-Type: text/html; charset=utf-8",
+			"",
+			'<p>Hello <strong>HTML</strong></p><img src="https://example.test/image.png">',
+			"--alternative--",
+		].join("\r\n"),
+	),
+);
+
 function clientWithMessage(fetchResult: FetchMessageObject | false) {
 	return {
 		connect: async () => {},
@@ -73,8 +98,33 @@ describe("readImapMessage", () => {
 			receivedAt: "2026-12-08T10:00:00.000Z",
 		});
 		expect(result?.text).toContain("Hello plain text");
+		expect(result?.html).toBeNull();
 		expect(loggedOut).toBe(true);
 		expect(closed).toBe(true);
+	});
+
+	test("returns both multipart plain-text and HTML alternatives", async () => {
+		const result = await readImapMessage(input, () =>
+			clientWithMessage(alternativeMessage),
+		);
+
+		expect(result?.text).toContain("Plain fallback");
+		expect(result?.html).toContain("<strong>HTML</strong>");
+		expect(result?.html).toContain(
+			'<img src="https://example.test/image.png">',
+		);
+	});
+
+	test("generates a plain-text fallback for an HTML-only message", async () => {
+		const htmlSource = Buffer.from(
+			"From: Alice <alice@example.test>\r\nSubject: HTML only\r\nContent-Type: text/html; charset=utf-8\r\n\r\n<p>Hello HTML only</p>",
+		);
+		const result = await readImapMessage(input, () =>
+			clientWithMessage(messageWithSource(htmlSource)),
+		);
+
+		expect(result?.text).toContain("Hello HTML only");
+		expect(result?.html).toContain("<p>Hello HTML only</p>");
 	});
 
 	test("returns null for a missing UID", async () => {

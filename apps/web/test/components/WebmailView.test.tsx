@@ -141,7 +141,7 @@ describe("WebmailView", () => {
 				}
 				reader={{
 					status: "ready",
-					message: { ...summary, text: "Plain-text message body." },
+					message: { ...summary, text: "Plain-text message body.", html: null },
 					onClose,
 				}}
 			/>,

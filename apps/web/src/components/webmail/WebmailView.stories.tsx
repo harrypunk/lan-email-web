@@ -57,6 +57,7 @@ const messages: Extract<
 const message = {
 	...messages[0],
 	text: "Hello from your home network.\n\nThis reading pane uses the remaining width and wraps plain text without a decorative card.",
+	html: null,
 };
 
 const meta = preview.type<{ args: WebmailViewProps }>().meta({
