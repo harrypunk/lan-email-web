@@ -4,9 +4,10 @@ A lightweight, self-hosted email client for a home LAN. This Bun workspace
 monorepo uses TanStack Start for the web application, with an OpenTUI client
 reserved for later.
 
-> **Current status:** simplified scaffold. Cloud-provider/OAuth work has been
-> removed. IMAP, SMTP, persistence, local authentication, and mailbox workflows
-> are not implemented yet. See [`PLAN.md`](./PLAN.md) for the incremental plan.
+> **Current status:** core IMAP/SMTP, encrypted persistence, local identity, and web
+> server APIs are implemented. Real authentication, folder, message-page, bounded-read,
+> and send proofs have passed with trusted TLS. The browser UI remains a scaffold.
+> See [`PLAN.md`](./PLAN.md) for the incremental plan.
 
 ## Direction
 
@@ -16,8 +17,9 @@ reserved for later.
 - Use Drizzle with Bun SQLite initially and MySQL/TiDB through separate adapters.
 - Fetch mail on demand; do not build a background sync engine.
 
-There are no built-in Gmail, Outlook, Microsoft 365, OAuth, OIDC, Graph, EWS, or
-JMAP integrations.
+There are no built-in Gmail, Outlook, Microsoft 365, cloud-mailbox OAuth/OIDC, Graph,
+EWS, or JMAP integrations. Local Casdoor SSO through the generic OIDC adapter is
+separate from mailbox authentication.
 
 ## Workspaces
 

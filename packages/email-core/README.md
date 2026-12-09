@@ -198,6 +198,28 @@ proof exposed an invalid implicit-TLS + mandatory-STARTTLS combination. The tran
 now deliberately supports only implicit TLS or explicit plaintext without an upgrade;
 `rejectUnauthorized` remains true for TLS connections.
 
+After authentication, run the non-mutating folder/page/read proof from the repository
+root:
+
+```bash
+bun --env-file=.env.local --filter @lan-mail/email-core proof:mail-operations
+```
+
+It prints only operation status and counts, never message metadata values or content.
+Folder listing, a five-message page, and bounded reading of the newest message have
+passed against the real test account. No SMTP action is included.
+
+The separate send proof requires an explicit `MAIL_TEST_RECIPIENT` and optionally
+`MAIL_TEST_SENDER` (defaulting to `MAIL_USERNAME`):
+
+```bash
+bun --env-file=.env.local --filter @lan-mail/email-core proof:mail-send
+```
+
+It sends a static plain-text interoperability message and prints only `SMTP send: OK`
+or a sanitized failure. The real send has passed; no recipient, credentials, content,
+or provider response were printed.
+
 ## Verify
 
 ```bash

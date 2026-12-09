@@ -206,9 +206,11 @@ Real IMAP and SMTP authentication have passed against a test account whose
 certificate is already trusted by Bun. The IMAP attempt exposed an invalid implicit-TLS
 + mandatory-STARTTLS option combination. The final transport policy supports implicit
 TLS or explicitly selected plaintext without STARTTLS; certificate verification stays
-enabled for TLS. The next live increment is folder listing, message pages, bounded plain-text
-reading, and sending against the same account. Keep protocol proofs and frontend work
-as separate reviewed increments.
+enabled for TLS. Live folder listing, message-page retrieval, bounded plain-text
+reading, and sending to an explicitly configured test recipient have all passed
+without exposing credentials or message content. The next increment is a focused
+frontend foundation using established UI components and templates where appropriate,
+kept separate from protocol changes.
 
 Each step should produce a focused diff for review before commit. Do not combine
 protocol, persistence, identity, and frontend implementation into one large
