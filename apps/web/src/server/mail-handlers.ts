@@ -13,6 +13,7 @@ import { noStoreEmpty, noStoreJson } from "./http-response";
 import { withSession } from "./session-boundary";
 
 export interface MailHandlerService {
+	verifyImap(accountId: string, userId: string): Promise<void>;
 	listFolders(
 		accountId: string,
 		userId: string,
@@ -39,6 +40,13 @@ export function createMailHandlers(
 	sessions: SessionReader,
 ) {
 	return {
+		verifyImap(request: Request, accountId: string): Promise<Response> {
+			return withSession(request, sessions, async (userId) => {
+				await service.verifyImap(accountId, userId);
+				return noStoreEmpty(204);
+			});
+		},
+
 		listFolders(request: Request, accountId: string): Promise<Response> {
 			return withSession(request, sessions, async (userId) => {
 				const folders = await service.listFolders(accountId, userId);

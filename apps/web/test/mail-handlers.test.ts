@@ -3,6 +3,7 @@ import type { SessionReader, StoredSession } from "@lan-mail/email-core/server";
 import {
 	AccountOperationError,
 	AccountOperationErrorCode,
+	AuthenticationError,
 	MailReadError,
 	MailReadErrorCode,
 	MailSendError,
@@ -50,6 +51,7 @@ function service(
 	overrides: Partial<MailHandlerService> = {},
 ): MailHandlerService {
 	return {
+		verifyImap: () => Promise.resolve(),
 		listFolders: () => Promise.resolve([folder]),
 		listMessages: () => Promise.resolve(page),
 		readMessage: () => Promise.resolve(detail),
@@ -66,8 +68,10 @@ function sessions(
 
 function authenticatedRequest(
 	path = "/api/accounts/account-1/folders",
+	method = "GET",
 ): Request {
 	return new Request(`https://mail.test${path}`, {
+		method,
 		headers: { cookie: `__Host-lan_mail_session=${"a".repeat(43)}` },
 	});
 }
@@ -84,6 +88,79 @@ function sendRequest(body: string): Request {
 }
 
 describe("mail handlers", () => {
+	test("verifies IMAP for the session user", async () => {
+		let received: unknown;
+		const handlers = createMailHandlers(
+			service({
+				verifyImap: (accountId, userId) => {
+					received = { accountId, userId };
+					return Promise.resolve();
+				},
+			}),
+			sessions(),
+		);
+
+		const response = await handlers.verifyImap(
+			authenticatedRequest("/api/accounts/account-1/verify", "POST"),
+			"account-1",
+		);
+		expect(received).toEqual({ accountId: "account-1", userId: "user-1" });
+		expect(response.status).toBe(204);
+		expect(response.headers.get("cache-control")).toBe("no-store");
+	});
+
+	test("rejects an inactive session before IMAP verification", async () => {
+		let verifierCalled = false;
+		const handlers = createMailHandlers(
+			service({
+				verifyImap: () => {
+					verifierCalled = true;
+					return Promise.resolve();
+				},
+			}),
+			sessions(null),
+		);
+
+		const response = await handlers.verifyImap(
+			authenticatedRequest("/api/accounts/account-1/verify", "POST"),
+			"account-1",
+		);
+		expect(response.status).toBe(401);
+		expect(verifierCalled).toBe(false);
+	});
+
+	test("maps invalid verification configuration to 400", async () => {
+		const handlers = createMailHandlers(
+			service({
+				verifyImap: () =>
+					Promise.reject(new AuthenticationError("invalid_config")),
+			}),
+			sessions(),
+		);
+
+		const response = await handlers.verifyImap(
+			authenticatedRequest("/api/accounts/account-1/verify", "POST"),
+			"account-1",
+		);
+		expect(response.status).toBe(400);
+	});
+
+	test("maps upstream IMAP authentication failure to 502", async () => {
+		const handlers = createMailHandlers(
+			service({
+				verifyImap: () =>
+					Promise.reject(new AuthenticationError("authentication_failed")),
+			}),
+			sessions(),
+		);
+
+		const response = await handlers.verifyImap(
+			authenticatedRequest("/api/accounts/account-1/verify", "POST"),
+			"account-1",
+		);
+		expect(response.status).toBe(502);
+	});
+
 	test("rejects a missing session before folder access", async () => {
 		let folderAccess = false;
 		const handlers = createMailHandlers(

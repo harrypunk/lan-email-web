@@ -18,6 +18,7 @@ import { Route as AuthOidcCallbackRouteImport } from './routes/auth/oidc/callbac
 import { Route as ApiAccountsAccountIdIndexRouteImport } from './routes/api/accounts/$accountId/index'
 import { Route as ApiAccountsAccountIdFoldersRouteImport } from './routes/api/accounts/$accountId/folders'
 import { Route as ApiAccountsAccountIdMessagesRouteImport } from './routes/api/accounts/$accountId/messages'
+import { Route as ApiAccountsAccountIdVerifyRouteImport } from './routes/api/accounts/$accountId/verify'
 import { Route as ApiAccountsAccountIdMessagesUidRouteImport } from './routes/api/accounts/$accountId/messages.$uid'
 
 const IndexRoute = IndexRouteImport.update({
@@ -68,6 +69,12 @@ const ApiAccountsAccountIdMessagesRoute =
     path: '/api/accounts/$accountId/messages',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiAccountsAccountIdVerifyRoute =
+  ApiAccountsAccountIdVerifyRouteImport.update({
+    id: '/api/accounts/$accountId/verify',
+    path: '/api/accounts/$accountId/verify',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiAccountsAccountIdMessagesUidRoute =
   ApiAccountsAccountIdMessagesUidRouteImport.update({
     id: '/$uid',
@@ -84,6 +91,7 @@ export interface FileRoutesByFullPath {
   '/api/accounts/': typeof ApiAccountsIndexRoute
   '/api/accounts/$accountId/folders': typeof ApiAccountsAccountIdFoldersRoute
   '/api/accounts/$accountId/messages': typeof ApiAccountsAccountIdMessagesRouteWithChildren
+  '/api/accounts/$accountId/verify': typeof ApiAccountsAccountIdVerifyRoute
   '/api/accounts/$accountId/': typeof ApiAccountsAccountIdIndexRoute
   '/api/accounts/$accountId/messages/$uid': typeof ApiAccountsAccountIdMessagesUidRoute
 }
@@ -96,6 +104,7 @@ export interface FileRoutesByTo {
   '/api/accounts': typeof ApiAccountsIndexRoute
   '/api/accounts/$accountId/folders': typeof ApiAccountsAccountIdFoldersRoute
   '/api/accounts/$accountId/messages': typeof ApiAccountsAccountIdMessagesRouteWithChildren
+  '/api/accounts/$accountId/verify': typeof ApiAccountsAccountIdVerifyRoute
   '/api/accounts/$accountId': typeof ApiAccountsAccountIdIndexRoute
   '/api/accounts/$accountId/messages/$uid': typeof ApiAccountsAccountIdMessagesUidRoute
 }
@@ -109,6 +118,7 @@ export interface FileRoutesById {
   '/api/accounts/': typeof ApiAccountsIndexRoute
   '/api/accounts/$accountId/folders': typeof ApiAccountsAccountIdFoldersRoute
   '/api/accounts/$accountId/messages': typeof ApiAccountsAccountIdMessagesRouteWithChildren
+  '/api/accounts/$accountId/verify': typeof ApiAccountsAccountIdVerifyRoute
   '/api/accounts/$accountId/': typeof ApiAccountsAccountIdIndexRoute
   '/api/accounts/$accountId/messages/$uid': typeof ApiAccountsAccountIdMessagesUidRoute
 }
@@ -123,6 +133,7 @@ export interface FileRouteTypes {
     | '/api/accounts/'
     | '/api/accounts/$accountId/folders'
     | '/api/accounts/$accountId/messages'
+    | '/api/accounts/$accountId/verify'
     | '/api/accounts/$accountId/'
     | '/api/accounts/$accountId/messages/$uid'
   fileRoutesByTo: FileRoutesByTo
@@ -135,6 +146,7 @@ export interface FileRouteTypes {
     | '/api/accounts'
     | '/api/accounts/$accountId/folders'
     | '/api/accounts/$accountId/messages'
+    | '/api/accounts/$accountId/verify'
     | '/api/accounts/$accountId'
     | '/api/accounts/$accountId/messages/$uid'
   id:
@@ -147,6 +159,7 @@ export interface FileRouteTypes {
     | '/api/accounts/'
     | '/api/accounts/$accountId/folders'
     | '/api/accounts/$accountId/messages'
+    | '/api/accounts/$accountId/verify'
     | '/api/accounts/$accountId/'
     | '/api/accounts/$accountId/messages/$uid'
   fileRoutesById: FileRoutesById
@@ -160,6 +173,7 @@ export interface RootRouteChildren {
   ApiAccountsIndexRoute: typeof ApiAccountsIndexRoute
   ApiAccountsAccountIdFoldersRoute: typeof ApiAccountsAccountIdFoldersRoute
   ApiAccountsAccountIdMessagesRoute: typeof ApiAccountsAccountIdMessagesRouteWithChildren
+  ApiAccountsAccountIdVerifyRoute: typeof ApiAccountsAccountIdVerifyRoute
   ApiAccountsAccountIdIndexRoute: typeof ApiAccountsAccountIdIndexRoute
 }
 
@@ -228,6 +242,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAccountsAccountIdMessagesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/accounts/$accountId/verify': {
+      id: '/api/accounts/$accountId/verify'
+      path: '/api/accounts/$accountId/verify'
+      fullPath: '/api/accounts/$accountId/verify'
+      preLoaderRoute: typeof ApiAccountsAccountIdVerifyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/accounts/$accountId/messages/$uid': {
       id: '/api/accounts/$accountId/messages/$uid'
       path: '/$uid'
@@ -262,6 +283,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAccountsAccountIdFoldersRoute: ApiAccountsAccountIdFoldersRoute,
   ApiAccountsAccountIdMessagesRoute:
     ApiAccountsAccountIdMessagesRouteWithChildren,
+  ApiAccountsAccountIdVerifyRoute: ApiAccountsAccountIdVerifyRoute,
   ApiAccountsAccountIdIndexRoute: ApiAccountsAccountIdIndexRoute,
 }
 export const routeTree = rootRouteImport

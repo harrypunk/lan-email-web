@@ -1,6 +1,7 @@
 import {
 	AccountOperationError,
 	AccountOperationErrorCode,
+	AuthenticationError,
 	MailAccountRepositoryError,
 	MailAccountRepositoryErrorCode,
 	MailReadError,
@@ -10,6 +11,16 @@ import {
 } from "@lan-mail/email-core/server";
 
 const httpErrorRules = [
+	{
+		errorType: AuthenticationError,
+		code: "invalid_config",
+		status: 400,
+	},
+	{
+		errorType: AuthenticationError,
+		code: "authentication_failed",
+		status: 502,
+	},
 	{
 		errorType: AccountOperationError,
 		code: AccountOperationErrorCode.AccountNotOwned,

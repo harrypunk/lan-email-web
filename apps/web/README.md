@@ -33,8 +33,9 @@ return 401, inaccessible accounts or absent messages return 404, and invalid que
 return 400. Message pages accept `folder`, optional `offset`, and optional `limit`;
 individual reads require `folder` and a numeric UID in the path. Bounded-read overflow
 returns 422. Plain-text sending accepts JSON `to`/`subject`/`text`, returns 204 on
-success, and maps rejected SMTP sends to 502. Successful responses use
-`Cache-Control: no-store`.
+success, and maps rejected SMTP sends to 502. IMAP verification returns 204, maps
+invalid configuration to 400, and maps upstream authentication failure to 502.
+Successful responses use `Cache-Control: no-store`.
 `withHttpErrorBoundary()` is the single web-level rejection-to-response translation;
 other operational failures rethrow unchanged rather than becoming a misleading 404.
 Core services remain HTTP-agnostic.
@@ -70,6 +71,7 @@ GET  /auth/oidc/callback
 POST /auth/logout
 GET  /api/accounts
 DELETE /api/accounts/:accountId
+POST /api/accounts/:accountId/verify
 GET  /api/accounts/:accountId/folders
 GET  /api/accounts/:accountId/messages?folder=INBOX&offset=0&limit=50
 POST /api/accounts/:accountId/messages
