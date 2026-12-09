@@ -101,13 +101,20 @@ bun run db:generate:sqlite
 bun run db:generate:mysql
 ```
 
-Apply SQLite migrations only as a deliberate operator action:
+Apply migrations only as deliberate operator actions:
 
 ```bash
 LAN_MAIL_SQLITE_PATH="./lan-mail.db" bun run db:migrate:sqlite
+
+LAN_MAIL_MYSQL_URL="<mysql-url-from-your-secret-store>" \
+LAN_MAIL_MYSQL_TLS="true" \
+bun run db:migrate:mysql
 ```
 
-Application startup does not run migrations automatically.
+MySQL TLS is optional for trusted isolated networks, but when enabled it always
+verifies the server certificate. The command never enables public-key retrieval and
+never prints the connection URL. Application startup does not run migrations
+automatically.
 
 Migrations live in `drizzle/sqlite` and `drizzle/mysql` and are never applied
 implicitly on application startup. The schemas contain account metadata only, not
