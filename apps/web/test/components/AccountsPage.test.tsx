@@ -3,7 +3,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import type { FetchImplementation } from "#/lib/http";
-import { AccountsPage } from "#/routes/accounts";
+import { AccountsPage } from "#/pages/AccountsPage";
 import { MemoryRouter } from "../router";
 
 const fields = [

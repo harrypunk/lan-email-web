@@ -9,7 +9,7 @@ import {
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import type { FetchImplementation } from "#/lib/http";
-import { MailboxPage } from "#/routes/mailbox.$accountId";
+import { MailboxPage } from "#/pages/MailboxPage";
 
 const account = {
 	id: "account-1",
