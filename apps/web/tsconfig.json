@@ -4,9 +4,11 @@
     "src/**/*.ts",
     "src/**/*.tsx",
     "test/**/*.ts",
+    "test/**/*.tsx",
     ".storybook/**/*.ts",
     ".storybook/**/*.tsx",
-    "rsbuild.config.ts"
+    "rsbuild.config.ts",
+    "vitest.config.ts"
   ],
   "compilerOptions": {
     "jsx": "react-jsx",
