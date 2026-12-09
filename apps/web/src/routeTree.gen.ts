@@ -14,6 +14,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthLoginRouteImport } from './routes/auth/login'
 import { Route as AuthLogoutRouteImport } from './routes/auth/logout'
 import { Route as AuthOidcCallbackRouteImport } from './routes/auth/oidc/callback'
+import { Route as ApiAccountsAccountIdFoldersRouteImport } from './routes/api/accounts/$accountId/folders'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -40,6 +41,12 @@ const AuthOidcCallbackRoute = AuthOidcCallbackRouteImport.update({
   path: '/auth/oidc/callback',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAccountsAccountIdFoldersRoute =
+  ApiAccountsAccountIdFoldersRouteImport.update({
+    id: '/api/accounts/$accountId/folders',
+    path: '/api/accounts/$accountId/folders',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -47,6 +54,7 @@ export interface FileRoutesByFullPath {
   '/auth/login': typeof AuthLoginRoute
   '/auth/logout': typeof AuthLogoutRoute
   '/auth/oidc/callback': typeof AuthOidcCallbackRoute
+  '/api/accounts/$accountId/folders': typeof ApiAccountsAccountIdFoldersRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -54,6 +62,7 @@ export interface FileRoutesByTo {
   '/auth/login': typeof AuthLoginRoute
   '/auth/logout': typeof AuthLogoutRoute
   '/auth/oidc/callback': typeof AuthOidcCallbackRoute
+  '/api/accounts/$accountId/folders': typeof ApiAccountsAccountIdFoldersRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -62,13 +71,25 @@ export interface FileRoutesById {
   '/auth/login': typeof AuthLoginRoute
   '/auth/logout': typeof AuthLogoutRoute
   '/auth/oidc/callback': typeof AuthOidcCallbackRoute
+  '/api/accounts/$accountId/folders': typeof ApiAccountsAccountIdFoldersRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/about' | '/auth/login' | '/auth/logout' | '/auth/oidc/callback'
+    | '/'
+    | '/about'
+    | '/auth/login'
+    | '/auth/logout'
+    | '/auth/oidc/callback'
+    | '/api/accounts/$accountId/folders'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/about' | '/auth/login' | '/auth/logout' | '/auth/oidc/callback'
+  to:
+    | '/'
+    | '/about'
+    | '/auth/login'
+    | '/auth/logout'
+    | '/auth/oidc/callback'
+    | '/api/accounts/$accountId/folders'
   id:
     | '__root__'
     | '/'
@@ -76,6 +97,7 @@ export interface FileRouteTypes {
     | '/auth/login'
     | '/auth/logout'
     | '/auth/oidc/callback'
+    | '/api/accounts/$accountId/folders'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -84,6 +106,7 @@ export interface RootRouteChildren {
   AuthLoginRoute: typeof AuthLoginRoute
   AuthLogoutRoute: typeof AuthLogoutRoute
   AuthOidcCallbackRoute: typeof AuthOidcCallbackRoute
+  ApiAccountsAccountIdFoldersRoute: typeof ApiAccountsAccountIdFoldersRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -123,6 +146,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthOidcCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/accounts/$accountId/folders': {
+      id: '/api/accounts/$accountId/folders'
+      path: '/api/accounts/$accountId/folders'
+      fullPath: '/api/accounts/$accountId/folders'
+      preLoaderRoute: typeof ApiAccountsAccountIdFoldersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -132,6 +162,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthLoginRoute: AuthLoginRoute,
   AuthLogoutRoute: AuthLogoutRoute,
   AuthOidcCallbackRoute: AuthOidcCallbackRoute,
+  ApiAccountsAccountIdFoldersRoute: ApiAccountsAccountIdFoldersRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

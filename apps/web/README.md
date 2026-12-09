@@ -28,7 +28,7 @@ a fake identity service; environment/database wiring and route files are separat
 return 404, and successful folder responses use `Cache-Control: no-store`.
 `withHttpErrorBoundary()` is the single web-level rejection-to-response translation;
 other operational failures rethrow unchanged rather than becoming a misleading 404.
-Core services remain HTTP-agnostic. Route wiring is separate.
+Core services remain HTTP-agnostic.
 
 `getAuthHandlers()` lazily wires those handlers to the generic OIDC provider and
 selected persistence. `getAccountMailService()` shares the same lazy database
@@ -59,4 +59,5 @@ Server routes delegate to those handlers without containing protocol logic:
 GET  /auth/login
 GET  /auth/oidc/callback
 POST /auth/logout
+GET  /api/accounts/:accountId/folders
 ```
