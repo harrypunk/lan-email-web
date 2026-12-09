@@ -4,14 +4,16 @@ import type { MailAccount } from "../../accounts";
 import { hasNonBlankText } from "../validation";
 import type {
 	CreateMailAccountInput,
+	CreateMailAccountWithConnectionInput,
 	MailAccountRepository,
 } from "./mail-accounts";
 import {
 	isValidCreateMailAccountInput,
+	isValidCreateWithConnectionInput,
 	MailAccountRepositoryErrorCode,
 	rejectMailAccountRepository,
 } from "./mail-accounts";
-import { mysqlMailAccounts } from "./schema.mysql";
+import { mysqlMailAccountConnections, mysqlMailAccounts } from "./schema.mysql";
 
 export class MysqlMailAccountRepository implements MailAccountRepository {
 	constructor(private readonly database: MySql2Database) {}
@@ -19,6 +21,16 @@ export class MysqlMailAccountRepository implements MailAccountRepository {
 	async create(input: CreateMailAccountInput): Promise<MailAccount> {
 		return isValidCreateMailAccountInput(input)
 			? this.insert(input)
+			: rejectMailAccountRepository(
+					MailAccountRepositoryErrorCode.InvalidInput,
+				);
+	}
+
+	createWithConnection(
+		input: CreateMailAccountWithConnectionInput,
+	): Promise<MailAccount> {
+		return isValidCreateWithConnectionInput(input)
+			? this.insertWithConnection(input)
 			: rejectMailAccountRepository(
 					MailAccountRepositoryErrorCode.InvalidInput,
 				);
@@ -61,6 +73,35 @@ export class MysqlMailAccountRepository implements MailAccountRepository {
 		return this.database
 			.insert(mysqlMailAccounts)
 			.values({ ...account, createdAt: now, updatedAt: now })
+			.then(() => account)
+			.catch(() =>
+				rejectMailAccountRepository(
+					MailAccountRepositoryErrorCode.DatabaseError,
+				),
+			);
+	}
+
+	private insertWithConnection(
+		input: CreateMailAccountWithConnectionInput,
+	): Promise<MailAccount> {
+		const { connection, ...account } = input;
+		const { credential, ...settings } = connection;
+		const now = new Date();
+		return this.database
+			.transaction(async (transaction) => {
+				await transaction.insert(mysqlMailAccounts).values({
+					...account,
+					createdAt: now,
+					updatedAt: now,
+				});
+				await transaction.insert(mysqlMailAccountConnections).values({
+					...settings,
+					accountId: account.id,
+					encryptedCredential: JSON.stringify(credential),
+					createdAt: now,
+					updatedAt: now,
+				});
+			})
 			.then(() => account)
 			.catch(() =>
 				rejectMailAccountRepository(

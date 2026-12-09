@@ -12,6 +12,11 @@ export {
 	AccountOperationError,
 	AccountOperationErrorCode,
 } from "./account-mail-service";
+export type {
+	AccountProvisioningServiceOptions,
+	ProvisionMailAccountInput,
+} from "./account-provisioning-service";
+export { AccountProvisioningService } from "./account-provisioning-service";
 export type { ServerAuthenticationInput } from "./authentication";
 export { AuthenticationError } from "./authentication";
 export type {
@@ -105,6 +110,7 @@ export {
 } from "./persistence/mail-account-connections";
 export type {
 	CreateMailAccountInput,
+	CreateMailAccountWithConnectionInput,
 	MailAccountRepository,
 } from "./persistence/mail-accounts";
 export {

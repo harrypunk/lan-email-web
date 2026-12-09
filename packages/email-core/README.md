@@ -68,6 +68,13 @@ silently converted to logged-out responses.
 
 ## Application service boundary
 
+`AccountProvisioningService` generates the account ID, encrypts the plaintext password
+in memory, and calls `createWithConnection()` with only the encrypted envelope. Both
+account repositories insert metadata and connection settings in one transaction.
+SQLite uses synchronous `.run()` calls inside its transaction so a connection-insert
+failure rolls back the account; the live MySQL provision/read path is also tested.
+Public results contain only account metadata.
+
 `AccountMailService.verifyImap(accountId, userId)` loads an owned connection,
 decrypts its credential in memory, and invokes the IMAP verifier without exposing
 passwords publicly. `listFolders()` uses the same private `usingAuthentication()`

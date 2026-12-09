@@ -157,6 +157,32 @@ describe("MySQL persistence", () => {
 				await repository.deleteOwned(account.id, "user-1");
 				expect(await repository.findOwned(account.id, "user-1")).toBeNull();
 				expect(await connections.findOwned(account.id, "user-1")).toBeNull();
+
+				const provisioned = await repository.createWithConnection({
+					id: crypto.randomUUID(),
+					userId: "user-1",
+					email: "provisioned@example.test",
+					connection: {
+						imapHost: "imap.example.test",
+						imapPort: 993,
+						imapSecure: true,
+						smtpHost: "smtp.example.test",
+						smtpPort: 465,
+						smtpSecure: true,
+						username: "provisioned@example.test",
+						credential,
+					},
+				});
+				expect(await repository.findOwned(provisioned.id, "user-1")).toEqual(
+					provisioned,
+				);
+				expect(
+					await connections.findOwned(provisioned.id, "user-1"),
+				).toMatchObject({
+					accountId: provisioned.id,
+					imapHost: "imap.example.test",
+					credential,
+				});
 			};
 
 			return run().finally(async () => {
