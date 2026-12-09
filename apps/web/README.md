@@ -21,6 +21,11 @@ side effects remain separate. Automated component interactions use Vitest, happy
 and Testing Library in `test/components`, with mock view state and callbacks. The root
 `bun run test` command runs both the Bun API tests and this Vitest component suite.
 
+`/accounts` uses the real account API through TanStack Query. The page owns form
+visibility, selection, confirmation, and create/delete mutations; the pure account
+views contain no side effects. A mocked-fetch integration test covers account creation,
+list invalidation, and form closing.
+
 Run from the repository root with `bun run dev`, or target this package directly:
 
 ```bash

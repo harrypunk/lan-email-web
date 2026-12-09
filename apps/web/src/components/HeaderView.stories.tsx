@@ -14,7 +14,7 @@ const meta = preview.meta({
 		onThemeToggle: fn(),
 	},
 	argTypes: {
-		currentPath: { control: "radio", options: ["/", "/about"] },
+		currentPath: { control: "radio", options: ["/", "/accounts", "/about"] },
 		themeMode: { control: "radio", options: themeModes },
 	},
 });

@@ -23,6 +23,10 @@ describe("HeaderView", () => {
 			"href",
 			"/",
 		);
+		expect(screen.getByRole("link", { name: "Accounts" })).toHaveAttribute(
+			"href",
+			"/accounts",
+		);
 		expect(screen.getByRole("link", { name: "Overview" })).not.toHaveAttribute(
 			"aria-current",
 		);

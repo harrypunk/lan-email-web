@@ -36,10 +36,15 @@ export function HomeHeroView(props: HomeHeroViewProps) {
 					</Button>
 				)}
 				{props.status === "signed-in" && (
-					<Badge variant="success" className="px-4 py-2.5">
-						<ShieldCheck className="h-4 w-4" aria-hidden="true" />
-						Local session active
-					</Badge>
+					<>
+						<Badge variant="success" className="px-4 py-2.5">
+							<ShieldCheck className="h-4 w-4" aria-hidden="true" />
+							Local session active
+						</Badge>
+						<Button asChild variant="outline">
+							<Link to="/accounts">Open accounts</Link>
+						</Button>
+					</>
 				)}
 			</div>
 		</section>

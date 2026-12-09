@@ -52,6 +52,10 @@ describe("HomeHeroView", () => {
 			screen.getByRole("heading", { name: "Welcome back, Example Person." }),
 		).toBeInTheDocument();
 		expect(screen.getByText("Local session active")).toBeInTheDocument();
+		expect(screen.getByRole("link", { name: "Open accounts" })).toHaveAttribute(
+			"href",
+			"/accounts",
+		);
 		expect(screen.queryByRole("link", { name: "Sign in with SSO" })).toBeNull();
 	});
 });

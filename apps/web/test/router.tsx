@@ -9,7 +9,7 @@ import type { ReactNode } from "react";
 import { useMemo } from "react";
 
 const rootRoute = createRootRoute();
-const storyRoutes = ["/", "/about", "/auth/login"].map((path) =>
+const storyRoutes = ["/", "/accounts", "/about", "/auth/login"].map((path) =>
 	createRoute({
 		getParentRoute: () => rootRoute,
 		path,

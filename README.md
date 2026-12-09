@@ -6,7 +6,8 @@ reserved for later.
 
 > **Current status:** core IMAP/SMTP, encrypted persistence, local identity, and web
 > server APIs are implemented. Real authentication, folder, message-page, bounded-read,
-> and send proofs have passed with trusted TLS. The browser UI remains a scaffold.
+> and send proofs have passed with trusted TLS. The browser UI includes the
+> session-aware shell and real account management; mailbox page wiring remains next.
 > See [`PLAN.md`](./PLAN.md) for the incremental plan.
 
 ## Direction
