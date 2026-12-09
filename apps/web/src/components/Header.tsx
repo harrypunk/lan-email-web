@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import SessionControls from "./SessionControls";
 import ThemeToggle from "./ThemeToggle";
 
 export default function Header() {
@@ -32,7 +33,8 @@ export default function Header() {
 					</Link>
 				</div>
 
-				<div className="ml-auto">
+				<div className="ml-auto flex items-center gap-2">
+					<SessionControls />
 					<ThemeToggle />
 				</div>
 			</nav>

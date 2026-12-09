@@ -7,6 +7,13 @@ the header, footer, and page UI in the client-only root component. Child routes
 can use `ssr: false` for browser-only loaders, but cannot restore full SSR beneath
 the data-only root.
 
+Frontend server state uses TanStack Query with one QueryClient per mounted root.
+`useSession()` reads the real `/auth/session` endpoint, maps 401 to signed-out, and
+validates public user metadata. Header controls provide SSO login, retry, and logout;
+logout clears all cached private data before navigating home. Valibot validates API
+payloads. Shared shadcn-style Button, Badge, and Spinner primitives use CVA, Radix
+Slot, and `cn()` rather than repeating Tailwind variant lists. Icons come from Lucide.
+
 Run from the repository root with `bun run dev`, or target this package directly:
 
 ```bash
