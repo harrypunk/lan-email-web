@@ -7,11 +7,11 @@
     "#/*": "./src/*"
   },
   "scripts": {
-    "dev": "rsbuild dev --port 3000",
-    "generate-routes": "rsbuild build",
-    "build": "rsbuild build",
-    "start": "srvx --prod -s ../client dist/server/index.js",
-    "preview": "rsbuild preview",
+    "dev": "bun node_modules/@rsbuild/core/bin/rsbuild.js dev --port 3000",
+    "generate-routes": "bun node_modules/@rsbuild/core/bin/rsbuild.js build",
+    "build": "bun node_modules/@rsbuild/core/bin/rsbuild.js build",
+    "start": "bun node_modules/srvx/bin/srvx.mjs --prod -s ../client dist/server/index.js",
+    "preview": "bun node_modules/@rsbuild/core/bin/rsbuild.js preview",
     "test": "bun test",
     "typecheck": "tsc --noEmit"
   },

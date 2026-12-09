@@ -71,7 +71,10 @@ bun run dev
 The web app runs at <http://localhost:3000>. The root `dev` script selects only
 `@lan-mail/web`, so the TUI placeholder is not started. Bun loads the root
 `.env.local`; that file and other local env variants are ignored by Git. The committed
-`.env.example` contains placeholders only.
+`.env.example` contains placeholders only. Configure a valid OIDC issuer, client ID,
+and matching redirect URI before making application requests; the server intentionally
+rejects incomplete identity configuration. Rsbuild and srvx are invoked directly with
+Bun in both development and production scripts, without Node compatibility flags.
 
 ## Verify and build
 
