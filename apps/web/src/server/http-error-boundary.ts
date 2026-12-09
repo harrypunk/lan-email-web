@@ -1,6 +1,8 @@
 import {
 	AccountOperationError,
 	AccountOperationErrorCode,
+	MailAccountRepositoryError,
+	MailAccountRepositoryErrorCode,
 	MailReadError,
 	MailReadErrorCode,
 	MailSendError,
@@ -12,6 +14,11 @@ const httpErrorRules = [
 		errorType: AccountOperationError,
 		code: AccountOperationErrorCode.AccountNotOwned,
 		status: 404,
+	},
+	{
+		errorType: MailAccountRepositoryError,
+		code: MailAccountRepositoryErrorCode.InvalidInput,
+		status: 400,
 	},
 	{
 		errorType: MailReadError,

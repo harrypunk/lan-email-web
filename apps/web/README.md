@@ -23,6 +23,10 @@ Bun server modules and must never enter browser bundles.
 callback cookie creation, and logout deletion/clearing. The handlers are tested with
 a fake identity service; environment/database wiring and route files are separate.
 
+`createAccountHandlers()` lists only the session user's public account metadata and
+deletes through the owned repository operation. Listing uses no-store JSON; deletion
+returns 204 and remains idempotent for unknown or non-owned accounts.
+
 `createMailHandlers()` provides session-required folder, message-page, and bounded
 plain-text read boundaries around `AccountMailService`. Missing or inactive sessions
 return 401, inaccessible accounts or absent messages return 404, and invalid queries
@@ -64,6 +68,8 @@ Server routes delegate to those handlers without containing protocol logic:
 GET  /auth/login
 GET  /auth/oidc/callback
 POST /auth/logout
+GET  /api/accounts
+DELETE /api/accounts/:accountId
 GET  /api/accounts/:accountId/folders
 GET  /api/accounts/:accountId/messages?folder=INBOX&offset=0&limit=50
 POST /api/accounts/:accountId/messages
