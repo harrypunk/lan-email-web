@@ -1,7 +1,9 @@
 import type { MailFolder } from "@lan-mail/email-core";
-import { Archive, Folder, Inbox, RefreshCw, Send, Trash2 } from "lucide-react";
+import { Archive, Folder, Inbox, Send, Trash2 } from "lucide-react";
 import type { MouseEventHandler } from "react";
 import { Button } from "#/components/ui/button";
+import { RefreshButton } from "#/components/ui/refresh-button";
+import { RetryButton } from "#/components/ui/retry-button";
 import { Spinner } from "#/components/ui/spinner";
 import { cn } from "#/lib/utils";
 
@@ -35,16 +37,7 @@ export function FolderListView(props: FolderListViewProps) {
 				<h2 id="folder-list-title" className="m-0 text-base font-semibold">
 					Folders
 				</h2>
-				<Button
-					type="button"
-					variant="ghost"
-					size="icon"
-					onClick={props.onRefresh}
-					aria-label="Refresh folders"
-					title="Refresh folders"
-				>
-					<RefreshCw className="h-4 w-4" aria-hidden="true" />
-				</Button>
+				<RefreshButton label="Refresh folders" onRefresh={props.onRefresh} />
 			</div>
 			<FolderListContent {...props} />
 		</section>
@@ -61,14 +54,7 @@ function FolderListContent(props: FolderListViewProps) {
 				<p className="m-0 text-sm text-[var(--sea-ink-soft)]">
 					Folders could not be loaded.
 				</p>
-				<Button
-					type="button"
-					variant="outline"
-					size="sm"
-					onClick={props.onRefresh}
-				>
-					Try again
-				</Button>
+				<RetryButton onRetry={props.onRefresh}>Try again</RetryButton>
 			</div>
 		);
 	}

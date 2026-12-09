@@ -2,6 +2,7 @@ import type { MailMessageDetail } from "@lan-mail/email-core";
 import { Mail, X } from "lucide-react";
 import type { MessageReaderViewProps } from "#/components/mailbox/MessageReaderView";
 import { Button } from "#/components/ui/button";
+import { RetryButton } from "#/components/ui/retry-button";
 import { Spinner } from "#/components/ui/spinner";
 import { cn } from "#/lib/utils";
 
@@ -88,14 +89,7 @@ function ReaderContent({ reader }: { reader: MessageReaderViewProps }) {
 				<p role="alert" className="m-0 text-sm text-[var(--sea-ink-soft)]">
 					The message could not be loaded.
 				</p>
-				<Button
-					type="button"
-					variant="outline"
-					size="sm"
-					onClick={reader.onRetry}
-				>
-					Retry
-				</Button>
+				<RetryButton onRetry={reader.onRetry} />
 			</div>
 		);
 	}

@@ -1,14 +1,8 @@
-import {
-	Archive,
-	Folder,
-	Inbox,
-	RefreshCw,
-	Send,
-	SquarePen,
-	Trash2,
-} from "lucide-react";
+import { Archive, Folder, Inbox, Send, SquarePen, Trash2 } from "lucide-react";
 import type { FolderListViewProps } from "#/components/mailbox/FolderListView";
 import { Button } from "#/components/ui/button";
+import { RefreshButton } from "#/components/ui/refresh-button";
+import { RetryButton } from "#/components/ui/retry-button";
 import { Spinner } from "#/components/ui/spinner";
 import { cn } from "#/lib/utils";
 
@@ -47,16 +41,7 @@ export function FolderRailView({
 				>
 					{accountEmail}
 				</span>
-				<Button
-					type="button"
-					variant="ghost"
-					size="icon"
-					onClick={folders.onRefresh}
-					aria-label="Refresh folders"
-					title="Refresh folders"
-				>
-					<RefreshCw className="h-4 w-4" aria-hidden="true" />
-				</Button>
+				<RefreshButton label="Refresh folders" onRefresh={folders.onRefresh} />
 			</div>
 			<Button
 				type="button"
@@ -86,14 +71,7 @@ function FolderRailContent({ folders }: { folders: FolderListViewProps }) {
 				<p className="m-0 text-sm text-[var(--sea-ink-soft)]">
 					Folders unavailable.
 				</p>
-				<Button
-					type="button"
-					variant="outline"
-					size="sm"
-					onClick={folders.onRefresh}
-				>
-					Try again
-				</Button>
+				<RetryButton onRetry={folders.onRefresh}>Try again</RetryButton>
 			</div>
 		);
 	}

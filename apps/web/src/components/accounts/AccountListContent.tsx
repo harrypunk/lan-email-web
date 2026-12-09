@@ -1,4 +1,4 @@
-import { Button } from "#/components/ui/button";
+import { RetryButton } from "#/components/ui/retry-button";
 import { Spinner } from "#/components/ui/spinner";
 import { AccountListItem } from "./AccountListItem";
 import type { AccountListViewProps } from "./account-list-model";
@@ -13,14 +13,7 @@ export function AccountListContent(props: AccountListViewProps) {
 				<p className="m-0 text-sm text-[var(--sea-ink-soft)]">
 					Accounts could not be loaded.
 				</p>
-				<Button
-					type="button"
-					variant="outline"
-					size="sm"
-					onClick={props.onRetry}
-				>
-					Retry
-				</Button>
+				<RetryButton onRetry={props.onRetry} />
 			</div>
 		);
 	}

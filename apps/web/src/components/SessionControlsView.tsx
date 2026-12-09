@@ -2,6 +2,7 @@ import type { LocalUser } from "@lan-mail/email-core";
 import { LogIn, LogOut } from "lucide-react";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
+import { RetryButton } from "./ui/retry-button";
 import { Spinner } from "./ui/spinner";
 
 export type SessionControlsViewProps =
@@ -22,11 +23,7 @@ export function SessionControlsView(props: SessionControlsViewProps) {
 	}
 
 	if (props.state === "error") {
-		return (
-			<Button variant="outline" size="sm" onClick={props.onRetry}>
-				Retry session
-			</Button>
-		);
+		return <RetryButton onRetry={props.onRetry}>Retry session</RetryButton>;
 	}
 
 	if (props.state === "signed-out") {

@@ -1,8 +1,10 @@
 import type { MailMessageSummary } from "@lan-mail/email-core";
-import { ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
 import type { MessageListViewProps } from "#/components/mailbox/MessageListView";
 import { Button } from "#/components/ui/button";
+import { RefreshButton } from "#/components/ui/refresh-button";
+import { RetryButton } from "#/components/ui/retry-button";
 import { Spinner } from "#/components/ui/spinner";
 import { cn } from "#/lib/utils";
 
@@ -27,16 +29,10 @@ export function MessageListPane({
 		>
 			<div className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-[var(--line)] px-4">
 				<h2 className="m-0 truncate text-base font-semibold">{folderName}</h2>
-				<Button
-					type="button"
-					variant="ghost"
-					size="icon"
-					onClick={messages.onRefresh}
-					aria-label="Refresh messages"
-					title="Refresh messages"
-				>
-					<RefreshCw className="h-4 w-4" aria-hidden="true" />
-				</Button>
+				<RefreshButton
+					label="Refresh messages"
+					onRefresh={messages.onRefresh}
+				/>
 			</div>
 			<div className="min-h-0 min-w-0 flex-1 overflow-y-auto">
 				<MessageListContent messages={messages} />
@@ -56,14 +52,7 @@ function MessageListContent({ messages }: { messages: MessageListViewProps }) {
 				<p className="m-0 text-sm text-[var(--sea-ink-soft)]">
 					Messages unavailable.
 				</p>
-				<Button
-					type="button"
-					variant="outline"
-					size="sm"
-					onClick={messages.onRefresh}
-				>
-					Try again
-				</Button>
+				<RetryButton onRetry={messages.onRefresh}>Try again</RetryButton>
 			</div>
 		);
 	}
