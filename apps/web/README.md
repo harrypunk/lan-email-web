@@ -20,8 +20,10 @@ IMAP/SMTP clients, credential storage, and Drizzle repositories must run only in
 Bun server modules and must never enter browser bundles.
 
 `createAuthHandlers()` wraps the `AuthSessionService` interface with login redirect,
-callback cookie creation, and logout deletion/clearing. The handlers are tested with
-a fake identity service; environment/database wiring and route files are separate.
+callback cookie creation, and logout deletion/clearing. `GET /auth/session` returns
+only the current local user's public metadata with no-store caching; missing,
+inactive, or orphaned sessions return 401. The handlers are tested with fake identity
+and persistence interfaces.
 
 `createAccountHandlers()` provisions, lists, and removes accounts using the session
 user's local ID. Creation accepts exact JSON connection fields, encrypts the password
@@ -79,6 +81,7 @@ Server routes use `context.application` and contain no protocol logic:
 ```text
 GET  /auth/login
 GET  /auth/oidc/callback
+GET  /auth/session
 POST /auth/logout
 GET  /api/accounts
 POST /api/accounts

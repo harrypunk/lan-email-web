@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthLoginRouteImport } from './routes/auth/login'
 import { Route as AuthLogoutRouteImport } from './routes/auth/logout'
+import { Route as AuthSessionRouteImport } from './routes/auth/session'
 import { Route as ApiAccountsIndexRouteImport } from './routes/api/accounts/index'
 import { Route as AuthOidcCallbackRouteImport } from './routes/auth/oidc/callback'
 import { Route as ApiAccountsAccountIdIndexRouteImport } from './routes/api/accounts/$accountId/index'
@@ -39,6 +40,11 @@ const AuthLoginRoute = AuthLoginRouteImport.update({
 const AuthLogoutRoute = AuthLogoutRouteImport.update({
   id: '/auth/logout',
   path: '/auth/logout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthSessionRoute = AuthSessionRouteImport.update({
+  id: '/auth/session',
+  path: '/auth/session',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAccountsIndexRoute = ApiAccountsIndexRouteImport.update({
@@ -87,6 +93,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/logout': typeof AuthLogoutRoute
+  '/auth/session': typeof AuthSessionRoute
   '/auth/oidc/callback': typeof AuthOidcCallbackRoute
   '/api/accounts/': typeof ApiAccountsIndexRoute
   '/api/accounts/$accountId/folders': typeof ApiAccountsAccountIdFoldersRoute
@@ -100,6 +107,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/logout': typeof AuthLogoutRoute
+  '/auth/session': typeof AuthSessionRoute
   '/auth/oidc/callback': typeof AuthOidcCallbackRoute
   '/api/accounts': typeof ApiAccountsIndexRoute
   '/api/accounts/$accountId/folders': typeof ApiAccountsAccountIdFoldersRoute
@@ -114,6 +122,7 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/logout': typeof AuthLogoutRoute
+  '/auth/session': typeof AuthSessionRoute
   '/auth/oidc/callback': typeof AuthOidcCallbackRoute
   '/api/accounts/': typeof ApiAccountsIndexRoute
   '/api/accounts/$accountId/folders': typeof ApiAccountsAccountIdFoldersRoute
@@ -129,6 +138,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/auth/login'
     | '/auth/logout'
+    | '/auth/session'
     | '/auth/oidc/callback'
     | '/api/accounts/'
     | '/api/accounts/$accountId/folders'
@@ -142,6 +152,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/auth/login'
     | '/auth/logout'
+    | '/auth/session'
     | '/auth/oidc/callback'
     | '/api/accounts'
     | '/api/accounts/$accountId/folders'
@@ -155,6 +166,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/auth/login'
     | '/auth/logout'
+    | '/auth/session'
     | '/auth/oidc/callback'
     | '/api/accounts/'
     | '/api/accounts/$accountId/folders'
@@ -169,6 +181,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   AuthLoginRoute: typeof AuthLoginRoute
   AuthLogoutRoute: typeof AuthLogoutRoute
+  AuthSessionRoute: typeof AuthSessionRoute
   AuthOidcCallbackRoute: typeof AuthOidcCallbackRoute
   ApiAccountsIndexRoute: typeof ApiAccountsIndexRoute
   ApiAccountsAccountIdFoldersRoute: typeof ApiAccountsAccountIdFoldersRoute
@@ -205,6 +218,13 @@ declare module '@tanstack/react-router' {
       path: '/auth/logout'
       fullPath: '/auth/logout'
       preLoaderRoute: typeof AuthLogoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/session': {
+      id: '/auth/session'
+      path: '/auth/session'
+      fullPath: '/auth/session'
+      preLoaderRoute: typeof AuthSessionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/accounts/': {
@@ -278,6 +298,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   AuthLoginRoute: AuthLoginRoute,
   AuthLogoutRoute: AuthLogoutRoute,
+  AuthSessionRoute: AuthSessionRoute,
   AuthOidcCallbackRoute: AuthOidcCallbackRoute,
   ApiAccountsIndexRoute: ApiAccountsIndexRoute,
   ApiAccountsAccountIdFoldersRoute: ApiAccountsAccountIdFoldersRoute,

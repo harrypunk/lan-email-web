@@ -1,9 +1,15 @@
-import type { AuthenticatedSession } from "@lan-mail/email-core/server";
+import type { LocalUser } from "@lan-mail/email-core";
+import type {
+	AuthenticatedSession,
+	SessionReader,
+} from "@lan-mail/email-core/server";
 import {
 	clearSessionCookie,
 	createSessionCookie,
 	readSessionCookie,
 } from "@lan-mail/email-core/server";
+import { noStoreJson } from "./http-response";
+import { withSession } from "./session-boundary";
 
 export interface AuthSessionService {
 	beginLogin(): Promise<string>;
@@ -11,7 +17,19 @@ export interface AuthSessionService {
 	logout(token: string): Promise<void>;
 }
 
-export function createAuthHandlers(service: AuthSessionService) {
+export interface AuthUserRepository {
+	findById(userId: string): Promise<LocalUser | null>;
+}
+
+export interface AuthHandlerDependencies {
+	sessions: SessionReader;
+	users: AuthUserRepository;
+}
+
+export function createAuthHandlers(
+	service: AuthSessionService,
+	dependencies: AuthHandlerDependencies,
+) {
 	return {
 		async login(): Promise<Response> {
 			return Response.redirect(await service.beginLogin(), 302);
@@ -25,6 +43,14 @@ export function createAuthHandlers(service: AuthSessionService) {
 			return token === null
 				? redirectHome(clearSessionCookie())
 				: service.logout(token).then(() => redirectHome(clearSessionCookie()));
+		},
+		session(request: Request): Promise<Response> {
+			return withSession(request, dependencies.sessions, async (userId) => {
+				const user = await dependencies.users.findById(userId);
+				return user === null
+					? new Response(null, { status: 401 })
+					: noStoreJson({ user });
+			});
 		},
 	};
 }

@@ -42,7 +42,10 @@ export function createApplication(
 	});
 
 	return {
-		auth: createAuthHandlers(identitySessions),
+		auth: createAuthHandlers(identitySessions, {
+			sessions,
+			users: persistence.users,
+		}),
 		accounts: createAccountHandlers(
 			persistence.accounts,
 			sessions,
