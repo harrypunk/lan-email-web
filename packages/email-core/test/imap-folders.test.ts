@@ -73,7 +73,7 @@ describe("listImapFolders", () => {
 		expect(options).toMatchObject({
 			verifyOnly: true,
 			includeMailboxes: true,
-			doSTARTTLS: true,
+			doSTARTTLS: false,
 			tls: { rejectUnauthorized: true },
 			logger: false,
 		});

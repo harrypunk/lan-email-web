@@ -59,7 +59,7 @@ export function toSmtpTransportOptions(
 		host: input.host,
 		port: input.port,
 		secure: input.secure,
-		requireTLS: true,
+		ignoreTLS: !input.secure,
 		auth: { user: input.username, pass: input.password },
 		tls: { rejectUnauthorized: true },
 		logger: false,

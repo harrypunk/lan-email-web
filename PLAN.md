@@ -202,11 +202,13 @@ fields needed by the UI.
 
 ### Single next increment
 
-The existing script was run against GreenMail and stopped at certificate
-verification. For the next live attempt, use a test account whose certificate is
-already trusted by Bun; custom CA support is deferred. If no such server is
-available, record the proof as blocked rather than weakening TLS verification. Do
-not start frontend work before a successful proof.
+Real IMAP and SMTP authentication have passed against a test account whose
+certificate is already trusted by Bun. The IMAP attempt exposed an invalid implicit-TLS
++ mandatory-STARTTLS option combination. The final transport policy supports implicit
+TLS or explicitly selected plaintext without STARTTLS; certificate verification stays
+enabled for TLS. The next live increment is folder listing, message pages, bounded plain-text
+reading, and sending against the same account. Keep protocol proofs and frontend work
+as separate reviewed increments.
 
 Each step should produce a focused diff for review before commit. Do not combine
 protocol, persistence, identity, and frontend implementation into one large

@@ -47,7 +47,7 @@ describe("sendPlainTextEmail", () => {
 		expect(sent).toEqual(message);
 		expect(options).toMatchObject({
 			host: authentication.host,
-			requireTLS: true,
+			ignoreTLS: false,
 			tls: { rejectUnauthorized: true },
 			disableFileAccess: true,
 			disableUrlAccess: true,

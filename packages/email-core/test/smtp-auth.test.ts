@@ -30,7 +30,7 @@ describe("verifySmtpAuthentication", () => {
 			host: validInput.host,
 			port: validInput.port,
 			secure: true,
-			requireTLS: true,
+			ignoreTLS: false,
 			auth: { user: validInput.username, pass: validInput.password },
 			tls: { rejectUnauthorized: true },
 			logger: false,
@@ -38,7 +38,22 @@ describe("verifySmtpAuthentication", () => {
 			greetingTimeout: 15_000,
 			socketTimeout: 15_000,
 		});
+		expect(options).not.toHaveProperty("requireTLS");
 		expect(closed).toBe(true);
+	});
+
+	test("uses explicit plaintext without a STARTTLS upgrade", async () => {
+		let options: SMTPTransport.Options | undefined;
+		await verifySmtpAuthentication(
+			{ ...validInput, port: 25, secure: false },
+			(received) => {
+				options = received;
+				return { verify: async () => {}, close: () => {} };
+			},
+		);
+
+		expect(options).toMatchObject({ secure: false, ignoreTLS: true });
+		expect(options).not.toHaveProperty("requireTLS");
 	});
 
 	test("closes a failed transport without exposing credentials", async () => {

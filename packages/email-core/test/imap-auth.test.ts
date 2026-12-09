@@ -33,7 +33,7 @@ describe("verifyImapAuthentication", () => {
 			host: validInput.host,
 			port: validInput.port,
 			secure: true,
-			doSTARTTLS: true,
+			doSTARTTLS: false,
 			auth: { user: validInput.username, pass: validInput.password },
 			tls: { rejectUnauthorized: true },
 			verifyOnly: true,
@@ -44,6 +44,23 @@ describe("verifyImapAuthentication", () => {
 			socketTimeout: 15_000,
 		});
 		expect(closed).toBe(false);
+	});
+
+	test("uses plaintext without STARTTLS when implicit TLS is disabled", async () => {
+		let options: ImapFlowOptions | undefined;
+		await verifyImapAuthentication(
+			{ ...validInput, port: 143, secure: false },
+			(received) => {
+				options = received;
+				return { connect: async () => {}, close: () => {} };
+			},
+		);
+
+		expect(options).toMatchObject({
+			secure: false,
+			doSTARTTLS: false,
+			tls: { rejectUnauthorized: true },
+		});
 	});
 
 	test("closes a failed connection without exposing credentials", async () => {

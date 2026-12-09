@@ -3,7 +3,8 @@
  *
  * Reads MAIL_USERNAME/MAIL_PASSWORD plus IMAP_HOST/IMAP_PORT/IMAP_SECURE and
  * SMTP_HOST/SMTP_PORT/SMTP_SECURE. Ports default to 993/465 and secure defaults
- * to true; set either *_SECURE value to "false" to require STARTTLS instead.
+ * to true; "false" selects explicit plaintext without a STARTTLS upgrade. Use
+ * plaintext only on a trusted isolated network.
  * Missing or invalid settings reject with invalid_config. No credentials,
  * provider responses, or token values are printed or persisted.
  */

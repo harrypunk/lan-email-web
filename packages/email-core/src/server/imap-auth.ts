@@ -59,7 +59,7 @@ export function toImapClientOptions(
 		host: input.host,
 		port: input.port,
 		secure: input.secure,
-		doSTARTTLS: true,
+		doSTARTTLS: false,
 		auth: { user: input.username, pass: input.password },
 		tls: { rejectUnauthorized: true },
 		verifyOnly: behavior.verifyOnly ?? true,

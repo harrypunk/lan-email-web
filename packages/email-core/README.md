@@ -183,15 +183,20 @@ native Promise rejection with sanitized `MailAccountRepositoryError` values.
 Point the proof script at a test IMAP/SMTP account by setting `MAIL_*`, `IMAP_*`, and
 `SMTP_*` in the ignored root `.env.local` (see `.env.example`). It runs both
 verifications in parallel, prints only `OK` or a safe error code, and exits nonzero on
-failure. Ports default to 993/465; set `IMAP_SECURE=false` or `SMTP_SECURE=false` to
-require STARTTLS on port 143/587.
+failure. Ports default to 993/465. Set `IMAP_SECURE=false` or `SMTP_SECURE=false` only
+for explicit plaintext on a trusted isolated network (commonly ports 143/25); no
+STARTTLS upgrade is attempted.
 
 ```bash
 # From the repository root after editing .env.local:
-bun --filter @lan-mail/email-core proof:mail-auth
+bun --env-file=.env.local --filter @lan-mail/email-core proof:mail-auth
 ```
 
-Nothing is persisted, and credentials or provider responses are never printed.
+Nothing is persisted, and credentials or provider responses are never printed. Real
+IMAP and SMTP authentication have passed against a trusted-TLS test account. The live
+proof exposed an invalid implicit-TLS + mandatory-STARTTLS combination. The transport
+now deliberately supports only implicit TLS or explicit plaintext without an upgrade;
+`rejectUnauthorized` remains true for TLS connections.
 
 ## Verify
 
