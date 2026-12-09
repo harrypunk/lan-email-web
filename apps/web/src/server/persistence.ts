@@ -29,15 +29,34 @@ export interface AppPersistence {
 	dispose(): Promise<void>;
 }
 
+type PersistenceFactory = (url: URL) => AppPersistence;
+
+const persistenceFactories = new Map<string, PersistenceFactory>([
+	["sqlite", sqlitePersistence],
+	["mysql", mysqlPersistence],
+]);
+
 export function createPersistence(env: AppEnvironment): AppPersistence {
-	const mysqlUrl = env.LAN_MAIL_MYSQL_URL?.trim();
-	return mysqlUrl
-		? mysqlPersistence(mysqlUrl, env.LAN_MAIL_MYSQL_TLS === "true")
-		: sqlitePersistence(env.LAN_MAIL_SQLITE_PATH ?? "./lan-mail.db");
+	const source = env.LAN_MAIL_DATABASE_URL?.trim() || "sqlite:./lan-mail.db";
+	if (!URL.canParse(source)) {
+		throw new Error("LAN_MAIL_DATABASE_URL must be a valid database URL.");
+	}
+	const url = new URL(source);
+	const factory = persistenceFactories.get(url.protocol.slice(0, -1));
+	if (factory === undefined) {
+		throw new Error("Unsupported database URL scheme.");
+	}
+	return factory(url);
 }
 
-function sqlitePersistence(path: string): AppPersistence {
-	const client = new Database(path);
+function sqlitePersistence(url: URL): AppPersistence {
+	if (url.host || url.username || url.password || url.search || url.hash) {
+		throw new Error("SQLite database URLs must contain only a file path.");
+	}
+	if (url.pathname.length === 0) {
+		throw new Error("SQLite database URL must include a file path.");
+	}
+	const client = new Database(url.pathname);
 	const database = drizzleSqlite({ client });
 	return {
 		users: new SqliteUserRepository(database),
@@ -48,9 +67,12 @@ function sqlitePersistence(path: string): AppPersistence {
 	};
 }
 
-function mysqlPersistence(mysqlUrl: string, useTls: boolean): AppPersistence {
+function mysqlPersistence(url: URL): AppPersistence {
+	const useTls = readTlsSetting(url);
+	const connectionUrl = new URL(url.href);
+	connectionUrl.searchParams.delete("tls");
 	const pool = createPool({
-		uri: mysqlUrl,
+		uri: connectionUrl.href,
 		timezone: "Z",
 		ssl: useTls ? { rejectUnauthorized: true } : undefined,
 	});
@@ -62,4 +84,15 @@ function mysqlPersistence(mysqlUrl: string, useTls: boolean): AppPersistence {
 		connections: new MysqlMailAccountConnectionRepository(database),
 		dispose: () => pool.end(),
 	};
+}
+
+function readTlsSetting(url: URL): boolean {
+	const value = url.searchParams.get("tls");
+	if (value === null || value === "false") {
+		return false;
+	}
+	if (value === "true") {
+		return true;
+	}
+	throw new Error("Database URL tls must be true or false.");
 }

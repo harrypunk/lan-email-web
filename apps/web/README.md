@@ -45,9 +45,9 @@ Core services remain HTTP-agnostic.
 `createApplication()` explicitly wires isolated services and persistence without
 mutable per-service globals. `start.ts` performs OIDC discovery once at the application
 entry and request middleware exposes the resulting instance as `context.application`.
-Each instance has `dispose()` for its owned database resources. SQLite is the default;
-setting a non-empty `LAN_MAIL_MYSQL_URL` selects the MySQL/TiDB-compatible asynchronous
-network path.
+Each instance has `dispose()` for its owned database resources. `createPersistence()`
+selects a factory from the `LAN_MAIL_DATABASE_URL` scheme, so new adapters do not add
+new selection variables.
 Configuration uses Bun environment variables:
 
 ```text
@@ -55,15 +55,22 @@ OIDC_ISSUER
 OIDC_CLIENT_ID
 OIDC_CLIENT_SECRET        # optional for public clients
 OIDC_REDIRECT_URI
-LAN_MAIL_SQLITE_PATH      # defaults to ./lan-mail.db
-LAN_MAIL_MYSQL_URL        # optional; selects MySQL/TiDB when non-empty
-LAN_MAIL_MYSQL_TLS        # set to true for verified TLS
+LAN_MAIL_DATABASE_URL     # defaults to sqlite:./lan-mail.db
 LAN_MAIL_CREDENTIAL_KEY   # Base64-encoded 32-byte account credential key
 ```
 
+Examples:
+
+```text
+sqlite:./lan-mail.db
+sqlite:/var/lib/lan-mail/lan-mail.db
+sqlite::memory:
+mysql://user:password@my.db.lan:3456/lan_mail?tls=true
+```
+
 SQLite uses synchronous `bun:sqlite` calls and is intended for lightweight embedded
-use. MySQL TLS keeps certificate verification enabled and does not enable public-key
-retrieval or custom trust stores. Apply the appropriate generated migrations before
+use. MySQL `?tls=true` keeps certificate verification enabled and does not enable
+public-key retrieval or custom trust stores. Apply the appropriate generated migrations before
 starting against a new database; application creation never applies migrations
 automatically.
 
