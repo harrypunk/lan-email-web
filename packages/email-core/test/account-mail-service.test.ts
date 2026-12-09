@@ -61,7 +61,7 @@ async function createService(
 		readMessage,
 		sendMessage,
 	});
-	return { account, client, service };
+	return { account, accounts, client, connections, service };
 }
 
 describe("AccountMailService", () => {
@@ -115,6 +115,92 @@ describe("AccountMailService", () => {
 		);
 
 		expect(await service.listFolders(account.id, "user-1")).toEqual([folder]);
+		client.close();
+	});
+
+	test("isolates credentials across multiple accounts and users", async () => {
+		const received: Array<{
+			host: string;
+			username: string;
+			password: string;
+		}> = [];
+		const { account, accounts, client, connections, service } =
+			await createService(
+				async () => {},
+				async (input) => {
+					received.push({
+						host: input.host,
+						username: input.username,
+						password: input.password,
+					});
+					return [];
+				},
+			);
+		const addAccount = async (
+			userId: string,
+			email: string,
+			host: string,
+			password: string,
+		) => {
+			const created = await accounts.create({ userId, email });
+			const credential = await encryptCredential(
+				{ accountId: created.id, value: password },
+				credentialKey,
+			);
+			await connections.createForUser(userId, {
+				accountId: created.id,
+				imapHost: host,
+				imapPort: 993,
+				imapSecure: true,
+				smtpHost: "smtp.example.test",
+				smtpPort: 465,
+				smtpSecure: true,
+				username: email,
+				credential,
+			});
+			return created;
+		};
+		const second = await addAccount(
+			"user-1",
+			"second@example.test",
+			"imap-second.example.test",
+			"second-password",
+		);
+		const other = await addAccount(
+			"user-2",
+			"other@example.test",
+			"imap-other.example.test",
+			"other-password",
+		);
+
+		await service.listFolders(account.id, "user-1");
+		await service.listFolders(second.id, "user-1");
+		await service.listFolders(other.id, "user-2");
+		expect(received).toEqual([
+			{
+				host: "imap.example.test",
+				username: "user@example.test",
+				password: "secret-password",
+			},
+			{
+				host: "imap-second.example.test",
+				username: "second@example.test",
+				password: "second-password",
+			},
+			{
+				host: "imap-other.example.test",
+				username: "other@example.test",
+				password: "other-password",
+			},
+		]);
+
+		const error: unknown = await service
+			.listFolders(account.id, "user-2")
+			.catch((caught: unknown) => caught);
+		expect(error).toMatchObject({
+			code: AccountOperationErrorCode.AccountNotOwned,
+		});
+		expect(received).toHaveLength(3);
 		client.close();
 	});
 
@@ -216,6 +302,32 @@ describe("AccountMailService", () => {
 			subject: "Proof",
 			text: "Hello",
 		});
+		client.close();
+	});
+
+	test("rejects sending for a different user without calling SMTP", async () => {
+		let senderCalled = false;
+		const { account, client, service } = await createService(
+			async () => {},
+			undefined,
+			undefined,
+			undefined,
+			async () => {
+				senderCalled = true;
+			},
+		);
+
+		const error: unknown = await service
+			.sendMessage(account.id, "user-2", {
+				to: ["recipient@example.test"],
+				subject: "Proof",
+				text: "Hello",
+			})
+			.catch((caught: unknown) => caught);
+		expect(error).toMatchObject({
+			code: AccountOperationErrorCode.AccountNotOwned,
+		});
+		expect(senderCalled).toBe(false);
 		client.close();
 	});
 });

@@ -76,7 +76,9 @@ into each mail operation. `listMessages()` accepts only folder/page query data a
 merges it with the internally loaded IMAP connection before calling the adapter.
 `readMessage()` similarly accepts only folder/UID data for bounded plain-text reads.
 `sendMessage()` accepts recipients, subject, and text, then uses the owned account's
-stored email as sender and its SMTP settings through the same ownership boundary. `AccountOperationErrorCode.AccountNotOwned` rejects unknown or
+stored email as sender and its SMTP settings through the same ownership boundary.
+Tests cover multiple accounts per user, two users, cross-user protocol denial, and
+no adapter invocation after rejected operations. `AccountOperationErrorCode.AccountNotOwned` rejects unknown or
 cross-user account access before decryption or network activity. Additional mail
 operations should use the same boundary rather than calling repositories directly
 from UI handlers.
