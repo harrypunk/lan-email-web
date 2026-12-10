@@ -4,7 +4,7 @@ A lightweight, self-hosted email client for a home LAN. This Bun workspace
 monorepo uses TanStack Start for the web application, with an OpenTUI client
 reserved for later.
 
-> **Current status:** core IMAP/SMTP, encrypted persistence, local identity, and web
+> **Current status — v1.0.0:** core IMAP/SMTP, encrypted persistence, local identity, and web
 > server APIs are implemented. Real authentication, folder, message-page, bounded-read,
 > send, and Casdoor browser-login proofs have passed. The browser UI includes focused
 > OpenID login, real account management, and a responsive full-width mailbox with
@@ -46,8 +46,8 @@ Nearby modules use simple relative imports. Web uses `#/*` for cross-folder app
 imports, and every app uses `@lan-mail/email-core` or its explicit `/server` export
 across the workspace boundary. Core does not need a package-internal path alias.
 
-Bun is the only application runtime. Container images will use Bun directly;
-Node compatibility is out of scope.
+Bun is the only application runtime. Container images use Bun directly; Node
+compatibility is out of scope.
 
 ## Rendering model
 
@@ -101,9 +101,23 @@ bun --filter @lan-mail/email-core typecheck
 bun --filter @lan-mail/web dev
 ```
 
+## Docker deployment
+
+Build the Bun Alpine production image and tag both the release and `latest`:
+
+```bash
+make image
+# Override the repository or release when needed:
+make image IMAGE=registry.example.lan/lan-mail VERSION=1.0.0
+```
+
+The image runs as a non-root user and includes the deliberate migration runner. It does
+not apply migrations automatically. See the [Docker deployment guide](./docs/docker-deployment.md)
+for OIDC/HTTPS configuration, SQLite persistence, MySQL-compatible databases,
+migrations, health checks, backups, and upgrades.
+
 ## Next implementation area
 
-Complete the Casdoor login/callback browser proof with valid local OIDC
-configuration, then review responsive mailbox behavior and deployment hardening.
-Live MySQL-compatible repository behavior is proven; TiDB itself remains untested.
-See `PLAN.md` for the full sequence.
+Build the user-level multi-account mailbox with collapsible per-account folders and a
+compose source-account dropdown, then complete browser and TiDB proofs. See `PLAN.md`
+for the full sequence.

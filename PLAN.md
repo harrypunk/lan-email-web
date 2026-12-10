@@ -1,7 +1,8 @@
 # LAN Mail: lightweight modern webmail plan
 
 **Status: core IMAP/SMTP, encrypted account persistence, Casdoor login, account management, and working mailbox workflows are implemented. The focused webmail phase is complete: simplified login, full-width responsive panes, sanitized HTML/plain-text reading, and click-to-load images. The next phase turns the mailbox into a user-level, multi-account workspace with collapsible account/folder sections and a source-account dropdown for sending. Trusted-TLS protocol proofs, real Casdoor browser login, and live MySQL-compatible repository behavior pass; final browser mail smoke testing and TiDB itself remain unproven.**
-**Date: 2026-12-09**
+**Release: v1.0.0**
+**Date: 2026-12-10**
 
 ## Goal
 

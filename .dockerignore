@@ -1,0 +1,16 @@
+.git
+.github
+**/.DS_Store
+**/node_modules
+**/dist
+**/storybook-static
+**/.tanstack
+**/.output
+**/.wrangler
+.env
+.env.*
+*.local
+*.db
+*.db-*
+coverage
+storybook-static

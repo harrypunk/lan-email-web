@@ -11,11 +11,11 @@
     },
     "apps/tui": {
       "name": "@lan-mail/tui",
-      "version": "0.1.0",
+      "version": "1.0.0",
     },
     "apps/web": {
       "name": "@lan-mail/web",
-      "version": "0.1.0",
+      "version": "1.0.0",
       "dependencies": {
         "@lan-mail/email-core": "workspace:*",
         "@radix-ui/react-slot": "1.5.3",
@@ -60,7 +60,7 @@
     },
     "packages/email-core": {
       "name": "@lan-mail/email-core",
-      "version": "0.1.0",
+      "version": "1.0.0",
       "dependencies": {
         "drizzle-orm": "0.45.4",
         "imapflow": "2.12.2",
