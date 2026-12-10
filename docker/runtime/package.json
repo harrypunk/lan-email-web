@@ -1,0 +1,10 @@
+{
+  "name": "lan-mail-runtime",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "drizzle-orm": "0.45.4",
+    "mysql2": "3.26.1",
+    "srvx": "0.12.8"
+  }
+}

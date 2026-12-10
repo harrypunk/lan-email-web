@@ -4,7 +4,9 @@ The production image builds and starts the web application with Bun on Alpine Li
 It contains the compiled app, production dependencies, and the deliberate database
 migration runner. It does not choose a database vendor, storage service, or deployment
 provider. Persistence is selected entirely by the application's `LAN_MAIL_DATABASE_URL`
-configuration and its available persistence adapters.
+configuration and its available persistence adapters. The minimal runtime dependencies
+are pinned in `docker/runtime`; update them when server runtime externals or migration
+requirements change.
 
 The Dockerfile intentionally handles only build and startup. Configure health probes,
 security context, storage, resource limits, network policy, and other runtime capabilities
@@ -73,8 +75,9 @@ data before upgrading its schema, then run:
 ```bash
 docker run --rm \
   --env-file .env.docker.local \
+  --workdir /app/packages/email-core \
   lan-mail:1.0.0 \
-  bun --filter @lan-mail/email-core db:migrate
+  bun scripts/migrate.ts
 ```
 
 Use the same database configuration for migration and application containers. The
