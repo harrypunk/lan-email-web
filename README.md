@@ -111,10 +111,12 @@ make image
 make image IMAGE=registry.example.lan/lan-mail VERSION=1.0.0
 ```
 
-The image runs as a non-root user and includes the deliberate migration runner. It does
-not apply migrations automatically. See the [Docker deployment guide](./docs/docker-deployment.md)
-for OIDC/HTTPS configuration, SQLite persistence, MySQL-compatible databases,
-migrations, health checks, backups, and upgrades.
+The image includes the deliberate migration runner and leaves persistence selection to
+`LAN_MAIL_DATABASE_URL`; it does not choose a database vendor or apply migrations
+automatically. See the [Docker deployment guide](./docs/docker-deployment.md) for
+OIDC/HTTPS configuration, migrations, backups, and upgrades. Health probes, security
+context, storage, resource limits, and other runtime capabilities belong in Kubernetes
+configuration.
 
 ## Next implementation area
 

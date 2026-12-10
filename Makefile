@@ -5,4 +5,4 @@ DOCKER ?= docker
 .PHONY: image
 
 image:
-	$(DOCKER) build --build-arg VERSION=$(VERSION) --tag $(IMAGE):$(VERSION) --tag $(IMAGE):latest .
+	$(DOCKER) build --tag $(IMAGE):$(VERSION) --tag $(IMAGE):latest .
