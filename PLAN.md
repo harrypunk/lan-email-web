@@ -1,6 +1,6 @@
 # LAN Mail: lightweight modern webmail plan
 
-**Status: core IMAP/SMTP, encrypted account persistence, Casdoor login, account management, and working mailbox workflows are implemented. The focused webmail phase is complete: simplified login, full-width responsive panes, sanitized HTML/plain-text reading, and click-to-load images. Trusted-TLS protocol proofs, real Casdoor browser login, and live MySQL-compatible repository behavior pass; final browser mail smoke testing and TiDB itself remain unproven.**
+**Status: core IMAP/SMTP, encrypted account persistence, Casdoor login, account management, and working mailbox workflows are implemented. The focused webmail phase is complete: simplified login, full-width responsive panes, sanitized HTML/plain-text reading, and click-to-load images. The next phase turns the mailbox into a user-level, multi-account workspace with collapsible account/folder sections and a source-account dropdown for sending. Trusted-TLS protocol proofs, real Casdoor browser login, and live MySQL-compatible repository behavior pass; final browser mail smoke testing and TiDB itself remain unproven.**
 **Date: 2026-12-09**
 
 ## Goal
@@ -171,6 +171,9 @@ fields needed by the UI.
 
 ### Remaining validation and limitations
 
+- Multiple accounts can be provisioned from `/accounts`, but the mailbox shows only one
+  account's folders, `/` chooses the first account, and compose fixes the sender to the
+  account in the route instead of offering a source-account dropdown.
 - Browser account provisioning and mailbox operations still need a final local smoke
   test using a valid Base64-encoded 32-byte `LAN_MAIL_CREDENTIAL_KEY`.
 - TiDB itself still needs a live parity proof; the MySQL-compatible proof does not
@@ -181,6 +184,81 @@ fields needed by the UI.
   outside this phase.
 - Two-user isolation, backup/restore, health checks, resource limits, and the K3s
   deployment still need their final proofs.
+
+## Next phase: user-level multi-account mailbox
+
+A Casdoor identity creates or resolves one LAN Mail local user. That identity is not an
+email account and must never supply SMTP sender or server credentials implicitly. Each
+local user can explicitly provision multiple IMAP/SMTP accounts (one-to-many), then use
+them together in one mailbox workspace like macOS Mail or desktop Outlook. Existing
+repositories, ownership checks, and account-scoped protocol services already provide the
+required boundary; no schema, credential-format, or identity migration is needed.
+
+1. **Build the collapsible multi-account sidebar as a pure view first.**
+   - Replace the single-account rail with an `AccountFolderTreeView` that receives every
+     owned public `MailAccount` and a separate folders state for each account. Never
+     include credentials or server settings.
+   - Render every account as a labeled section with a chevron button using
+     `aria-expanded`/`aria-controls`. Expanding or collapsing an account is a local UI
+     command, not account switching or an identity operation.
+   - Nest folders beneath their owning account. Keep independent loading, empty, error,
+     refresh, and retry states per account; one provider failure must not hide other
+     accounts or folders.
+   - Select a folder through a semantic link containing both account ID and folder path.
+     Mark only the active folder with `aria-current="page"`; account expansion and active
+     folder selection remain independent.
+   - Add Storybook stories for one account, several accounts, independently collapsed
+     sections, long addresses, and per-account failures. Test expansion callbacks and
+     folder destinations before wiring the page.
+
+2. **Add explicit source-account selection to the pure compose view.**
+   - Add a required **From** dropdown populated with every owned account's public ID and
+     email. It is independent of the currently expanded or selected sidebar account.
+   - Default to the account associated with the current folder when compose opens, while
+     allowing the user to choose any owned account before sending.
+   - Include the selected source account ID in the page-level compose state, but keep it
+     out of the provider-neutral `MailComposition` body. Disable the dropdown while
+     sending and preserve the entered draft if only the source account changes.
+   - Test default selection, changing source without losing recipients/subject/text,
+     disabled sending state, and removal/unavailability of the selected source.
+
+3. **Wire one persistent user-level mailbox workspace.**
+   - Move from the account-specific `/mailbox/$accountId` workspace to `/mailbox` with
+     validated optional search parameters for the selected account/folder. Keep a typed
+     redirect from old account-specific mailbox links for existing bookmarks. `/`
+     redirects authenticated users to `/mailbox`, not to an arbitrary first account.
+   - Keep the sidebar mounted while folders, messages, reader, and compose change. Do
+     not key or remount the whole page by account ID. Expansion state, selected folder,
+     reader state, and source-account selection are separate container state.
+   - Load account folders on demand when expanded, using the existing account-scoped
+     query functions (for example, `useQueries` with `enabled` per expanded account).
+     Automatically expand the selected folder's account; do not eagerly connect to every
+     provider on initial page load.
+   - Message pages and reads use the selected folder's owning account. Compose/send uses
+     the dropdown's source account ID, regardless of which folder is open. The server
+     continues to derive the actual From address and SMTP connection from that owned
+     account record rather than trusting a browser-provided sender address.
+   - After sending, invalidate only the source account's relevant message queries. After
+     account removal, prune its expansion/selection/source state and choose a valid
+     remaining folder/source or a clear empty state. Logout still clears all private
+     queries and drafts.
+
+4. **Prove multi-account behavior and isolation.**
+   - Extend mocked-fetch page tests with at least two accounts: expand/collapse them
+     independently, load folders only when requested, open folders from each, and retain
+     the other account's sidebar state.
+   - Verify message/read requests always use the selected folder's owner and send requests
+     use the dropdown-selected source account. Check correct sender selection and
+     invalidation without exposing account credentials.
+   - Verify a draft survives changing only the source dropdown, while a removed source
+     cannot send. Ensure message content and per-message image approval cannot leak into
+     a different account/folder selection.
+   - Browser-proof account creation, per-account folder expansion, cross-account reading,
+     and sending from each selected source. Repeat with a second Casdoor user where
+     possible to prove that one user's accounts never appear for another user.
+   - Keep the existing one-account-at-a-time IMAP read/send operations. A unified inbox,
+     merged message list/search, background synchronization, and cross-account move or
+     drag/drop are not part of this phase.
 
 ## Completed phase: focused webmail experience
 
@@ -236,16 +314,18 @@ ownership checks, account workflows, and query/mutation behavior.
 
 ### Following validation
 
-Complete the credential-key browser smoke test, including HTML reading and image
+After the multi-account workspace is wired, complete the credential-key browser smoke
+test, including collapsible folders, source-account selection, HTML reading, and image
 blocking, and rerun the live read proof with an HTML message. Then complete the
-TiDB-specific parity proof, two-user isolation, backup/restore, health checks,
-resource limits, and one-replica K3s deployment alongside Casdoor.
+TiDB-specific parity proof, two-user isolation, backup/restore, health checks, resource
+limits, and one-replica K3s deployment alongside Casdoor.
 
 ### Single next increment
 
-Configure a valid local credential key and smoke-test account creation plus real
-mailbox workflows in the browser. Do not print credentials or message content. Review
-any focused fix separately before proceeding to TiDB and deployment hardening.
+Build and review the pure `AccountFolderTreeView`, its Storybook stories, and expansion
+and folder-navigation tests without changing the live mailbox. Add the pure compose
+source dropdown as the next reviewed increment, then wire the user-level workspace and
+run the multi-account integration and browser proofs.
 
 ## Deferred features
 
