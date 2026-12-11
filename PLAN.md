@@ -1,7 +1,7 @@
 # LAN Mail: lightweight modern webmail plan
 
-**Status: core IMAP/SMTP, encrypted account persistence, Casdoor login, account management, and working mailbox workflows are implemented. The focused webmail and user-level multi-account phases are implemented: responsive panes, collapsible per-account folders, sanitized HTML/plain-text reading, click-to-load images, and dropdown-selected source accounts. Integration tests pass; real-browser multi-account smoke testing and TiDB itself remain unproven.**
-**Release baseline: v1.0.0**
+**Status: core IMAP/SMTP, encrypted account persistence, Casdoor login, account management, and working mailbox workflows are implemented. The focused webmail and user-level multi-account phases are complete: responsive panes, collapsible per-account folders, sanitized HTML/plain-text reading, click-to-load images, and dropdown-selected source accounts. Integration tests, real-browser multi-account smoke testing, and a real trusted-TLS HTML/plain-text read proof pass; TiDB itself remains unproven.**
+**Release: v1.1.0**
 **Date: 2026-12-11**
 
 ## Goal
@@ -153,7 +153,8 @@ fields needed by the UI.
 - Native Promise-based IMAP/SMTP flows with validation, verified TLS or explicit
   trusted-LAN plaintext, bounded timeouts, and sanitized errors.
 - Real-server proofs for IMAP/SMTP authentication, folder listing, newest-first
-  message pages, bounded plain-text reading, and plain-text SMTP sending.
+  message pages, bounded HTML/plain-text reading with a real HTML alternative, and
+  plain-text SMTP sending.
 - Encrypted account credentials, explicit account provisioning/removal, and
   ownership-checked application services connecting accounts to protocol operations.
 - SQLite and MySQL-compatible Drizzle repositories with deliberate migrations;
@@ -176,13 +177,8 @@ fields needed by the UI.
 
 ### Remaining validation and limitations
 
-- Browser account provisioning and mailbox operations still need a final local smoke
-  test using a valid Base64-encoded 32-byte `LAN_MAIL_CREDENTIAL_KEY`, including two
-  accounts, independent source selection, HTML reading, and image blocking.
 - TiDB itself still needs a live parity proof; the MySQL-compatible proof does not
   establish every TiDB behavior.
-- The existing live read proof predates HTML alternatives; rerun it with a real HTML
-  message to prove provider/mailparser interoperability without printing content.
 - Attachments, offline behavior, background synchronization, and custom CA trust are
   outside this phase.
 - Two-user isolation, backup/restore, health checks, resource limits, and the K3s
@@ -190,8 +186,8 @@ fields needed by the UI.
 
 ## Implemented phase: user-level multi-account mailbox
 
-The following design is implemented with component and mocked-fetch integration tests;
-the real-browser proof remains pending.
+The following design is implemented with component, mocked-fetch integration, and
+real-browser smoke tests.
 
 A Casdoor identity creates or resolves one LAN Mail local user. That identity is not an
 email account and must never supply SMTP sender or server credentials implicitly. Each
@@ -320,18 +316,14 @@ ownership checks, account workflows, and query/mutation behavior.
 
 ### Following validation
 
-Complete the credential-key browser smoke test, including collapsible folders,
-source-account selection, HTML reading, and image blocking, and rerun the live read proof
-with an HTML message. Then complete the TiDB-specific parity proof, two-user isolation,
-backup/restore, health checks, resource limits, and one-replica K3s deployment alongside
-Casdoor.
+Complete the TiDB-specific parity proof, two-user isolation, backup/restore, health
+checks, resource limits, and one-replica K3s deployment alongside Casdoor.
 
 ### Single next increment
 
-Configure a valid local credential key and browser-proof account creation plus two-account
-folder expansion, reading, source-selected sending, HTML rendering, and image blocking.
-Do not print credentials or message content. Review any focused fix separately before
-TiDB and deployment hardening.
+Run the existing repository and application-service proofs against actual TiDB, then
+complete two-user isolation and deployment hardening. Do not print credentials,
+connection URLs, or message content.
 
 ## Deferred features
 

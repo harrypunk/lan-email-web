@@ -55,16 +55,16 @@ From the repository root:
 make image
 ```
 
-This builds `lan-mail:1.0.0` and `lan-mail:latest`. Override either value when needed:
+This builds `lan-mail:1.1.0` and `lan-mail:latest`. Override either value when needed:
 
 ```bash
-make image IMAGE=registry.example.lan/lan-mail VERSION=1.0.0
+make image IMAGE=registry.example.lan/lan-mail VERSION=1.1.0
 ```
 
 The equivalent Docker command is:
 
 ```bash
-docker build --tag lan-mail:1.0.0 --tag lan-mail:latest .
+docker build --tag lan-mail:1.1.0 --tag lan-mail:latest .
 ```
 
 ## Apply migrations deliberately
@@ -76,7 +76,7 @@ data before upgrading its schema, then run:
 docker run --rm \
   --env-file .env.docker.local \
   --workdir /app/packages/email-core \
-  lan-mail:1.0.0 \
+  lan-mail:1.1.0 \
   bun scripts/migrate.ts
 ```
 
@@ -91,7 +91,7 @@ docker run --detach \
   --restart unless-stopped \
   --publish 3000:3000 \
   --env-file .env.docker.local \
-  lan-mail:1.0.0
+  lan-mail:1.1.0
 ```
 
 The container listens on port `3000`. Place it behind the HTTPS reverse proxy serving

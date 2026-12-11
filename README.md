@@ -4,12 +4,13 @@ A lightweight, self-hosted email client for a home LAN. This Bun workspace
 monorepo uses TanStack Start for the web application, with an OpenTUI client
 reserved for later.
 
-> **Current status — v1.0.0:** core IMAP/SMTP, encrypted persistence, local identity, and web
+> **Current status — v1.1.0:** core IMAP/SMTP, encrypted persistence, local identity, and web
 > server APIs are implemented. Real authentication, folder, message-page, bounded-read,
-> send, and Casdoor browser-login proofs have passed. The browser UI includes focused
-> OpenID login, real account management, and a responsive full-width mailbox with
-> sanitized HTML/plain-text reading, click-to-load images, and compose. Final browser
-> mail smoke testing and TiDB-specific parity remain. See [`PLAN.md`](./PLAN.md).
+> send, Casdoor browser-login, and multi-account browser smoke proofs have passed. The
+> browser UI includes focused OpenID login, real account management, and a responsive
+> full-width multi-account mailbox with collapsible folders, source-selected sending,
+> sanitized HTML/plain-text reading, and click-to-load images. TiDB-specific parity
+> remains. See [`PLAN.md`](./PLAN.md).
 
 ## Direction
 
@@ -108,7 +109,7 @@ Build the Bun Alpine production image and tag both the release and `latest`:
 ```bash
 make image
 # Override the repository or release when needed:
-make image IMAGE=registry.example.lan/lan-mail VERSION=1.0.0
+make image IMAGE=registry.example.lan/lan-mail VERSION=1.1.0
 ```
 
 The image includes the deliberate migration runner and leaves persistence selection to
@@ -120,6 +121,6 @@ configuration.
 
 ## Next validation area
 
-The user-level multi-account mailbox is implemented with collapsible per-account folders
-and a compose source-account dropdown. Next complete real-browser multi-account and TiDB
-proofs. See `PLAN.md` for the full sequence.
+The user-level multi-account mailbox and its browser smoke proof are complete. Next
+complete TiDB parity, two-user isolation, and deployment hardening. See `PLAN.md` for
+the full sequence.
