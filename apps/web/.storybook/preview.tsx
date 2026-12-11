@@ -4,14 +4,15 @@ import { definePreview } from "storybook-react-rsbuild";
 import { MemoryRouter } from "../test/router";
 import "#/styles.css";
 
-function preventSsoNavigation(event: MouseEvent<HTMLElement>) {
+function preventStorybookNavigation(event: MouseEvent<HTMLElement>) {
 	const target = event.target;
-	if (
-		target instanceof Element &&
-		target.closest("a[data-storybook-navigation]")
-	) {
+	const link =
+		target instanceof Element
+			? target.closest("a[data-storybook-navigation]")
+			: null;
+	if (link) {
 		event.preventDefault();
-		action("login")();
+		action(link.getAttribute("data-storybook-navigation") ?? "navigation")();
 	}
 }
 
@@ -20,7 +21,7 @@ export default definePreview({
 	parameters: { layout: "centered" },
 	decorators: [
 		(Story, { args }) => (
-			<div style={{ display: "contents" }} onClickCapture={preventSsoNavigation}>
+			<div style={{ display: "contents" }} onClickCapture={preventStorybookNavigation}>
 				<MemoryRouter
 					currentPath={
 						typeof args.currentPath === "string" ? args.currentPath : "/"
