@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AccountsRouteImport } from './routes/accounts'
+import { Route as MailboxRouteImport } from './routes/mailbox'
 import { Route as AuthLoginRouteImport } from './routes/auth/login'
 import { Route as AuthLogoutRouteImport } from './routes/auth/logout'
 import { Route as AuthSessionRouteImport } from './routes/auth/session'
@@ -39,6 +40,11 @@ const AccountsRoute = AccountsRouteImport.update({
   path: '/accounts',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MailboxRoute = MailboxRouteImport.update({
+  id: '/mailbox',
+  path: '/mailbox',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthLoginRoute = AuthLoginRouteImport.update({
   id: '/auth/login',
   path: '/auth/login',
@@ -55,9 +61,9 @@ const AuthSessionRoute = AuthSessionRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const MailboxAccountIdRoute = MailboxAccountIdRouteImport.update({
-  id: '/mailbox/$accountId',
-  path: '/mailbox/$accountId',
-  getParentRoute: () => rootRouteImport,
+  id: '/$accountId',
+  path: '/$accountId',
+  getParentRoute: () => MailboxRoute,
 } as any)
 const ApiAccountsIndexRoute = ApiAccountsIndexRouteImport.update({
   id: '/api/accounts/',
@@ -104,6 +110,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/accounts': typeof AccountsRoute
+  '/mailbox': typeof MailboxRouteWithChildren
   '/auth/login': typeof AuthLoginRoute
   '/auth/logout': typeof AuthLogoutRoute
   '/auth/session': typeof AuthSessionRoute
@@ -120,6 +127,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/accounts': typeof AccountsRoute
+  '/mailbox': typeof MailboxRouteWithChildren
   '/auth/login': typeof AuthLoginRoute
   '/auth/logout': typeof AuthLogoutRoute
   '/auth/session': typeof AuthSessionRoute
@@ -137,6 +145,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/accounts': typeof AccountsRoute
+  '/mailbox': typeof MailboxRouteWithChildren
   '/auth/login': typeof AuthLoginRoute
   '/auth/logout': typeof AuthLogoutRoute
   '/auth/session': typeof AuthSessionRoute
@@ -155,6 +164,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/accounts'
+    | '/mailbox'
     | '/auth/login'
     | '/auth/logout'
     | '/auth/session'
@@ -171,6 +181,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/accounts'
+    | '/mailbox'
     | '/auth/login'
     | '/auth/logout'
     | '/auth/session'
@@ -187,6 +198,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/accounts'
+    | '/mailbox'
     | '/auth/login'
     | '/auth/logout'
     | '/auth/session'
@@ -204,10 +216,10 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   AccountsRoute: typeof AccountsRoute
+  MailboxRoute: typeof MailboxRouteWithChildren
   AuthLoginRoute: typeof AuthLoginRoute
   AuthLogoutRoute: typeof AuthLogoutRoute
   AuthSessionRoute: typeof AuthSessionRoute
-  MailboxAccountIdRoute: typeof MailboxAccountIdRoute
   AuthOidcCallbackRoute: typeof AuthOidcCallbackRoute
   ApiAccountsIndexRoute: typeof ApiAccountsIndexRoute
   ApiAccountsAccountIdFoldersRoute: typeof ApiAccountsAccountIdFoldersRoute
@@ -239,6 +251,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AccountsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/mailbox': {
+      id: '/mailbox'
+      path: '/mailbox'
+      fullPath: '/mailbox'
+      preLoaderRoute: typeof MailboxRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth/login': {
       id: '/auth/login'
       path: '/auth/login'
@@ -262,10 +281,10 @@ declare module '@tanstack/react-router' {
     }
     '/mailbox/$accountId': {
       id: '/mailbox/$accountId'
-      path: '/mailbox/$accountId'
+      path: '/$accountId'
       fullPath: '/mailbox/$accountId'
       preLoaderRoute: typeof MailboxAccountIdRouteImport
-      parentRoute: typeof rootRouteImport
+      parentRoute: typeof MailboxRoute
     }
     '/api/accounts/': {
       id: '/api/accounts/'
@@ -319,6 +338,17 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface MailboxRouteChildren {
+  MailboxAccountIdRoute: typeof MailboxAccountIdRoute
+}
+
+const MailboxRouteChildren: MailboxRouteChildren = {
+  MailboxAccountIdRoute: MailboxAccountIdRoute,
+}
+
+const MailboxRouteWithChildren =
+  MailboxRoute._addFileChildren(MailboxRouteChildren)
+
 interface ApiAccountsAccountIdMessagesRouteChildren {
   ApiAccountsAccountIdMessagesUidRoute: typeof ApiAccountsAccountIdMessagesUidRoute
 }
@@ -337,10 +367,10 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   AccountsRoute: AccountsRoute,
+  MailboxRoute: MailboxRouteWithChildren,
   AuthLoginRoute: AuthLoginRoute,
   AuthLogoutRoute: AuthLogoutRoute,
   AuthSessionRoute: AuthSessionRoute,
-  MailboxAccountIdRoute: MailboxAccountIdRoute,
   AuthOidcCallbackRoute: AuthOidcCallbackRoute,
   ApiAccountsIndexRoute: ApiAccountsIndexRoute,
   ApiAccountsAccountIdFoldersRoute: ApiAccountsAccountIdFoldersRoute,

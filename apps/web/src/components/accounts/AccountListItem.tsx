@@ -31,8 +31,8 @@ export function AccountListItem({
 				)}
 			>
 				<Link
-					to="/mailbox/$accountId"
-					params={{ accountId: account.id }}
+					to="/mailbox"
+					search={{ account: account.id, folder: "INBOX" }}
 					onClick={() => onSelect(account.id)}
 					aria-current={isSelected ? "page" : undefined}
 				>

@@ -1,4 +1,5 @@
 import type { MailAccount, MailFolder } from "@lan-mail/email-core";
+import { Link } from "@tanstack/react-router";
 import {
 	Archive,
 	ChevronRight,
@@ -160,8 +161,9 @@ function AccountFolders({
 					activeFolder.folderPath === folder.path;
 				return (
 					<li key={folder.path} className="min-w-0">
-						<a
-							href={mailboxFolderHref(account.id, folder.path)}
+						<Link
+							to="/mailbox"
+							search={{ account: account.id, folder: folder.path }}
 							data-storybook-navigation="folder"
 							aria-current={isActive ? "page" : undefined}
 							title={folder.name}
@@ -173,21 +175,10 @@ function AccountFolders({
 						>
 							<Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
 							<span className="truncate">{folder.name}</span>
-						</a>
+						</Link>
 					</li>
 				);
 			})}
 		</ul>
 	);
-}
-
-export function mailboxFolderHref(
-	accountId: string,
-	folderPath: string,
-): string {
-	const search = new URLSearchParams({
-		account: accountId,
-		folder: folderPath,
-	});
-	return `/mailbox?${search}`;
 }

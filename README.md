@@ -118,8 +118,8 @@ OIDC/HTTPS configuration, migrations, backups, and upgrades. Health probes, secu
 context, storage, resource limits, and other runtime capabilities belong in Kubernetes
 configuration.
 
-## Next implementation area
+## Next validation area
 
-Build the user-level multi-account mailbox with collapsible per-account folders and a
-compose source-account dropdown, then complete browser and TiDB proofs. See `PLAN.md`
-for the full sequence.
+The user-level multi-account mailbox is implemented with collapsible per-account folders
+and a compose source-account dropdown. Next complete real-browser multi-account and TiDB
+proofs. See `PLAN.md` for the full sequence.

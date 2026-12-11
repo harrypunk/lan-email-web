@@ -26,13 +26,17 @@ visibility, selection, confirmation, and create/delete mutations; the pure accou
 views contain no side effects. A mocked-fetch integration test covers account creation,
 list invalidation, and form closing. Account mailboxes use semantic typed links.
 
-`/mailbox/:accountId` enables mailbox queries only after the account appears in the
-session-owned account list. The route owns folder, pagination, reader, and compose
-state; successful sends invalidate message pages and close compose. Pure webmail views
-remain side-effect free. Message bodies prefer allowlist-sanitized HTML with preserved
-plain-text fallback; remote images are represented by inert buttons until individually
-approved. Mocked-fetch integration tests cover reading text/HTML, click-to-load images,
-and sending/closing compose without contacting a real provider.
+`/mailbox` is a user-level workspace backed by validated `account`/`folder` search
+parameters. Every owned account has an independently collapsible folder section, loaded
+on expansion; selected-folder reads and pagination are account-scoped without remounting
+the sidebar. Compose defaults its **From** selector to the current account but can send
+through any owned source account. Successful sends invalidate only that source account's
+message pages and close compose. Legacy `/mailbox/:accountId` links redirect to the new
+workspace. Pure webmail views remain side-effect free. Message bodies prefer
+allowlist-sanitized HTML with preserved plain-text fallback; remote images are inert
+buttons until individually approved. Mocked-fetch integration tests cover lazy expansion,
+multi-account reads, independent source selection, text/HTML, click-to-load images, and
+sending/closing compose without contacting a real provider.
 
 Run from the repository root with `bun run dev`, or target this package directly:
 

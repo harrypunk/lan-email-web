@@ -11,12 +11,6 @@ const user = {
 	email: "person@example.test",
 	displayName: "Example Person",
 };
-const account = {
-	id: "account-1",
-	userId: "user-1",
-	email: "person@example.test",
-};
-
 afterEach(() => vi.unstubAllGlobals());
 
 function renderHome(requestFetch: FetchImplementation) {
@@ -49,45 +43,20 @@ describe("HomePage", () => {
 		expect(requestFetch).toHaveBeenCalledTimes(1);
 	});
 
-	test("redirects a signed-in user to an owned mailbox", async () => {
-		const { router } = renderHome(async (input) => {
-			if (String(input) === "/auth/session") {
-				return Response.json({ user });
-			}
-			if (String(input) === "/api/accounts") {
-				return Response.json({ accounts: [account] });
-			}
-			throw new Error("Unexpected test request.");
-		});
+	test("redirects a signed-in user to the user-level mailbox", async () => {
+		const requestFetch = vi.fn<FetchImplementation>(async () =>
+			Response.json({ user }),
+		);
+		const { router } = renderHome(requestFetch);
 		const navigate = vi.spyOn(router, "navigate");
 
 		await waitFor(() =>
-			expect(router.state.location.pathname).toBe("/mailbox/account-1"),
+			expect(router.state.location.pathname).toBe("/mailbox"),
 		);
 		expect(navigate).toHaveBeenCalledWith(
-			expect.objectContaining({
-				to: "/mailbox/$accountId",
-				params: { accountId: account.id },
-				replace: true,
-			}),
+			expect.objectContaining({ to: "/mailbox", replace: true }),
 		);
-		expect(screen.queryByRole("link", { name: "OpenID login" })).toBeNull();
-	});
-
-	test("redirects a signed-in user without an account to account setup", async () => {
-		const { router } = renderHome(async (input) => {
-			if (String(input) === "/auth/session") {
-				return Response.json({ user });
-			}
-			if (String(input) === "/api/accounts") {
-				return Response.json({ accounts: [] });
-			}
-			throw new Error("Unexpected test request.");
-		});
-
-		await waitFor(() =>
-			expect(router.state.location.pathname).toBe("/accounts"),
-		);
+		expect(requestFetch).toHaveBeenCalledTimes(1);
 		expect(screen.queryByRole("link", { name: "OpenID login" })).toBeNull();
 	});
 

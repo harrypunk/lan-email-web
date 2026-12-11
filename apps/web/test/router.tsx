@@ -12,6 +12,7 @@ const rootRoute = createRootRoute();
 const storyRoutes = [
 	"/",
 	"/accounts",
+	"/mailbox",
 	"/mailbox/$accountId",
 	"/about",
 	"/auth/login",

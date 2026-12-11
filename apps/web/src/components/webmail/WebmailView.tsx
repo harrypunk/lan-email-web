@@ -1,17 +1,18 @@
+import type { AccountFolderTreeViewProps } from "./AccountFolderTreeView";
 import type { ComposeFormViewProps } from "./ComposeFormView";
 import { ComposeFormView } from "./ComposeFormView";
 import { FolderRailView } from "./FolderRailView";
 import { MessageListPane } from "./MessageListPane";
 import { ReadingPane } from "./ReadingPane";
 import type {
-	FolderListViewProps,
 	MessageListViewProps,
 	MessageReaderViewProps,
 } from "./webmail-model";
 
 export interface WebmailViewProps {
-	accountEmail: string;
-	folders: FolderListViewProps;
+	sections: AccountFolderTreeViewProps["sections"];
+	activeFolder: AccountFolderTreeViewProps["activeFolder"];
+	onToggleAccount: AccountFolderTreeViewProps["onToggleAccount"];
 	messages: MessageListViewProps;
 	reader: MessageReaderViewProps;
 	onCompose: () => void;
@@ -19,8 +20,9 @@ export interface WebmailViewProps {
 }
 
 export function WebmailView({
-	accountEmail,
-	folders,
+	sections,
+	activeFolder,
+	onToggleAccount,
 	messages,
 	reader,
 	onCompose,
@@ -32,19 +34,20 @@ export function WebmailView({
 		reader.message !== null;
 	return (
 		<section
-			aria-label={`Webmail for ${accountEmail}`}
+			aria-label="Webmail workspace"
 			className="flex h-full w-full min-w-0 flex-col overflow-hidden"
 		>
 			<div className="flex min-h-0 min-w-0 flex-1 flex-col lg:flex-row">
 				<FolderRailView
-					accountEmail={accountEmail}
-					folders={folders}
+					sections={sections}
+					activeFolder={activeFolder}
+					onToggleAccount={onToggleAccount}
 					onCompose={onCompose}
 					readerOpen={readerOpen}
 				/>
 				<MessageListPane
 					messages={messages}
-					folderName={folderName(folders, messages)}
+					folderName={folderName(sections, activeFolder, messages)}
 					readerOpen={readerOpen}
 				/>
 				{compose === undefined ? (
@@ -66,16 +69,23 @@ export function WebmailView({
 }
 
 function folderName(
-	folders: FolderListViewProps,
+	sections: AccountFolderTreeViewProps["sections"],
+	activeFolder: AccountFolderTreeViewProps["activeFolder"],
 	messages: MessageListViewProps,
 ): string {
-	if (folders.status === "ready") {
-		const active = folders.folders.find(
-			(folder) => folder.path === folders.activeFolder,
+	if (activeFolder) {
+		const account = sections.find(
+			(section) => section.account.id === activeFolder.accountId,
 		);
-		if (active) {
-			return active.name;
+		if (account?.folders.status === "ready") {
+			const folder = account.folders.folders.find(
+				(folder) => folder.path === activeFolder.folderPath,
+			);
+			if (folder) {
+				return folder.name;
+			}
 		}
+		return activeFolder.folderPath;
 	}
 	if (messages.status === "ready") {
 		return messages.page.folder;

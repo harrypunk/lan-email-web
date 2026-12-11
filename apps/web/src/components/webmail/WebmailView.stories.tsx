@@ -3,35 +3,43 @@ import preview from "#storybook/preview";
 import type { WebmailViewProps } from "./WebmailView";
 import { WebmailView } from "./WebmailView";
 
-const folders: WebmailViewProps["folders"] = {
-	status: "ready",
-	folders: [
-		{
-			path: "INBOX",
-			name: "Inbox",
-			delimiter: "/",
-			subscribed: true,
-			specialUse: "\\Inbox",
+const sections: WebmailViewProps["sections"] = [
+	{
+		account: {
+			id: "account-1",
+			userId: "user-1",
+			email: "person@example.test",
 		},
-		{
-			path: "Sent",
-			name: "Sent",
-			delimiter: "/",
-			subscribed: true,
-			specialUse: "\\Sent",
+		expanded: true,
+		folders: {
+			status: "ready",
+			folders: [
+				{
+					path: "INBOX",
+					name: "Inbox",
+					delimiter: "/",
+					subscribed: true,
+					specialUse: "\\Inbox",
+				},
+				{
+					path: "Sent",
+					name: "Sent",
+					delimiter: "/",
+					subscribed: true,
+					specialUse: "\\Sent",
+				},
+				{
+					path: "Archive",
+					name: "Archive",
+					delimiter: "/",
+					subscribed: true,
+					specialUse: "\\Archive",
+				},
+			],
 		},
-		{
-			path: "Archive",
-			name: "Archive",
-			delimiter: "/",
-			subscribed: true,
-			specialUse: "\\Archive",
-		},
-	],
-	activeFolder: "INBOX",
-	onRefresh: fn(),
-	onSelect: fn(),
-};
+		onRefresh: fn(),
+	},
+];
 const messages: Extract<
 	WebmailViewProps["messages"],
 	{ status: "ready" }
@@ -72,8 +80,9 @@ const meta = preview.type<{ args: WebmailViewProps }>().meta({
 	],
 	render: (args) => <WebmailView {...args} />,
 	args: {
-		accountEmail: "person@example.test",
-		folders,
+		sections,
+		activeFolder: { accountId: "account-1", folderPath: "INBOX" },
+		onToggleAccount: fn(),
 		messages: {
 			status: "ready",
 			page: {
@@ -129,7 +138,7 @@ export const Empty = meta.story({
 
 export const Loading = meta.story({
 	args: {
-		folders: { status: "loading", onRefresh: fn() },
+		sections: [{ ...sections[0], folders: { status: "loading" } }],
 		messages: { status: "loading", onRefresh: fn() },
 		reader: { status: "ready", message: null, onClose: fn() },
 	},
@@ -137,7 +146,7 @@ export const Loading = meta.story({
 
 export const Failure = meta.story({
 	args: {
-		folders: { status: "error", onRefresh: fn() },
+		sections: [{ ...sections[0], folders: { status: "error" } }],
 		messages: { status: "error", onRefresh: fn() },
 		reader: { status: "error", onClose: fn(), onRetry: fn() },
 	},

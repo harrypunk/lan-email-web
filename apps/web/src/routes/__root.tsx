@@ -46,7 +46,8 @@ function RootComponent() {
 		select: (state) => state.location.pathname,
 	});
 	const isHome = currentPath === "/";
-	const isMailbox = currentPath.startsWith("/mailbox/");
+	const isMailbox =
+		currentPath === "/mailbox" || currentPath.startsWith("/mailbox/");
 
 	return (
 		<QueryClientProvider client={queryClient}>

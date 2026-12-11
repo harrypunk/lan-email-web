@@ -5,10 +5,8 @@ import type {
 	AccountFolderSection,
 	AccountFolderTreeViewProps,
 } from "#/components/webmail/AccountFolderTreeView";
-import {
-	AccountFolderTreeView,
-	mailboxFolderHref,
-} from "#/components/webmail/AccountFolderTreeView";
+import { AccountFolderTreeView } from "#/components/webmail/AccountFolderTreeView";
+import { MemoryRouter } from "../router";
 
 const personal = {
 	id: "account-1",
@@ -42,12 +40,14 @@ function renderTree(
 	overrides: Partial<AccountFolderTreeViewProps> = {},
 ) {
 	return render(
-		<AccountFolderTreeView
-			sections={sections}
-			activeFolder={{ accountId: personal.id, folderPath: "INBOX" }}
-			onToggleAccount={() => {}}
-			{...overrides}
-		/>,
+		<MemoryRouter>
+			<AccountFolderTreeView
+				sections={sections}
+				activeFolder={{ accountId: personal.id, folderPath: "INBOX" }}
+				onToggleAccount={() => {}}
+				{...overrides}
+			/>
+		</MemoryRouter>,
 	);
 }
 
@@ -124,11 +124,5 @@ describe("AccountFolderTreeView", () => {
 				name: `Refresh folders for ${personal.email}`,
 			}),
 		).toBeDisabled();
-	});
-
-	test("encodes account and folder in folder destinations", () => {
-		expect(mailboxFolderHref("account 1", "INBOX/Team A")).toBe(
-			"/mailbox?account=account+1&folder=INBOX%2FTeam+A",
-		);
 	});
 });

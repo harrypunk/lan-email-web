@@ -1,11 +1,9 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, test, vi } from "vitest";
+import type { AccountFoldersState } from "#/components/webmail/AccountFolderTreeView";
 import { FolderRailView } from "#/components/webmail/FolderRailView";
-import type {
-	FolderActionHandler,
-	FolderListViewProps,
-} from "#/components/webmail/webmail-model";
+import { MemoryRouter } from "../router";
 
 const folders = [
 	{
@@ -24,14 +22,41 @@ const folders = [
 	},
 ];
 
-function renderFolders(props: FolderListViewProps) {
+type FolderFixture = AccountFoldersState & {
+	activeFolder?: string | null;
+	onRefresh?: () => void;
+};
+
+function renderFolders({
+	activeFolder = null,
+	onRefresh = () => {},
+	...folders
+}: FolderFixture) {
 	return render(
-		<FolderRailView
-			accountEmail="person@example.test"
-			folders={props}
-			onCompose={() => {}}
-			readerOpen={false}
-		/>,
+		<MemoryRouter>
+			<FolderRailView
+				sections={[
+					{
+						account: {
+							id: "account-1",
+							userId: "user-1",
+							email: "person@example.test",
+						},
+						expanded: true,
+						folders,
+						onRefresh,
+					},
+				]}
+				activeFolder={
+					activeFolder
+						? { accountId: "account-1", folderPath: activeFolder }
+						: null
+				}
+				onToggleAccount={() => {}}
+				onCompose={() => {}}
+				readerOpen={false}
+			/>
+		</MemoryRouter>,
 	);
 }
 
@@ -55,34 +80,32 @@ describe("FolderRailView", () => {
 			folders: [],
 			activeFolder: null,
 			onRefresh: () => {},
-			onSelect: () => {},
 		});
 		expect(screen.getByText("No folders.")).toBeInTheDocument();
 	});
 
-	test("emits folder selection and refresh actions", async () => {
-		const selected: string[] = [];
-		const onSelect: FolderActionHandler = (event) => {
-			selected.push(event.currentTarget.value);
-		};
+	test("exposes active folder links and refresh actions", async () => {
 		const onRefresh = vi.fn();
 		renderFolders({
 			status: "ready",
 			folders,
 			activeFolder: "INBOX",
 			onRefresh,
-			onSelect,
 		});
 
-		expect(screen.getByRole("button", { name: "Inbox" })).toHaveAttribute(
-			"aria-pressed",
-			"true",
+		expect(screen.getByRole("link", { name: "Inbox" })).toHaveAttribute(
+			"aria-current",
+			"page",
 		);
-		await userEvent.click(screen.getByRole("button", { name: "Sent" }));
+		expect(screen.getByRole("link", { name: "Sent" })).toHaveAttribute(
+			"href",
+			"/mailbox?account=account-1&folder=Sent",
+		);
 		await userEvent.click(
-			screen.getByRole("button", { name: "Refresh folders" }),
+			screen.getByRole("button", {
+				name: "Refresh folders for person@example.test",
+			}),
 		);
-		expect(selected).toEqual(["Sent"]);
 		expect(onRefresh).toHaveBeenCalledTimes(1);
 	});
 });

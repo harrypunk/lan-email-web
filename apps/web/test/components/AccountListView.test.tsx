@@ -68,7 +68,10 @@ describe("AccountListView", () => {
 		const selectedAccount = screen.getByRole("link", {
 			name: "person@example.test",
 		});
-		expect(selectedAccount).toHaveAttribute("href", "/mailbox/account-1");
+		expect(selectedAccount).toHaveAttribute(
+			"href",
+			"/mailbox?account=account-1&folder=INBOX",
+		);
 		expect(selectedAccount).toHaveAttribute("aria-current", "page");
 		await userEvent.click(selectedAccount);
 		await userEvent.click(

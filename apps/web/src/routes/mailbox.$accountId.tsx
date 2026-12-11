@@ -1,9 +1,14 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { MailboxPage } from "#/pages/MailboxPage";
+import { createFileRoute, Navigate } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/mailbox/$accountId")({
-	component: function MailboxRoute() {
+	component: function LegacyMailboxRoute() {
 		const { accountId } = Route.useParams();
-		return <MailboxPage key={accountId} accountId={accountId} />;
+		return (
+			<Navigate
+				to="/mailbox"
+				search={{ account: accountId, folder: "INBOX" }}
+				replace
+			/>
+		);
 	},
 });

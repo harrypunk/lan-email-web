@@ -1,8 +1,8 @@
 # LAN Mail: lightweight modern webmail plan
 
-**Status: core IMAP/SMTP, encrypted account persistence, Casdoor login, account management, and working mailbox workflows are implemented. The focused webmail phase is complete: simplified login, full-width responsive panes, sanitized HTML/plain-text reading, and click-to-load images. The next phase turns the mailbox into a user-level, multi-account workspace with collapsible account/folder sections and a source-account dropdown for sending. Trusted-TLS protocol proofs, real Casdoor browser login, and live MySQL-compatible repository behavior pass; final browser mail smoke testing and TiDB itself remain unproven.**
-**Release: v1.0.0**
-**Date: 2026-12-10**
+**Status: core IMAP/SMTP, encrypted account persistence, Casdoor login, account management, and working mailbox workflows are implemented. The focused webmail and user-level multi-account phases are implemented: responsive panes, collapsible per-account folders, sanitized HTML/plain-text reading, click-to-load images, and dropdown-selected source accounts. Integration tests pass; real-browser multi-account smoke testing and TiDB itself remain unproven.**
+**Release baseline: v1.0.0**
+**Date: 2026-12-11**
 
 ## Goal
 
@@ -162,8 +162,12 @@ fields needed by the UI.
   logout, and a successful real browser login/callback proof.
 - Real account list/create/delete workflows with confirmation, selection, and cache
   invalidation.
-- A full-width, responsive three-pane webmail UI with folders, pagination, compose in
-  the reading pane, loading/error states, and query invalidation.
+- A full-width, responsive three-pane webmail UI with collapsible folders for every
+  owned account, lazy per-account folder queries, pagination, compose in the reading
+  pane, loading/error states, and account-scoped query invalidation.
+- `/mailbox` uses validated account/folder search selection. Compose has an independent
+  source-account dropdown, and sends use the selected owned account's server-derived
+  sender and SMTP connection. Legacy account URLs redirect to the user-level workspace.
 - Bounded message reads return plain text and an optional HTML alternative. The pure
   body renderer applies a strict allowlist, secures links, and keeps remote images
   out of the DOM until each is explicitly approved.
@@ -172,11 +176,9 @@ fields needed by the UI.
 
 ### Remaining validation and limitations
 
-- Multiple accounts can be provisioned from `/accounts`, but the mailbox shows only one
-  account's folders, `/` chooses the first account, and compose fixes the sender to the
-  account in the route instead of offering a source-account dropdown.
 - Browser account provisioning and mailbox operations still need a final local smoke
-  test using a valid Base64-encoded 32-byte `LAN_MAIL_CREDENTIAL_KEY`.
+  test using a valid Base64-encoded 32-byte `LAN_MAIL_CREDENTIAL_KEY`, including two
+  accounts, independent source selection, HTML reading, and image blocking.
 - TiDB itself still needs a live parity proof; the MySQL-compatible proof does not
   establish every TiDB behavior.
 - The existing live read proof predates HTML alternatives; rerun it with a real HTML
@@ -186,7 +188,10 @@ fields needed by the UI.
 - Two-user isolation, backup/restore, health checks, resource limits, and the K3s
   deployment still need their final proofs.
 
-## Next phase: user-level multi-account mailbox
+## Implemented phase: user-level multi-account mailbox
+
+The following design is implemented with component and mocked-fetch integration tests;
+the real-browser proof remains pending.
 
 A Casdoor identity creates or resolves one LAN Mail local user. That identity is not an
 email account and must never supply SMTP sender or server credentials implicitly. Each
@@ -315,18 +320,18 @@ ownership checks, account workflows, and query/mutation behavior.
 
 ### Following validation
 
-After the multi-account workspace is wired, complete the credential-key browser smoke
-test, including collapsible folders, source-account selection, HTML reading, and image
-blocking, and rerun the live read proof with an HTML message. Then complete the
-TiDB-specific parity proof, two-user isolation, backup/restore, health checks, resource
-limits, and one-replica K3s deployment alongside Casdoor.
+Complete the credential-key browser smoke test, including collapsible folders,
+source-account selection, HTML reading, and image blocking, and rerun the live read proof
+with an HTML message. Then complete the TiDB-specific parity proof, two-user isolation,
+backup/restore, health checks, resource limits, and one-replica K3s deployment alongside
+Casdoor.
 
 ### Single next increment
 
-Build and review the pure `AccountFolderTreeView`, its Storybook stories, and expansion
-and folder-navigation tests without changing the live mailbox. Add the pure compose
-source dropdown as the next reviewed increment, then wire the user-level workspace and
-run the multi-account integration and browser proofs.
+Configure a valid local credential key and browser-proof account creation plus two-account
+folder expansion, reading, source-selected sending, HTML rendering, and image blocking.
+Do not print credentials or message content. Review any focused fix separately before
+TiDB and deployment hardening.
 
 ## Deferred features
 

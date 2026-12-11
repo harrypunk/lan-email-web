@@ -1,23 +1,7 @@
-import type {
-	MailFolder,
-	MailMessageDetail,
-	MailMessagePage,
-} from "@lan-mail/email-core";
+import type { MailMessageDetail, MailMessagePage } from "@lan-mail/email-core";
 import type { MouseEventHandler } from "react";
 
-export type FolderActionHandler = MouseEventHandler<HTMLButtonElement>;
 export type MessageActionHandler = MouseEventHandler<HTMLButtonElement>;
-
-export type FolderListViewProps =
-	| { status: "loading"; onRefresh: () => void }
-	| { status: "error"; onRefresh: () => void }
-	| {
-			status: "ready";
-			folders: readonly MailFolder[];
-			activeFolder: string | null;
-			onRefresh: () => void;
-			onSelect: FolderActionHandler;
-	  };
 
 export type MessageListViewProps =
 	| { status: "loading"; onRefresh: () => void }

@@ -161,7 +161,7 @@ describe("ComposeFormView", () => {
 			/>,
 		);
 
-		expect(screen.getByLabelText("From")).toBeDisabled();
+		expect(screen.getByLabelText("From")).not.toBeDisabled();
 		expect(screen.getByRole("alert")).toHaveTextContent(
 			"The selected source account is unavailable.",
 		);

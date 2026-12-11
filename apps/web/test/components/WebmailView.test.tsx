@@ -1,8 +1,13 @@
-import { render, screen } from "@testing-library/react";
+import {
+	render as renderWithTestingLibrary,
+	screen,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { ReactElement } from "react";
 import { describe, expect, test, vi } from "vitest";
 import type { WebmailViewProps } from "#/components/webmail/WebmailView";
 import { WebmailView } from "#/components/webmail/WebmailView";
+import { MemoryRouter } from "../router";
 
 const folder = {
 	path: "INBOX",
@@ -20,21 +25,34 @@ const summary = {
 	size: 512,
 };
 
+function render(view: ReactElement) {
+	return renderWithTestingLibrary(<MemoryRouter>{view}</MemoryRouter>);
+}
+
 function createProps(
 	overrides: Partial<WebmailViewProps> = {},
 ): WebmailViewProps {
 	return {
-		accountEmail: "person@example.test",
-		folders: {
-			status: "ready",
-			folders: [
-				folder,
-				{ ...folder, path: "Sent", name: "Sent", specialUse: "\\Sent" },
-			],
-			activeFolder: "INBOX",
-			onRefresh: () => {},
-			onSelect: () => {},
-		},
+		sections: [
+			{
+				account: {
+					id: "account-1",
+					userId: "user-1",
+					email: "person@example.test",
+				},
+				expanded: true,
+				folders: {
+					status: "ready",
+					folders: [
+						folder,
+						{ ...folder, path: "Sent", name: "Sent", specialUse: "\\Sent" },
+					],
+				},
+				onRefresh: () => {},
+			},
+		],
+		activeFolder: { accountId: "account-1", folderPath: "INBOX" },
+		onToggleAccount: () => {},
 		messages: {
 			status: "ready",
 			page: {
@@ -62,13 +80,13 @@ describe("WebmailView", () => {
 		render(<WebmailView {...createProps({ onCompose })} />);
 
 		expect(
-			screen.getByRole("region", { name: "Webmail for person@example.test" }),
+			screen.getByRole("region", { name: "Webmail workspace" }),
 		).toHaveClass("flex", "h-full", "w-full", "overflow-hidden");
 		expect(
 			screen.getByRole("complementary", {
-				name: "Account person@example.test",
+				name: "Accounts and folders",
 			}),
-		).toHaveClass("lg:w-56");
+		).toHaveClass("lg:w-64");
 		expect(screen.getByRole("region", { name: "Message list" })).toHaveClass(
 			"min-w-0",
 			"flex-1",
@@ -84,8 +102,8 @@ describe("WebmailView", () => {
 		expect(onCompose).toHaveBeenCalledTimes(1);
 	});
 
-	test("forwards folder, message, refresh, and pagination commands", async () => {
-		const onFolderSelect = vi.fn();
+	test("forwards account, message, refresh, and pagination commands", async () => {
+		const onToggleAccount = vi.fn();
 		const onMessageSelect = vi.fn();
 		const onRefresh = vi.fn();
 		const onPage = vi.fn();
@@ -93,11 +111,7 @@ describe("WebmailView", () => {
 		render(
 			<WebmailView
 				{...props}
-				folders={
-					props.folders.status === "ready"
-						? { ...props.folders, onSelect: onFolderSelect }
-						: props.folders
-				}
+				onToggleAccount={onToggleAccount}
 				messages={
 					props.messages.status === "ready"
 						? {
@@ -111,7 +125,13 @@ describe("WebmailView", () => {
 			/>,
 		);
 
-		await userEvent.click(screen.getByRole("button", { name: "Sent" }));
+		expect(screen.getByRole("link", { name: "Sent" })).toHaveAttribute(
+			"href",
+			"/mailbox?account=account-1&folder=Sent",
+		);
+		await userEvent.click(
+			screen.getByRole("button", { name: "person@example.test" }),
+		);
 		await userEvent.click(
 			screen.getByRole("button", { name: /Welcome to LAN Mail/ }),
 		);
@@ -122,7 +142,7 @@ describe("WebmailView", () => {
 			screen.getByRole("button", { name: "Next messages" }),
 		);
 
-		expect(onFolderSelect).toHaveBeenCalledTimes(1);
+		expect(onToggleAccount).toHaveBeenCalledTimes(1);
 		expect(onMessageSelect).toHaveBeenCalledTimes(1);
 		expect(onRefresh).toHaveBeenCalledTimes(1);
 		expect(onPage).toHaveBeenCalledTimes(1);
@@ -194,7 +214,12 @@ describe("WebmailView", () => {
 		render(
 			<WebmailView
 				{...createProps({
-					folders: { status: "error", onRefresh: () => {} },
+					sections: [
+						{
+							...createProps().sections[0],
+							folders: { status: "error" },
+						},
+					],
 					messages: { status: "error", onRefresh: () => {} },
 					reader: { status: "error", onClose: () => {}, onRetry },
 				})}

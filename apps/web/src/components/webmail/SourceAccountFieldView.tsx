@@ -24,7 +24,7 @@ export function SourceAccountFieldView({
 				required
 				value={source.accountId}
 				onChange={(event) => source.onChange(event.target.value)}
-				disabled={isSending || unavailable}
+				disabled={isSending}
 				aria-invalid={unavailable}
 				aria-describedby={unavailable ? "compose-source-error" : undefined}
 				className={composeFieldClassName}
