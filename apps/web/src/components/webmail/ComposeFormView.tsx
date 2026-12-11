@@ -1,28 +1,30 @@
 import type { MailComposition } from "@lan-mail/email-core";
-import { Send, X } from "lucide-react";
 import type { SubmitEvent } from "react";
-import { Button } from "#/components/ui/button";
-import { Spinner } from "#/components/ui/spinner";
 import { cn } from "#/lib/utils";
+import { ComposeActionsView } from "./ComposeActionsView";
+import { ComposeFieldView, composeFieldClassName } from "./ComposeFieldView";
+import { ComposeHeaderView } from "./ComposeHeaderView";
+import type { ComposeSourceAccountProps } from "./SourceAccountFieldView";
+import { SourceAccountFieldView } from "./SourceAccountFieldView";
 
+export type { ComposeSourceAccountProps } from "./SourceAccountFieldView";
 export type ComposeStatus = "ready" | "sending" | "error";
 
 export interface ComposeFormViewProps {
 	status: ComposeStatus;
 	onSubmit: (composition: MailComposition) => void;
 	onCancel: () => void;
+	sourceAccount?: ComposeSourceAccountProps;
 	className?: string;
 }
 
-const fieldClassName =
-	"w-full rounded-xl border border-[var(--line)] bg-[var(--chip-bg)] px-3 py-2 text-sm text-[var(--sea-ink)] outline-none focus:ring-2 focus:ring-[var(--lagoon)] disabled:opacity-60";
-
 export function ComposeFormView(props: ComposeFormViewProps) {
 	const isSending = props.status === "sending";
+	const sourceUnavailable = isSourceUnavailable(props.sourceAccount);
 
 	function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
 		event.preventDefault();
-		if (isSending) {
+		if (isSending || sourceUnavailable) {
 			return;
 		}
 		const form = new FormData(event.currentTarget);
@@ -40,27 +42,17 @@ export function ComposeFormView(props: ComposeFormViewProps) {
 			aria-labelledby="compose-title"
 			aria-busy={isSending}
 		>
-			<div className="flex items-center justify-between gap-3">
-				<h2 id="compose-title" className="m-0 text-base font-semibold">
-					New message
-				</h2>
-				<Button
-					type="button"
-					variant="ghost"
-					size="icon"
-					onClick={props.onCancel}
-					disabled={isSending}
-					aria-label="Cancel compose"
-					title="Cancel compose"
-				>
-					<X className="h-4 w-4" aria-hidden="true" />
-				</Button>
-			</div>
+			<ComposeHeaderView isSending={isSending} onCancel={props.onCancel} />
 
-			<div className="space-y-1">
-				<label htmlFor="compose-to" className="text-sm font-semibold">
-					To
-				</label>
+			{props.sourceAccount && (
+				<SourceAccountFieldView
+					source={props.sourceAccount}
+					isSending={isSending}
+					unavailable={sourceUnavailable}
+				/>
+			)}
+
+			<ComposeFieldView id="compose-to" label="To">
 				<input
 					id="compose-to"
 					name="to"
@@ -68,36 +60,30 @@ export function ComposeFormView(props: ComposeFormViewProps) {
 					inputMode="email"
 					required
 					disabled={isSending}
-					className={fieldClassName}
+					className={composeFieldClassName}
 					placeholder="person@example.test"
 				/>
-			</div>
+			</ComposeFieldView>
 
-			<div className="space-y-1">
-				<label htmlFor="compose-subject" className="text-sm font-semibold">
-					Subject
-				</label>
+			<ComposeFieldView id="compose-subject" label="Subject">
 				<input
 					id="compose-subject"
 					name="subject"
 					disabled={isSending}
-					className={fieldClassName}
+					className={composeFieldClassName}
 				/>
-			</div>
+			</ComposeFieldView>
 
-			<div className="space-y-1">
-				<label htmlFor="compose-text" className="text-sm font-semibold">
-					Message
-				</label>
+			<ComposeFieldView id="compose-text" label="Message">
 				<textarea
 					id="compose-text"
 					name="text"
 					required
 					disabled={isSending}
 					rows={8}
-					className={fieldClassName}
+					className={composeFieldClassName}
 				/>
-			</div>
+			</ComposeFieldView>
 
 			{props.status === "error" && (
 				<p role="alert" className="m-0 text-sm text-[var(--sea-ink-soft)]">
@@ -105,14 +91,20 @@ export function ComposeFormView(props: ComposeFormViewProps) {
 				</p>
 			)}
 
-			<div className="flex justify-end">
-				<Button type="submit" disabled={isSending}>
-					{isSending && <Spinner label="Sending message" />}
-					{!isSending && <Send className="h-4 w-4" aria-hidden="true" />}
-					{isSending ? "Sending…" : "Send message"}
-				</Button>
-			</div>
+			<ComposeActionsView
+				isSending={isSending}
+				sourceUnavailable={sourceUnavailable}
+			/>
 		</form>
+	);
+}
+
+function isSourceUnavailable(
+	source: ComposeSourceAccountProps | undefined,
+): boolean {
+	return (
+		source !== undefined &&
+		!source.accounts.some((account) => account.id === source.accountId)
 	);
 }
 

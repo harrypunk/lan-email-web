@@ -17,3 +17,28 @@ const meta = preview.meta({
 });
 
 export const Default = meta.story();
+
+export const SourceAccountSelection = meta.story({
+	args: {
+		sourceAccount: {
+			accounts: [
+				{ id: "account-1", userId: "user-1", email: "personal@example.test" },
+				{ id: "account-2", userId: "user-1", email: "work@example.test" },
+			],
+			accountId: "account-1",
+			onChange: fn(),
+		},
+	},
+});
+
+export const SourceUnavailable = meta.story({
+	args: {
+		sourceAccount: {
+			accounts: [
+				{ id: "account-1", userId: "user-1", email: "personal@example.test" },
+			],
+			accountId: "deleted-account",
+			onChange: fn(),
+		},
+	},
+});
